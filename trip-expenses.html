@@ -2204,8 +2204,32 @@ function archiveSaveTo(name, catArg) {
   state.meta = state.meta || {};
   state.meta.name = nm;
   const cat = (catArg || "").trim();
-  const id = uid();
   const B = computeBalances();
+  // Если поездка с таким названием уже в архиве — предлагаем перезаписать её новым состоянием
+  // (совпадение без учёта регистра; при «переписать» запись обновляется ПОД ТЕМ ЖЕ id,
+  // чтобы тумбстоуны и синхронизация/бэкап не порождали дублей)
+  const exist = ARCH.list.find(e => (e.name || "").trim().toLowerCase() === nm.toLowerCase());
+  if (exist && confirm("Поездка «" + exist.name + "» уже есть в архиве" + (exist.savedAt ? " (сохранена " + exist.savedAt + ")" : "") + ".\nПерезаписать её новым состоянием?\n«Отмена» — сохранить отдельной новой записью")) {
+    exist.savedAt = new Date().toISOString().slice(0, 10);
+    exist.people = state.participants.length;
+    exist.spent = B.stayAll + B.expAll + B.roadAll;
+    if (cat) exist.cat = cat;
+    ARCH.records[exist.id] = JSON.parse(JSON.stringify(state));
+    ARCH.list = [exist].concat(ARCH.list.filter(e => e !== exist));   // обновлённая — наверх списка
+    if (!store.on) {
+      try {
+        localStorage.setItem(ARCH_KEY, JSON.stringify(ARCH.list));
+        localStorage.setItem("trip-expenses-arch-" + exist.id, JSON.stringify(ARCH.records[exist.id]));
+      } catch (e) { toast("Не удалось сохранить: переполнено хранилище браузера"); return; }
+    } else storeQueue();
+    renderArchiveList();
+    save();
+    supaQueue();   // перезаписанная запись архива доезжает до сервера
+    render();
+    toast("Архив обновлён: «" + exist.name + "»");
+    return;
+  }
+  const id = uid();
   const entry = { id, name: nm, cat, savedAt: new Date().toISOString().slice(0, 10), people: state.participants.length, spent: B.stayAll + B.expAll + B.roadAll };
   ARCH.list.unshift(entry);
   ARCH.records[id] = JSON.parse(JSON.stringify(state));
