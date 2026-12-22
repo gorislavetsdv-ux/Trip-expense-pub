@@ -2489,6 +2489,7 @@ const SUPA_SEEN_KEY = "trip-expenses-supa-seen-v1";   // updated_at сервер
 const SUPA_SYNC_KEY = "trip-expenses-supa-sync-v1";   // снимок состояния на момент последней выгрузки/приёма
 let supaCfg = null, supaDirty = false, supaTimer = null, supaLastSeen = null, supaLastPush = null, supaPullTimer = null;
 let supaAdopting = false;
+let supaPrevCfg = null;   // конфиг, который был до неудачной попытки подключения (для отката)
 try { supaCfg = JSON.parse(localStorage.getItem(SUPA_CFG_KEY) || "null"); } catch (e) {}
 try { supaLastSeen = localStorage.getItem(SUPA_SEEN_KEY) || null; } catch (e) {}
 function supaSeenSave() {
@@ -3535,10 +3536,14 @@ async function supaBoot() {
   if (supaCfg.user && supaCfg.hash) {   // сохранённая учётная запись: перепроверяем при каждом старте
     try {
       const rc = await fetch(supaCfg.url.replace(/\/+$/, "") + "/rest/v1/rpc/trip_check_user", { method: "POST", headers: supaAuthHeaders(), body: JSON.stringify({ p_login: supaCfg.user, p_hash: supaCfg.hash }) });
-      if (rc.ok && (await rc.json().catch(() => false)) !== true) {
-        supaDisconnect();
-        toast("Онлайн: авторизация не пройдена — аккаунт удалён или пароль изменён");
-        return;
+      if (rc.ok) {
+        const ok = await rc.json().catch(() => null);
+        if (ok === false) {   // сервер явно ответил «нет» — аккаунт удалён или пароль изменён
+          supaDisconnect();
+          toast("Онлайн: авторизация не пройдена — аккаунт удалён или пароль изменён");
+          return;
+        }
+        // неопределённый ответ (сбой сети/прокси) — конфиг не трогаем, перепроверим при следующем запуске
       }
       // нет сети или функции ещё нет — не блокируем работу, перепроверим при следующем запуске
     } catch (e) {}
@@ -3636,13 +3641,16 @@ async function supaConnect() {
   else if (prev && prev.user && prev.hash && (!typed || typed === prev.user)) { user = prev.user; hash = prev.hash; }
   if (!user || !hash) { toast("Введите логин и пароль"); return; }
   supaCfg = { url, key, id, user, hash };
+  supaPrevCfg = prev;                 // для отката при отмене/сбое
+  clearInterval(supaPullTimer); supaPullTimer = null;   // цикл опроса не должен ходить с неподтверждённым конфигом
   try {   // авторизация: сервер сверяет SHA-256-хеш со своей таблицей пользователей
     const rc = await fetch(url.replace(/\/+$/, "") + "/rest/v1/rpc/trip_check_user", { method: "POST", headers: supaAuthHeaders(), body: JSON.stringify({ p_login: user, p_hash: hash }) });
     if (rc.status === 404) throw new Error("на сервере нет trip_check_user — выполните обновлённый supabase-setup.sql");
     if (!rc.ok) throw new Error("HTTP " + rc.status);
-    const ok = await rc.json().catch(() => false);
-    if (ok !== true) { supaCfg = prev || null; updateSupaUI(); toast("Логин или пароль не приняты"); return; }
-  } catch (e) { supaCfg = prev || null; updateSupaUI(); toast("Проверка входа не удалась: " + e.message); return; }
+    const ok = await rc.json().catch(() => null);
+    if (ok === false) { supaCfg = prev || null; supaPrevCfg = null; updateSupaUI(); toast("Логин или пароль не приняты"); return; }
+    if (ok !== true) { supaCfg = prev || null; supaPrevCfg = null; updateSupaUI(); toast("Сервер не ответил на проверку входа — параметры сохранены, попробуйте ещё раз"); return; }
+  } catch (e) { supaCfg = prev || null; supaPrevCfg = null; updateSupaUI(); toast("Проверка входа не удалась: " + e.message); return; }
   try {
     const r = await fetch(supaApi() + "?id=eq." + encodeURIComponent(id) + "&select=id,updated_at", { headers: supaAuthHeaders() });
     if (r.status === 401 || r.status === 404) throw new Error("проверьте адрес и ключ");
@@ -3655,12 +3663,14 @@ async function supaConnect() {
       return;   // «Создать» продолжит подключение, «Отмена» его откатит
     }
   } catch (e) {
-    supaCfg = null; supaDirty = false;
-    toast("Не удалось подключиться: " + e.message);
+    supaCfg = prev || null; supaPrevCfg = null;   // сбой сети — возвращаем прежний конфиг, ничего не сбрасываем
+    supaStartLoop();
     updateSupaUI();
+    toast("Не удалось подключиться: " + e.message + (prev ? " — синхронизация осталась прежней" : ""));
     return;
   }
   try { localStorage.setItem(SUPA_CFG_KEY, JSON.stringify(supaCfg)); } catch (e) {}
+  supaPrevCfg = null;
   supaStartLoop(); updateSupaUI();
 }
 function supaDisconnect() {
@@ -3702,6 +3712,7 @@ document.getElementById("btnSupaNewYes").addEventListener("click", async () => {
   if (!supaCfg) return;
   try {
     try { localStorage.setItem(SUPA_CFG_KEY, JSON.stringify(supaCfg)); } catch (e) {}
+    supaPrevCfg = null;
     supaStartLoop();
     await supaPush(true);
     toast("Поездка создана на сервере");
@@ -3710,8 +3721,14 @@ document.getElementById("btnSupaNewYes").addEventListener("click", async () => {
 });
 document.getElementById("btnSupaNewNo").addEventListener("click", () => {
   document.getElementById("dlgSupaNew").close();
-  supaDisconnect();
-  toast("Подключение отменено");
+  if (supaPrevCfg) {   // откат к прежнему подключению, а не полное отключение
+    supaCfg = supaPrevCfg; supaPrevCfg = null;
+    supaStartLoop(); updateSupaUI();
+    toast("Подключение отменено — синхронизация осталась прежней");
+  } else {
+    supaDisconnect();
+    toast("Подключение отменено");
+  }
 });
 document.getElementById("dlgSupaNew").addEventListener("cancel", (ev) => { ev.preventDefault(); document.getElementById("btnSupaNewNo").click(); });
 document.getElementById("btnWipePush").addEventListener("click", () => wipeResolve("push"));
