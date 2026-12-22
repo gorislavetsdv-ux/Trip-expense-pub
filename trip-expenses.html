@@ -548,7 +548,8 @@ function normalize(s) {
 function normJournal(raw) {
   return (Array.isArray(raw) ? raw : [])
     .filter(x => x && typeof x === "object" && Array.isArray(x.ev))
-    .map(x => ({ id: x.id || uid(), ts: Number(x.ts) || Date.now(), user: typeof x.user === "string" ? x.user : "", ev: x.ev.filter(y => typeof y === "string").slice(0, 60) }))
+    .map(x => ({ id: x.id || uid(), ts: Number(x.ts) || Date.now(), user: typeof x.user === "string" ? x.user : "", ev: x.ev.filter(y => typeof y === "string").slice(0, 60),
+      refs: (Array.isArray(x.refs) ? x.refs : []).filter(y => typeof y === "string" && y.length <= 40 && /^[a-z]+:[A-Za-z0-9_\-]+$/.test(y)).slice(0, 100) }))
     .filter(x => x.ev.length);   // запись без изменений смысла не имеет;
 }
 
@@ -728,7 +729,8 @@ function journalUser() {
 function shopLabel(x) { return (x.name || x.id) + (x.qty ? " ×" + x.qty : ""); }
 function journalRecord(prev) {
   if (!prev) return;
-  const lines = [];
+  const lines = [], refs = [];
+  const addRef = k2 => { if (!refs.includes(k2)) refs.push(k2); };   // для связи записи журнала с изменёнными объектами (диалог конфликтов)
   for (const [stateKey, code, typeLabel, labelFn] of MERGE_LISTS) {
     if (stateKey === "journal") continue;   // сам журнал — не изменение поездки
     const cur = state[stateKey] || [], prevArr = prev[code] || [];
@@ -736,22 +738,22 @@ function journalRecord(prev) {
     for (const x of cur) cm.set(x.id, x);
     for (const x of prevArr) pm.set(x.id, x);
     for (const x of cur) {
-      if (!pm.has(x.id)) lines.push("+ " + typeLabel + ": " + labelFn(x));
-      else if (JSON.stringify(x) !== JSON.stringify(pm.get(x.id))) lines.push("~ " + typeLabel + ": " + labelFn(x));
+      if (!pm.has(x.id)) { lines.push("+ " + typeLabel + ": " + labelFn(x)); addRef(stateKey + ":" + x.id); }
+      else if (JSON.stringify(x) !== JSON.stringify(pm.get(x.id))) { lines.push("~ " + typeLabel + ": " + labelFn(x)); addRef(stateKey + ":" + x.id); }
     }
-    for (const x of prevArr) if (!cm.has(x.id)) lines.push("− " + typeLabel + ": " + labelFn(x));
+    for (const x of prevArr) if (!cm.has(x.id)) { lines.push("− " + typeLabel + ": " + labelFn(x)); addRef(stateKey + ":" + x.id); }
   }
   const si = new Map(((state.shop && state.shop.items) || []).map(x => [x.id, x]));
   const sp = new Map(((prev.sh && prev.sh.items) || []).map(x => [x.id, x]));
   for (const x of ((state.shop && state.shop.items) || [])) {
-    if (!sp.has(x.id)) lines.push("+ Закупка: " + shopLabel(x));
-    else if (JSON.stringify(x) !== JSON.stringify(sp.get(x.id))) lines.push("~ Закупка: " + shopLabel(x));
+    if (!sp.has(x.id)) { lines.push("+ Закупка: " + shopLabel(x)); addRef("shopItems:" + x.id); }
+    else if (JSON.stringify(x) !== JSON.stringify(sp.get(x.id))) { lines.push("~ Закупка: " + shopLabel(x)); addRef("shopItems:" + x.id); }
   }
-  for (const x of ((prev.sh && prev.sh.items) || [])) if (!si.has(x.id)) lines.push("− Закупка: " + shopLabel(x));
+  for (const x of ((prev.sh && prev.sh.items) || [])) if (!si.has(x.id)) { lines.push("− Закупка: " + shopLabel(x)); addRef("shopItems:" + x.id); }
   if ((prev.m && prev.m.name) !== (state.meta && state.meta.name)) lines.push("~ Поездка: «" + ((prev.m && prev.m.name) || "") + "» → «" + ((state.meta && state.meta.name) || "") + "»");
   if (!lines.length) return;
   state.journal = state.journal || [];
-  state.journal.unshift({ id: uid(), ts: Date.now(), user: journalUser(), ev: lines.slice(0, 40) });   // новые записи сверху, максимум 300
+  state.journal.unshift({ id: uid(), ts: Date.now(), user: journalUser(), ev: lines.slice(0, 40), refs: refs.slice(0, 100) });   // новые записи сверху, максимум 300
   if (state.journal.length > 300) state.journal = state.journal.slice(0, 300);
 }
 function renderHist() {
@@ -760,8 +762,7 @@ function renderHist() {
   const j = state.journal || [];
   if (!j.length) { box.innerHTML = '<div class="empty">История пуста — записи появятся после изменений. Автор виден, если выполнен вход в «Онлайн» (иначе — «(офлайн)»).</div>'; return; }
   box.innerHTML = j.map(e => {
-    const d = new Date(e.ts);
-    const when = isNaN(d.getTime()) ? "" : d.toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    const when = histWhen(e.ts);
     return '<div class="hist-item"><div class="hist-head"><b>' + esc(e.user || "?") + '</b> <span class="muted">' + esc(when) + '</span></div>' +
       (e.ev || []).map(l => '<div class="hist-line">' + esc(l) + '</div>').join("") + '</div>';
   }).join("");
@@ -3315,16 +3316,33 @@ function supaApplyMerge(res, row) {
   supaLastSeen = row.updated_at || supaLastSeen;
   supaSeenSave(); supaSyncSave();
 }
+function histWhen(ts) {
+  const d = new Date(ts);
+  return isNaN(d.getTime()) ? "" : d.toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+function journalMentions(listKey, id, j) {   // последние записи журнала, где менялась эта запись
+  const out = [];
+  for (const e of (j || [])) {
+    if (Array.isArray(e.refs) && e.refs.indexOf(listKey + ":" + id) >= 0) out.push(e);
+    if (out.length >= 4) break;
+  }
+  return out;
+}
 function showMergeDialog(res, row) {
   mergePending = { res, row };
   const box = document.getElementById("mergeList");
-  box.innerHTML = res.conflicts.map((c, i) => `
+  box.innerHTML = res.conflicts.map((c, i) => {
+    // история спорной записи из журнала: кто и когда менял (с обеих сторон)
+    const h = c.scalar ? [] : journalMentions(c.listKey, c.id, (res.merged && res.merged.journal) || []);
+    const hist = h.length ? `<div class="muted" style="font-size:12px">журнал: ${h.map(x => esc(x.user || "?") + " · " + esc(histWhen(x.ts))).join(", ")}</div>` : "";
+    return `
     <div class="mrg-row">
       <div style="flex:1 1 auto;min-width:150px"><b>${esc(c.type)}</b> · ${esc(c.label || c.id)}
-        <div class="muted" style="font-size:12px">моё: ${esc(c.localLabel || "—")} · сервер: ${esc(c.serverLabel || "—")}</div></div>
+        <div class="muted" style="font-size:12px">моё: ${esc(c.localLabel || "—")} · сервер: ${esc(c.serverLabel || "—")}</div>${hist}</div>
       <label style="white-space:nowrap"><input type="radio" name="mc${i}" value="local" ${c.choice === "local" ? "checked" : ""}> моё</label>
       <label style="white-space:nowrap"><input type="radio" name="mc${i}" value="server" ${c.choice === "server" ? "checked" : ""}> сервер</label>
-    </div>`).join("");
+    </div>`;
+  }).join("");
   document.getElementById("dlgMerge").showModal();
 }
 function mergeApplyAll(which) {
