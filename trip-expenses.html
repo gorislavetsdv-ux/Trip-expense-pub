@@ -159,6 +159,7 @@
       <button class="ghost small" id="btnExportXlsx">Экспорт в Excel</button>
       <button class="ghost small" id="btnSnapshot" title="Автономная копия с вшитыми данными: откроется в любом браузере как просмотр, ничего не сохраняет">Снапшот для друзей</button>
       <button class="ghost small" id="btnImport">Импорт</button>
+      <button class="ghost small" id="btnImportX" title="Импорт из Excel: вкладки «Участники», «Проживание», «Закупка»">Импорт Excel</button>
       <button class="ghost small" id="btnStore" title="Хранить данные и архив в файле trip-expenses-data.json рядом с приложением">Хранить в папке</button>
       <button class="ghost small" id="btnSupa" title="Онлайн-синхронизация через Supabase: одна база для всех участников">Онлайн</button>
       <button class="ghost small" id="btnClear">Очистить</button>
@@ -463,6 +464,39 @@
   </div>
 </dialog>
 
+<dialog class="dlg" id="dlgImpX">
+  <div class="dlg-head">Импорт из Excel</div>
+  <div class="dlg-body">
+    <label class="muted">Файл .xlsx (вкладки «Участники», «Проживание», «Закупка» — достаточно одной)
+      <input type="file" id="impXFile" accept=".xlsx" style="width:100%">
+    </label>
+    <label class="muted">Название поездки
+      <input type="text" id="impXName" placeholder="Например: Валдай 2026" style="width:100%">
+    </label>
+    <div class="muted" style="margin-top:6px">При конфликте главнее:
+      <label style="margin-left:8px"><input type="radio" name="impXPrio" id="impXPrioApp" value="app" checked> приложение</label>
+      <label style="margin-left:8px"><input type="radio" name="impXPrio" id="impXPrioFile" value="file"> файл</label>
+    </div>
+    <div id="impXInfo" class="note" style="margin-top:10px;display:none"></div>
+  </div>
+  <div class="dlg-foot">
+    <button class="ghost" id="btnImpXCancel">Отмена</button>
+    <button id="btnImpXGo" disabled>Импортировать</button>
+  </div>
+</dialog>
+
+<dialog class="dlg" id="dlgImpTrip">
+  <div class="dlg-head">Импорт: поездка с таким названием уже есть</div>
+  <div class="dlg-body">
+    <div class="note" style="margin-top:0" id="impTripMsg"></div>
+  </div>
+  <div class="dlg-foot">
+    <button class="ghost" id="btnImpTripCancel">Отмена</button>
+    <button class="ghost" id="btnImpTripArc">Загрузить из архива и слить</button>
+    <button id="btnImpTripNew">Создать новую</button>
+  </div>
+</dialog>
+
 <dialog class="dlg" id="dlgSupaNew">
   <div class="dlg-head">Поездки с таким кодом нет</div>
   <div class="dlg-body">
@@ -581,6 +615,7 @@ function normShop(s, raw) {
     name: typeof x.name === "string" ? x.name : "",
     qty: typeof x.qty === "string" ? x.qty : "",
     resp: (x.resp && people.has(x.resp)) ? x.resp : null,
+    price: (typeof x.price === "number" && isFinite(x.price) && x.price > 0) ? x.price : null,
     done: !!x.done,
     mark: !!x.mark
   }));
@@ -728,17 +763,17 @@ const MERGE_LISTS = [
 ];
 function save() {
   if (window.__TRIP_RO__) return;
-  if (__snapPrevObj && !supaAdopting) {
-    if (journalNote) {   // замена состояния целиком (архив) — в журнал идёт одна отметка, а не перечисление всех записей
+  const snap = snapOf();
+  const changed = __snapLast !== null && snap !== __snapLast;   // рендер/переключение вкладки не считается изменением
+  if (changed) { state.meta = state.meta || {}; state.meta.updatedAt = Date.now(); }
+  if (__snapPrevObj && !supaAdopting && (changed || __snapLast === null)) {   // журнал пишется только при реальном изменении
+    if (journalNote) {   // замена состояния целиком (архив/импорт) — в журнал идёт одна отметка, а не перечисление всех записей
       state.journal = state.journal || [];
       state.journal.unshift({ id: uid(), ts: Date.now(), user: journalUser(), ev: [journalNote], refs: [] });
       if (state.journal.length > 300) state.journal = state.journal.slice(0, 300);
       journalNote = null;
     } else journalRecord(__snapPrevObj);   // журнал: что изменилось с прошлой записи
   }
-  const snap = snapOf();
-  const changed = __snapLast !== null && snap !== __snapLast;   // рендер/переключение вкладки не считается изменением
-  if (changed) { state.meta = state.meta || {}; state.meta.updatedAt = Date.now(); }
   if (__snapLast === null || changed) { __snapLast = snap; __snapPrevObj = JSON.parse(snap); }
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
   storeQueue();
@@ -2892,7 +2927,7 @@ function shopRow(it) {
   return `<div class="shop-item${crossed ? " shop-done" : ""}">
     <label class="sh-lab bills" title="Зачеркнуть и добавить в затраты"><input type="checkbox" data-shchk="${it.id}"${it.done ? " checked" : ""}><span>в затраты</span></label>
     <label class="sh-lab" title="Просто зачеркнуть в чек-листе — без затрат"><input type="checkbox" data-shmark="${it.id}"${it.mark ? " checked" : ""}><span>Куплено</span></label>
-    <div class="shop-name">${esc(it.name)}${it.qty ? ` <span class="muted">· ${esc(it.qty)}</span>` : ""}${it.resp && !person ? ` <span class="warn-mini">⚠ участника больше нет</span>` : ""}</div>
+    <div class="shop-name">${esc(it.name)}${it.qty ? ` <span class="muted">· ${esc(it.qty)}</span>` : ""}${it.price ? ` <span class="muted">· ${esc(fmt(Math.round(it.price * 100)))}</span>` : ""}${it.resp && !person ? ` <span class="warn-mini">⚠ участника больше нет</span>` : ""}</div>
     <select data-shresp="${it.id}">${shopRespOptions(person ? person.id : null)}</select>
     <button class="small ghost" data-shdel="${it.id}" title="Удалить позицию">✕</button>
   </div>`;
@@ -2926,6 +2961,11 @@ function syncShopExpenses() {
       created++;
     }
     e.desc = "Общий закуп: " + sec + " — " + names;
+    const priced = list.filter(i => typeof i.price === "number" && i.price > 0);
+    if (priced.length === list.length && priced.length) {   // цены известны у всех купленных позиций — сумма подтягивается сама
+      const sum = priced.reduce((a, i) => a + i.price * impXQtyNum(i.qty), 0);
+      if (k(e.amount) === 0) e.amount = Math.round(sum * 100) / 100;   // вписанную вручную сумму не трогаем
+    }
   }
   return created;
 }
@@ -3702,6 +3742,433 @@ storeInit();
     document.head.appendChild(link);
   } catch (e) {}
 })();
+</script>
+
+<script>
+/* ================= Импорт из Excel (плоские таблицы) =================
+   Файл .xlsx, три вкладки: «Участники» (список имён), «Проживание» (название
+   дома + цена за ночь), «Закупка» (раздел, позиция, количество,
+   ответственный, цена). Достаточно одной заполненной вкладки. Заголовки
+   распознаются по ключевым словам; если заголовков нет — колонки по порядку
+   (раздел, позиция, количество, ответственный, цена; если первая колонка —
+   нумерация, всё сдвигается на одну вправо).
+   Цена запоминается у позиции закупки: когда её отмечают «в затраты»,
+   сумма подтягивается в автозапись «Общий закуп» (если она ещё не вписана).
+   Название поездки задаётся в диалоге: поездка с таким именем в приложении —
+   слияние (приоритет «приложение/файл» выбирается в диалоге), в архиве —
+   загрузить из архива и слить, иначе — создать (текущая поездка при этом
+   сохраняется в архив). */
+let impXData = null, impXPending = null, impXNameSeed = "";
+function impXNorm(s) { return String(s == null ? "" : s).trim().toLowerCase().replace(/\s+/g, " "); }
+function impXCol(ref) {
+  let c = 0;
+  for (const ch of ref) {
+    if (ch >= "A" && ch <= "Z") c = c * 26 + (ch.charCodeAt(0) - 64);
+    else if (ch >= "a" && ch <= "z") c = c * 26 + (ch.charCodeAt(0) - 96);
+    else break;
+  }
+  return c - 1;
+}
+function impXXmlDecode(s) {
+  return String(s == null ? "" : s)
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'").replace(/&#(\d+);/g, (m, d) => String.fromCharCode(+d))
+    .replace(/&amp;/g, "&");
+}
+function impXNum(v) {
+  const s = String(v == null ? "" : v).replace(/[\s\u00a0]/g, "").replace(/₽/g, "").replace(/руб\.?/gi, "");
+  const m = s.replace(",", ".").match(/-?\d+(?:\.\d+)?/);
+  return m ? parseFloat(m[0]) : null;
+}
+function impXQtyNum(q) {
+  const m = String(q || "").replace(",", ".").match(/\d+(?:\.\d+)?/);
+  const n = m ? parseFloat(m[0]) : 1;
+  return n > 0 ? n : 1;
+}
+async function impXInflate(u8) {
+  if (typeof DecompressionStream !== "function") throw new Error("браузер не поддерживает распаковку xlsx — нужен свежий Chrome или Яндекс Браузер");
+  const ds = new DecompressionStream("deflate-raw");
+  const stream = new Blob([u8]).stream().pipeThrough(ds);
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+function impXZip(u8) {
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= 0 && i > u8.length - 66000; i--) {
+    if (u8[i] === 0x50 && u8[i + 1] === 0x4b && u8[i + 2] === 0x05 && u8[i + 3] === 0x06) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("это не xlsx-файл");
+  const n = u8[eocd + 10] | (u8[eocd + 11] << 8);
+  const cdOff = (u8[eocd + 16] | (u8[eocd + 17] << 8) | (u8[eocd + 18] << 16) | (u8[eocd + 19] << 24)) >>> 0;
+  const out = [];
+  let p = cdOff;
+  for (let k2 = 0; k2 < n; k2++) {
+    if (!(u8[p] === 0x50 && u8[p + 1] === 0x4b && u8[p + 2] === 0x01 && u8[p + 3] === 0x02)) break;
+    const method = u8[p + 10] | (u8[p + 11] << 8);
+    const compSize = (u8[p + 20] | (u8[p + 21] << 8) | (u8[p + 22] << 16) | (u8[p + 23] << 24)) >>> 0;
+    const nameLen = u8[p + 28] | (u8[p + 29] << 8);
+    const extraLen = u8[p + 30] | (u8[p + 31] << 8);
+    const cmtLen = u8[p + 32] | (u8[p + 33] << 8);
+    const off = (u8[p + 42] | (u8[p + 43] << 8) | (u8[p + 44] << 16) | (u8[p + 45] << 24)) >>> 0;
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nameLen));
+    const nl = u8[off + 26] | (u8[off + 27] << 8);
+    const el = u8[off + 28] | (u8[off + 29] << 8);
+    const start = off + 30 + nl + el;
+    out.push({ name, method, data: u8.subarray(start, start + compSize) });
+    p += 46 + nameLen + extraLen + cmtLen;
+  }
+  return out;
+}
+async function impXParse(u8) {
+  const ents = impXZip(u8);
+  const byName = nm => ents.find(e => e.name === nm || e.name.replace(/^\//, "") === nm);
+  const raw = e => e && e.method ? impXInflate(e.data) : Promise.resolve(e ? e.data : null);
+  let shared = [];
+  const ss = ents.find(e => e.name === "xl/sharedStrings.xml");
+  if (ss) {
+    const xml = new TextDecoder().decode(await raw(ss));
+    const siRe = /<si(?:\s[^>]*)?>([\s\S]*?)<\/si>/g;
+    let m;
+    while ((m = siRe.exec(xml))) {
+      const parts = [];
+      const tRe = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g;
+      let t;
+      while ((t = tRe.exec(m[1]))) parts.push(impXXmlDecode(t[1]));
+      shared.push(parts.join(""));
+    }
+  }
+  const wb = await raw(byName("xl/workbook.xml"));
+  if (!wb) throw new Error("в файле нет книги Excel");
+  const wbXml = new TextDecoder().decode(wb);
+  const rels = await raw(byName("xl/_rels/workbook.xml.rels"));
+  const relMap = {};
+  if (rels) {
+    const relsXml = new TextDecoder().decode(rels);
+    const relRe = /<Relationship\b[^>]*>/g;
+    let rm;
+    while ((rm = relRe.exec(relsXml))) {
+      const id = (rm[0].match(/Id="([^"]+)"/) || [])[1];
+      const tgt = (rm[0].match(/Target="([^"]+)"/) || [])[1];
+      if (id && tgt) relMap[id] = tgt;
+    }
+  }
+  const sheets = [];
+  const shRe = /<sheet\b[^>]*\/>/g;
+  let sm;
+  while ((sm = shRe.exec(wbXml))) {
+    const nm = impXXmlDecode((sm[0].match(/name="([^"]*)"/) || [])[1] || "");
+    const rid = (sm[0].match(/r:id="([^"]+)"/) || (sm[0].match(/id="([^"]+)"/) || ["", ""]))[1];
+    let tgt = relMap[rid] || "";
+    tgt = tgt.replace(/^\//, "");
+    if (tgt && !tgt.startsWith("xl/")) tgt = "xl/" + tgt;
+    if (tgt) sheets.push({ name: nm, path: tgt });
+  }
+  const res = [];
+  for (const sh of sheets) {
+    const ent = ents.find(e => e.name === sh.path || e.name === "xl/" + sh.path);
+    if (!ent) { res.push({ name: sh.name, grid: [] }); continue; }
+    const xml = new TextDecoder().decode(await raw(ent));
+    const grid = [];
+    const rowRe = /<row\b[^>]*?>([\s\S]*?)<\/row>/g;
+    let row;
+    while ((row = rowRe.exec(xml))) {
+      const cells = [];
+      const cellRe = /<c\b([^>]*?)\/>|<c\b([^>]*?)>([\s\S]*?)<\/c>/g;
+      let cm;
+      while ((cm = cellRe.exec(row[1]))) {
+        const attrs = cm[1] || cm[2] || "";
+        const body = cm[1] ? "" : (cm[3] || "");
+        const ref = (attrs.match(/r="([A-Za-z]+)\d+"/) || [])[1];
+        const col = ref ? impXCol(ref.toUpperCase()) : cells.length;
+        const t = (attrs.match(/t="([^"]+)"/) || [])[1];
+        let val = "";
+        if (t === "inlineStr") {
+          const tm = body.match(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/);
+          val = tm ? impXXmlDecode(tm[1]) : "";
+        } else {
+          const vm = body.match(/<v>([\s\S]*?)<\/v>/);
+          if (vm) val = vm[1];
+          if (t === "s") val = shared[+val] != null ? shared[+val] : "";
+          else if (t === "str") val = impXXmlDecode(val);
+        }
+        cells[col] = val;
+      }
+      const out = [];
+      for (let i = 0; i < cells.length; i++) out.push(cells[i] == null ? "" : cells[i]);
+      grid.push(out);
+    }
+    res.push({ name: sh.name, grid });
+  }
+  return res;
+}
+function impXFindSheet(sheets, keys) {
+  for (const s of sheets) {
+    const low = impXNorm(s.name);
+    if (keys.some(k => low.includes(k))) return s;
+  }
+  return null;
+}
+function impXHeaderRow(grid, keywords) {
+  const kwHit = (low, k) => k.length >= 4 ? low.includes(k) : low === k;   // короткие слова («шт», «кто») — только точное совпадение
+  const allKw = Object.values(keywords).flat();
+  for (let i = 0; i < Math.min(grid.length, 5); i++) {
+    let hit = false;
+    for (const cell of grid[i]) {
+      const low = impXNorm(cell);
+      if (low && allKw.some(k => kwHit(low, k))) { hit = true; break; }
+    }
+    if (hit) {
+      const map = {};
+      for (let c = 0; c < grid[i].length; c++) {
+        const low = impXNorm(grid[i][c]);
+        if (!low) continue;
+        for (const [field, kws] of Object.entries(keywords)) {
+          if (map[field] == null && kws.some(k => kwHit(low, k))) map[field] = c;
+        }
+      }
+      return { at: i, map };
+    }
+  }
+  return null;
+}
+function impXBestCol(counts, except) {
+  let b = -1, bn = -1;
+  for (const c of Object.keys(counts)) {
+    const i = +c;
+    if (i === except) continue;
+    if (counts[c] > bn) { bn = counts[c]; b = i; }
+  }
+  return b;
+}
+function impXPick(sheets, fileName) {
+  const warnings = [];
+  const used = {};
+  /* --- Участники --- */
+  const shP = impXFindSheet(sheets, ["участн", "гост", "имена", "люди"]);
+  const parts = [];
+  if (shP) {
+    used.p = shP.name;
+    const hdr = impXHeaderRow(shP.grid, { name: ["имя", "фио", "участник", "гост", "фамилия", "кто"] });
+    if (hdr && hdr.map.name != null) {
+      for (let i = hdr.at + 1; i < shP.grid.length; i++) { const v = String(shP.grid[i][hdr.map.name] || "").trim(); if (v) parts.push(v); }
+    } else {   // без заголовка — колонка с наибольшим числом текстовых значений (нумерация не попадёт)
+      const counts = {};
+      for (const row of shP.grid) for (let c = 0; c < row.length; c++) if (row[c] && /[а-яёa-z]/i.test(row[c])) counts[c] = (counts[c] || 0) + 1;
+      const best = impXBestCol(counts);
+      if (best >= 0) for (const row of shP.grid) { const v = String(row[best] || "").trim(); if (v) parts.push(v); }
+    }
+  }
+  const seenP = new Set(), uniqP = [];
+  for (const nm of parts) {
+    if (seenP.has(impXNorm(nm))) { warnings.push("участник «" + nm + "» повторяется — дубль пропущен"); continue; }
+    seenP.add(impXNorm(nm)); uniqP.push(nm);
+  }
+  /* --- Проживание --- */
+  const shH = impXFindSheet(sheets, ["прожив", "дом", "жиль"]);
+  const houses = [];
+  if (shH) {
+    used.h = shH.name;
+    const hdrH = impXHeaderRow(shH.grid, { name: ["дом", "название", "жиль", "место", "прожив"], price: ["цена", "стоимость", "за ночь", "руб"] });
+    const hdr = (hdrH && hdrH.map.price != null) ? hdrH : null;   // без колонки цены это, скорее, название дома в первой строке — работаем без заголовка
+    let nCol, pCol, from;
+    if (hdr) { nCol = hdr.map.name != null ? hdr.map.name : 0; pCol = hdr.map.price != null ? hdr.map.price : 1; from = hdr.at + 1; }
+    else {
+      const ca = {}, cn = {};
+      for (const row of shH.grid) for (let c = 0; c < row.length; c++) {
+        if (!row[c]) continue;
+        if (/[а-яёa-z]/i.test(row[c])) ca[c] = (ca[c] || 0) + 1; else if (impXNum(row[c]) != null) cn[c] = (cn[c] || 0) + 1;
+      }
+      nCol = impXBestCol(ca); pCol = impXBestCol(cn, nCol);
+      from = 0;
+    }
+    for (let i = from; i < shH.grid.length; i++) {
+      const row = shH.grid[i];
+      const nm = String(row[nCol] || "").trim();
+      if (!nm) continue;
+      const price = impXNum(row[pCol]);
+      houses.push({ name: nm, price: price != null && price > 0 ? price : null });
+    }
+  }
+  /* --- Закупка --- */
+  const shS = impXFindSheet(sheets, ["закуп", "покупк", "чек"]);
+  const secs = [], items = [];
+  if (shS) {
+    used.s = shS.name;
+    const hdr = impXHeaderRow(shS.grid, {
+      sec: ["раздел", "категория", "группа", "день"],
+      name: ["позиция", "наименование", "название", "товар", "что купить", "ингредиент", "продукт"],
+      qty: ["кол-во", "количеств", "кол-во", "объём", "объем", "шт"],
+      resp: ["ответственный", "исполнитель", "отвечает", "кто"],
+      price: ["цена", "стоимость", "сумма", "руб"]
+    });
+    let m = hdr ? hdr.map : {}, from = hdr ? hdr.at + 1 : 0, off = 0;
+    if (!hdr) {   // без заголовков: если первая колонка — нумерация, сдвиг на одну вправо
+      let numA = 0, txtA = 0, txtB = 0;
+      for (const row of shS.grid) {
+        if (!row[0]) continue;
+        if (impXNum(row[0]) != null && !/[а-яёa-z]/i.test(row[0])) numA++;
+        else if (/[а-яёa-z]/i.test(row[0])) txtA++;
+        if (row[1] && /[а-яёa-z]/i.test(row[1])) txtB++;
+      }
+      if (numA > txtA) off = 1;   // без заголовков: если первая колонка — нумерация, сдвиг на одну вправо
+    }
+    const cols = hdr ? null : { sec: off, name: off + 1, qty: off + 2, resp: off + 3, price: off + 4 };
+    const g = (row, field) => {
+      if (hdr) { const c = m[field]; return c == null ? "" : String(row[c] || "").trim(); }
+      const c = cols[field];
+      return c == null ? "" : String(row[c] || "").trim();
+    };
+    let cur = "";
+    for (let i = from; i < shS.grid.length; i++) {
+      const row = shS.grid[i];
+      const secRaw = g(row, "sec");
+      const nm = g(row, "name");
+      if (secRaw && !nm) { cur = secRaw; if (!secs.includes(cur)) secs.push(cur); continue; }   // строка-указатель начала раздела
+      if (!nm) continue;
+      if (secRaw) cur = secRaw;
+      if (cur && !secs.includes(cur)) secs.push(cur);
+      const price = impXNum(g(row, "price"));
+      items.push({ sec: cur, name: nm, qty: g(row, "qty"), resp: g(row, "resp") || null, price: price != null && price > 0 ? price : null });
+    }
+  }
+  if (!uniqP.length && !houses.length && !items.length) return { ok: false, err: "В файле нет ни одной заполненной вкладки «Участники», «Проживание» или «Закупка»" };
+  return { ok: true, participants: uniqP, houses, shop: { secs, items }, warnings, used, fileName };
+}
+function impMergeInto(nm, prio) {
+  const prioFile = prio === "file";
+  const d = impXData || { participants: [], houses: [], shop: { secs: [], items: [] } };
+  const warns = [];
+  for (const raw of d.participants) {
+    if (!state.participants.some(p => impXNorm(p.name) === impXNorm(raw))) state.participants.push({ id: uid(), name: String(raw), coeff: 1, note: "" });
+  }
+  const byName = n => state.participants.find(p => impXNorm(p.name) === impXNorm(n));
+  for (const h of d.houses) {
+    const hh = state.houses.find(x => impXNorm(x.name) === impXNorm(h.name));
+    if (hh) { if (prioFile && h.price != null) hh.price = h.price; }
+    else state.houses.push({ id: uid(), name: h.name, price: h.price != null ? h.price : 0, share: "residents" });
+  }
+  for (const sec of d.shop.secs) if (!state.shop.secs.includes(sec)) state.shop.secs.push(sec);
+  for (const it of d.shop.items) {
+    const sec = it.sec || "";
+    const ex = state.shop.items.find(x => (x.sec || "") === sec && impXNorm(x.name) === impXNorm(it.name));
+    let respId = null;
+    if (it.resp) {
+      const p = byName(it.resp);
+      if (p) respId = p.id; else { warns.push("ответственный «" + it.resp + "» не найден среди участников"); respId = null; }
+    }
+    if (ex) {
+      if (prioFile) {   // «файл главнее»: количество/ответственный/цена берутся из файла
+        ex.qty = it.qty || ex.qty;
+        ex.resp = respId != null ? respId : ex.resp;
+        if (it.price != null) ex.price = it.price;
+      }
+    } else {
+      state.shop.items.push({ id: uid(), sec, name: it.name, qty: it.qty || "", resp: respId, price: it.price != null ? it.price : null, done: false, mark: false });
+    }
+  }
+  state.meta.name = nm;
+  return warns;
+}
+function impApply(nm, prio, opts) {
+  opts = opts || {};
+  if (opts.fresh) state = normalize({ shop: { secs: [], items: [] } });   // новая поездка без демо-закупки shopSeed
+  state.meta = state.meta || {};
+  const warns = impMergeInto(nm, prio);
+  journalNote = "Импорт Excel: «" + ((impXData && impXData.fileName) || "файл") + "» → поездка «" + nm + "»" + (opts.suffix ? " · " + opts.suffix : "");
+  render();
+  if (warns.length) toast(warns.slice(0, 2).join("; ") + (warns.length > 2 ? " и ещё " + (warns.length - 2) : ""));
+  else toast(opts.msg || "Импорт выполнен");
+}
+function impXArchiveCurrent() {
+  const B = computeBalances();
+  let nm = (state.meta && state.meta.name) || "Без названия";
+  const taken = x => ARCH.list.some(e => impXNorm(e.name) === impXNorm(x));
+  if (taken(nm)) { let i = 2; while (taken(nm + " (дубликат " + i + ")")) i++; nm = nm + " (дубликат " + i + ")"; }
+  archiveWrite(nm, "", B, uid(), null);
+}
+document.getElementById("btnImportX").addEventListener("click", () => {
+  if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра"); return; }
+  impXData = null; impXPending = null;
+  impXNameSeed = (state.meta && state.meta.name) || "";
+  document.getElementById("impXFile").value = "";
+  document.getElementById("impXName").value = impXNameSeed;
+  document.getElementById("impXInfo").innerHTML = "";
+  document.getElementById("impXInfo").style.display = "none";
+  document.getElementById("btnImpXGo").disabled = true;
+  document.getElementById("dlgImpX").showModal();
+});
+document.getElementById("btnImpXCancel").addEventListener("click", () => document.getElementById("dlgImpX").close());
+document.getElementById("impXFile").addEventListener("change", async ev => {
+  const f = ev.target.files[0];
+  if (!f) return;
+  try {
+    const u8 = new Uint8Array(await f.arrayBuffer());
+    const data = impXPick(await impXParse(u8), f.name);
+    if (!data.ok) { toast(data.err); ev.target.value = ""; return; }
+    impXData = data;
+    const fnName = f.name.replace(/\.[^.]+$/, "");
+    const cur = document.getElementById("impXName").value.trim();
+    if (!cur || cur === impXNameSeed) document.getElementById("impXName").value = fnName;   // имя из имени файла, если пользователь его не менял
+    const info = document.getElementById("impXInfo");
+    const lines = [];
+    if (data.participants.length) lines.push("<b>Участники</b> — вкладка «" + esc(data.used.p) + "»: " + data.participants.length + " чел. (" + esc(data.participants.slice(0, 6).join(", ")) + (data.participants.length > 6 ? ", …" : "") + ")");
+    if (data.houses.length) lines.push("<b>Проживание</b> — вкладка «" + esc(data.used.h) + "»: " + data.houses.length + " — " + data.houses.slice(0, 6).map(h => esc(h.name) + (h.price != null ? " · " + esc(fmt(Math.round(h.price * 100))) : "")).join(", ") + (data.houses.length > 6 ? ", …" : ""));
+    if (data.shop.items.length) lines.push("<b>Закупка</b> — вкладка «" + esc(data.used.s) + "»: " + data.shop.items.length + " позиций в " + data.shop.secs.length + " разделах, с ценой — " + data.shop.items.filter(i => i.price != null).length);
+    if (data.warnings.length) lines.push("<span class=\"warn-mini\">⚠</span> " + esc(data.warnings.slice(0, 3).join("; ")) + (data.warnings.length > 3 ? " …" : ""));
+    info.innerHTML = lines.join("<br>");
+    info.style.display = "";
+    document.getElementById("btnImpXGo").disabled = false;
+  } catch (e) {
+    impXData = null;
+    document.getElementById("impXInfo").style.display = "none";
+    document.getElementById("btnImpXGo").disabled = true;
+    toast("Не удалось прочитать файл: " + e.message);
+    ev.target.value = "";
+  }
+});
+document.getElementById("btnImpXGo").addEventListener("click", () => {
+  if (!impXData) return;
+  const nm = document.getElementById("impXName").value.trim();
+  if (!nm) { toast("Укажите название поездки"); return; }
+  const prio = document.getElementById("impXPrioFile").checked ? "file" : "app";
+  document.getElementById("dlgImpX").close();
+  const tN = impXNorm(nm);
+  const curName = (state.meta && state.meta.name) || "";
+  if (impXNorm(curName) === tN) { impApply(nm, prio); return; }   // поездка открыта — слияние в текущую
+  const arcEntry = ARCH.list.find(e => impXNorm(e.name) === tN);
+  if (arcEntry) {   // поездка в архиве — спросить, куда
+    impXPending = { name: nm, prio, arcId: arcEntry.id };
+    document.getElementById("btnImpTripArc").style.display = "";
+    document.getElementById("impTripMsg").innerHTML = "В архиве есть поездка «<b>" + esc(arcEntry.name) + "</b>». Загрузить её и слить с данными файла или создать новую?";
+    document.getElementById("dlgImpTrip").showModal();
+    return;
+  }
+  const curEmpty = supaLooksEmpty() && !(state.shop.items || []).length;
+  if (curEmpty) { impApply(nm, prio, { fresh: true, msg: "Поездка «" + nm + "» создана" }); return; }
+  impXArchiveCurrent();
+  impApply(nm, prio, { fresh: true, msg: "Текущая поездка сохранена в архив, поездка «" + nm + "» создана" });
+});
+document.getElementById("btnImpTripCancel").addEventListener("click", () => { document.getElementById("dlgImpTrip").close(); impXPending = null; });
+document.getElementById("dlgImpTrip").addEventListener("cancel", () => { impXPending = null; });
+document.getElementById("btnImpTripArc").addEventListener("click", () => {
+  if (!impXPending) return;
+  const { name, prio, arcId } = impXPending;
+  document.getElementById("dlgImpTrip").close();
+  impXPending = null;
+  const s = loadArchive(arcId);
+  if (!s) { toast("Не удалось загрузить поездку из архива"); return; }
+  state = s;
+  impApply(name, prio, { suffix: "из архива" });
+});
+document.getElementById("btnImpTripNew").addEventListener("click", () => {
+  if (!impXPending) return;
+  const { name, prio } = impXPending;
+  document.getElementById("dlgImpTrip").close();
+  impXPending = null;
+  const curEmpty = supaLooksEmpty() && !(state.shop.items || []).length;
+  if (curEmpty) { impApply(name, prio, { fresh: true, msg: "Поездка «" + name + "» создана" }); return; }
+  impXArchiveCurrent();
+  impApply(name, prio, { fresh: true, msg: "Текущая поездка сохранена в архив, поездка «" + name + "» создана" });
+});
 </script>
 </body>
 </html>
