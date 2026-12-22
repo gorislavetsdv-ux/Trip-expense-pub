@@ -2917,8 +2917,10 @@ render();
 
 /* ---------- Онлайн-синхронизация (Supabase): логика ---------- */
 const SUPA_TABLE = "trip_expenses";
+const SUPA_ARCH_TABLE = "trip_expenses_archive";   // отдельная таблица-бэкап: каждая запись архива — отдельная строка
 function supaEnabled() { return !!(supaCfg && supaCfg.url && supaCfg.key && supaCfg.id); }
 function supaApi() { return supaCfg.url.replace(/\/+$/, "") + "/rest/v1/" + SUPA_TABLE; }
+function supaArchApi() { return supaCfg.url.replace(/\/+$/, "") + "/rest/v1/" + SUPA_ARCH_TABLE; }
 function supaAuthHeaders(extra) { return Object.assign({ apikey: supaCfg.key, Authorization: "Bearer " + supaCfg.key, "Content-Type": "application/json" }, extra || {}); }
 // время сервера приходит в UTC — для показа переводим в местную зону
 function supaFmtTime(iso) {
@@ -2970,6 +2972,26 @@ async function supaPush(force) {
       }
     } catch (e) {}
   }
+  // Защита от затирания: локально нет участников/расходов/проживания, а на сервере они есть —
+  // выгрузка такого устройства затрёт данные (как при потере архива 22.12). Спрашиваем подтверждение.
+  try {
+    const rr2 = await fetch(supaApi() + "?id=eq." + encodeURIComponent(supaCfg.id) + "&select=data,updated_at", { headers: supaAuthHeaders() });
+    if (rr2.ok) {
+      const rows2 = await rr2.json().catch(() => []);
+      if (rows2.length) {
+        const srv = (rows2[0].data || {}).current || {};
+        const has = (a) => !!(a && a.length);
+        if ((has(srv.participants) || has(srv.expenses) || has(srv.stays) || has(srv.payments) ||
+             has(srv.trips) || has(srv.crews) || has(srv.transfers) || has(srv.payouts)) && supaLooksEmpty() &&
+            !confirm("Локально нет участников, расходов и проживания, а на сервере они есть.\nВыгрузка затрёт серверные данные. Продолжить?")) {
+          toast("Выгрузка отменена: на сервере есть данные, которых нет локально");
+          return;
+        }
+      }
+    }
+  } catch (e) { /* сервер недоступен — решаем по локальным данным */ }
+  // Архив страхуем отдельной таблицей: подтянуть недостающее, долить локальное, снять удалённое.
+  try { await supaArchSync(); } catch (e) { /* таблица бэкапа может отсутствовать — архив всё равно идёт в bundle */ }
   const body = { id: supaCfg.id, data: { ver: 1, savedAt: new Date().toISOString(), current: state, archive: ARCH } };
   const r = await fetch(supaApi() + "?on_conflict=id", { method: "POST", headers: supaAuthHeaders({ Prefer: "resolution=merge-duplicates,return=representation" }), body: JSON.stringify(body) });
   if (!r.ok) throw new Error("HTTP " + r.status);
@@ -2977,6 +2999,48 @@ async function supaPush(force) {
   if (rows && rows[0] && rows[0].updated_at) { supaLastSeen = rows[0].updated_at; supaSeenSave(); }
   supaDirty = false; supaLastPush = new Date(); supaSyncSave();
   updateSupaUI();
+}
+function supaLooksEmpty() {
+  return !state.participants.length && !state.expenses.length && !state.stays.length &&
+    !state.payments.length && !state.crews.length && !state.trips.length &&
+    !state.transfers.length && !state.payouts.length;
+}
+// Двусторонняя синхронизация архива с таблицей-бэкапом trip_expenses_archive:
+// недостающие записи подтягиваются (в т.ч. когда локальный архив потерян),
+// локальные доливаются в бэкап, явно удалённые снимаются с бэкапа.
+// Даже если таблицы ещё нет (скрипт не запускали), синхронизация не ломает основной канал.
+async function supaArchSync() {
+  if (!supaEnabled() || window.__TRIP_RO__) return { restored: 0, pushed: 0 };
+  const r = await fetch(supaArchApi() + "?trip_id=eq." + encodeURIComponent(supaCfg.id) + "&select=id,data", { headers: supaAuthHeaders() });
+  const rows = r.ok ? await r.json().catch(() => []) : [];
+  const remote = {};
+  for (const rw of rows) if (rw && rw.id) remote[rw.id] = rw.data || {};
+  let restored = 0;
+  ARCH.tomb = ARCH.tomb || {};
+  for (const id of Object.keys(remote)) {
+    if (ARCH.tomb[id]) continue;                      // явно удалённая запись не возвращается
+    const d = remote[id] || {};
+    const entry = (d.entry && d.entry.id) ? d.entry :
+      (d.id ? { id: d.id, name: d.name || "", cat: d.cat || "", savedAt: d.savedAt || "", people: d.people || 2, spent: d.spent || 0 } : null);
+    if (!entry) continue;
+    if (!ARCH.list.some(e => e.id === id)) { ARCH.list.push(entry); if (d.record) ARCH.records[id] = d.record; restored++; }
+    else if (d.record && !ARCH.records[id]) { ARCH.records[id] = d.record; restored++; }
+  }
+  const need = [];
+  for (const e of (ARCH.list || [])) {
+    if (ARCH.tomb[e.id]) continue;
+    if (!remote[e.id]) need.push({ id: e.id, trip_id: supaCfg.id, data: { entry: e, record: ARCH.records[e.id] || null } });
+  }
+  if (need.length) {
+    const pr = await fetch(supaArchApi() + "?on_conflict=id", { method: "POST", headers: supaAuthHeaders({ Prefer: "resolution=merge-duplicates" }), body: JSON.stringify(need) });
+    if (!pr.ok && pr.status !== 201) throw new Error("archive-backup HTTP " + pr.status);
+  }
+  const gone = Object.keys(ARCH.tomb).filter(id => remote[id]);
+  if (gone.length) {
+    await fetch(supaArchApi() + "?id=in." + encodeURIComponent("(" + gone.join(",") + ")"), { method: "DELETE", headers: supaAuthHeaders() });
+  }
+  if (restored) { persistArchive(); render(); }
+  return { restored, pushed: need.length };
 }
 function supaQueue() {
   if (!supaEnabled() || window.__TRIP_RO__) return;
@@ -3144,7 +3208,7 @@ async function supaAdopt(row) {
       supaLastSeen = row.updated_at || supaLastSeen;
       supaSeenSave(); supaSyncSave(); persistArchive();
     } finally { supaAdopting = false; }
-    toast("Загружено с сервера" + (row.updated_at ? " (изменено " + supaFmtTime(row.updated_at) + ")" : ""));
+    toast("Загружено с сервера" + (row.updated_at ? " (изменено " + supaFmtTime(row.updated_at) + ")" : "") + ", записей в архиве: " + (ARCH.list || []).length);
     return "raw";
   }
   if (mergePending) return "dialog";
@@ -3186,20 +3250,23 @@ async function supaBoot() {
   const r = await fetch(supaApi() + "?id=eq." + encodeURIComponent(supaCfg.id) + "&select=data,updated_at", { headers: supaAuthHeaders() });
   if (!r.ok) throw new Error("HTTP " + r.status);
   const rows = await r.json().catch(() => []);
-  if (!rows.length) { supaLastSeen = null; supaSeenSave(); if (state.participants.length) { supaDirty = true; supaQueue(); } return; }
+  if (!rows.length) { supaLastSeen = null; supaSeenSave(); if (state.participants.length) { supaDirty = true; supaQueue(); } supaArchSync().then(res => { if (res && res.restored) toast("Архив восстановлен из бэкапа: " + res.restored + (res.restored === 1 ? " запись" : " записей")); }).catch(() => {}); return; }
   const row = rows[0];
   // если с последней синхронизации этого устройства сервер не менялся — локальные данные и есть актуальные
   if (seenBefore && row.updated_at && seenBefore === row.updated_at) {
-    // сервер не менялся, но локальный архив пуст (потерялся при перезагрузке до этого фикса) — подтянем только архив
+    // сервер не менялся — стейт не трогаем, но архив всегда сверяем с базой (слияние идемпотентно,
+    // а локальный архив мог потеряться/быть неполным после перезагрузки)
     try {
       const a = (row.data || {}).archive;
-      if (a && (a.list || []).length && !ARCH.list.length) { ARCH = archMerge(a); persistArchive(); render(); }
+      if (a && (a.list || []).length) { const before = ARCH.list.length; ARCH = archMerge(a); persistArchive(); if (ARCH.list.length !== before) render(); }
     } catch (e) {}
+    supaArchSync().then(res => { if (res && res.restored) toast("Архив восстановлен из бэкапа: " + res.restored + (res.restored === 1 ? " запись" : " записей")); }).catch(() => {});
     return;
   }
   // важно: supaLastSeen выставляет supaAdopt ПОСЛЕ применения мержа,
   // иначе последующая выгрузка не заметит чужие серверные изменения и перезапишет их
   await supaAdopt(row);
+  supaArchSync().then(res => { if (res && res.restored) toast("Архив восстановлен из бэкапа: " + res.restored + (res.restored === 1 ? " запись" : " записей")); }).catch(() => {});
 }
 async function supaConnect() {
   if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра"); return; }
@@ -3260,6 +3327,8 @@ supaStartLoop();
 updateSupaUI();
 document.getElementById("btnSupaNewYes").addEventListener("click", async () => {
   if (window.__TRIP_RO__) return;
+  if (supaLooksEmpty() && !ARCH.list.length &&
+      !confirm("Локальные данные пусты — на сервере будет создана пустая поездка. Создать?")) return;
   document.getElementById("dlgSupaNew").close();
   if (!supaCfg) return;
   try {
