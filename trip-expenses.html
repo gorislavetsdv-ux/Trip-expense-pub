@@ -49,6 +49,10 @@
   .neg { color: var(--red); font-weight: 700; }
   .zero { color: var(--muted); font-weight: 600; }
   .empty { color: var(--muted); text-align: center; padding: 12px 0; font-size: 14px; }
+  .hist-item { border-top: 1px solid var(--border); padding: 8px 0; }
+  .hist-item:first-child { border-top: none; }
+  .hist-head { font-size: 13px; margin-bottom: 4px; }
+  .hist-line { font-size: 13.5px; line-height: 1.5; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
   .stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
   .stat .k { color: var(--muted); font-size: 12px; }
@@ -169,6 +173,7 @@
     <button data-tab="road">Автопоездки</button>
     <button data-tab="people">Участники</button>
     <button data-tab="stats">Аналитика</button>
+    <button data-tab="hist">История</button>
   </div>
 
   <div class="warn-box" id="editBanner" style="display:none"></div>
@@ -357,6 +362,15 @@
   </div>
 </div>
 
+  <!-- ================= ИСТОРИЯ ================= -->
+  <div id="tab-hist" style="display:none">
+    <div class="card">
+      <h2>История изменений</h2>
+      <div id="histList"></div>
+      <div class="note">Кто и что менял: запись создаётся при каждом изменении поездки. Автор — тот, под кем выполнен вход в «Онлайн» на этом устройстве; правки без входа помечены «(офлайн)». Журнал хранится вместе с поездкой и синхронизируется — участники видят общую историю. Хранится до 300 последних записей.</div>
+    </div>
+  </div>
+
   <!-- ================= ЗАКУПКА ================= -->
   <div id="tab-shop" style="display:none">
     <div class="card">
@@ -527,8 +541,15 @@ function normalize(s) {
     transfers: s.transfers || [],
     payouts: s.payouts || [],
     shop: normShop(s, s.shop),
-    meta: Object.assign({ name: "" }, s.meta || {})
+    meta: Object.assign({ name: "" }, s.meta || {}),
+    journal: normJournal(s.journal)
   };
+}
+function normJournal(raw) {
+  return (Array.isArray(raw) ? raw : [])
+    .filter(x => x && typeof x === "object" && Array.isArray(x.ev))
+    .map(x => ({ id: x.id || uid(), ts: Number(x.ts) || Date.now(), user: typeof x.user === "string" ? x.user : "", ev: x.ev.filter(y => typeof y === "string").slice(0, 60) }))
+    .filter(x => x.ev.length);   // запись без изменений смысла не имеет;
 }
 
 /* ---------- Чек-лист закупки (вкладка «Закупка») ----------
@@ -675,15 +696,75 @@ function shopSeed() {
     I("Сверх вкладки", "Тёплые вещи на вечер (май: ночью +5…+10)", "", null)
   ] };
 }
+/* Списки для слияния и журнала изменений: [ключ состояния, код снапшота, подпись, как подписать запись].
+   Объявлен до save(): save() → journalRecord() может вызваться в момент инициализации. */
+const MERGE_LISTS = [
+  ["participants", "p", "Участник", x => (x.name || x.id) + (x.coeff != null ? " (коэф " + x.coeff + ")" : "")],
+  ["houses", "h", "Дом", entLabel],
+  ["stays", "s", "Проживание", entLabel],
+  ["payments", "pay", "Оплата", entLabel],
+  ["expenses", "e", "Расход", entLabel],
+  ["crews", "cr", "Экипаж", entLabel],
+  ["trips", "t", "Автопоездка", entLabel],
+  ["transfers", "tr", "Передача", entLabel],
+  ["payouts", "po", "Выплата", entLabel],
+  ["journal", "j", "Журнал", x => (x.user || "?") + " · " + ((x.ev || []).length) + " изм."],
+];
 function save() {
   if (window.__TRIP_RO__) return;
+  if (__snapPrevObj && !supaAdopting) journalRecord(__snapPrevObj);   // журнал: что изменилось с прошлой записи
   const snap = snapOf();
   const changed = __snapLast !== null && snap !== __snapLast;   // рендер/переключение вкладки не считается изменением
   if (changed) { state.meta = state.meta || {}; state.meta.updatedAt = Date.now(); }
-  if (__snapLast === null || changed) __snapLast = snap;
+  if (__snapLast === null || changed) { __snapLast = snap; __snapPrevObj = JSON.parse(snap); }
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
   storeQueue();
   if (changed && !supaAdopting) supaQueue();
+}
+let __snapPrevObj = null;
+function journalUser() {
+  try { return (supaCfg && supaCfg.user) ? supaCfg.user : "(офлайн)"; } catch (e) { return "(офлайн)"; }
+}
+function shopLabel(x) { return (x.name || x.id) + (x.qty ? " ×" + x.qty : ""); }
+function journalRecord(prev) {
+  if (!prev) return;
+  const lines = [];
+  for (const [stateKey, code, typeLabel, labelFn] of MERGE_LISTS) {
+    if (stateKey === "journal") continue;   // сам журнал — не изменение поездки
+    const cur = state[stateKey] || [], prevArr = prev[code] || [];
+    const cm = new Map(), pm = new Map();
+    for (const x of cur) cm.set(x.id, x);
+    for (const x of prevArr) pm.set(x.id, x);
+    for (const x of cur) {
+      if (!pm.has(x.id)) lines.push("+ " + typeLabel + ": " + labelFn(x));
+      else if (JSON.stringify(x) !== JSON.stringify(pm.get(x.id))) lines.push("~ " + typeLabel + ": " + labelFn(x));
+    }
+    for (const x of prevArr) if (!cm.has(x.id)) lines.push("− " + typeLabel + ": " + labelFn(x));
+  }
+  const si = new Map(((state.shop && state.shop.items) || []).map(x => [x.id, x]));
+  const sp = new Map(((prev.sh && prev.sh.items) || []).map(x => [x.id, x]));
+  for (const x of ((state.shop && state.shop.items) || [])) {
+    if (!sp.has(x.id)) lines.push("+ Закупка: " + shopLabel(x));
+    else if (JSON.stringify(x) !== JSON.stringify(sp.get(x.id))) lines.push("~ Закупка: " + shopLabel(x));
+  }
+  for (const x of ((prev.sh && prev.sh.items) || [])) if (!si.has(x.id)) lines.push("− Закупка: " + shopLabel(x));
+  if ((prev.m && prev.m.name) !== (state.meta && state.meta.name)) lines.push("~ Поездка: «" + ((prev.m && prev.m.name) || "") + "» → «" + ((state.meta && state.meta.name) || "") + "»");
+  if (!lines.length) return;
+  state.journal = state.journal || [];
+  state.journal.unshift({ id: uid(), ts: Date.now(), user: journalUser(), ev: lines.slice(0, 40) });   // новые записи сверху, максимум 300
+  if (state.journal.length > 300) state.journal = state.journal.slice(0, 300);
+}
+function renderHist() {
+  const box = document.getElementById("histList");
+  if (!box) return;
+  const j = state.journal || [];
+  if (!j.length) { box.innerHTML = '<div class="empty">История пуста — записи появятся после изменений. Автор виден, если выполнен вход в «Онлайн» (иначе — «(офлайн)»).</div>'; return; }
+  box.innerHTML = j.map(e => {
+    const d = new Date(e.ts);
+    const when = isNaN(d.getTime()) ? "" : d.toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    return '<div class="hist-item"><div class="hist-head"><b>' + esc(e.user || "?") + '</b> <span class="muted">' + esc(when) + '</span></div>' +
+      (e.ev || []).map(l => '<div class="hist-line">' + esc(l) + '</div>').join("") + '</div>';
+  }).join("");
 }
 function snapOf() {
   const m = Object.assign({}, state.meta || {}); delete m.updatedAt;
@@ -915,7 +996,7 @@ function render() {
   const tn = document.getElementById("tripName");
   if (tn && document.activeElement !== tn) tn.value = (state.meta && state.meta.name) || "";
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === ui.tab));
-  ["bal", "stay", "spend", "road", "people", "stats", "shop"].forEach(t => {
+  ["bal", "stay", "spend", "road", "people", "stats", "shop", "hist"].forEach(t => {
     document.getElementById("tab-" + t).style.display = t === ui.tab ? "" : "none";
   });
   fillPersonSelects();
@@ -923,7 +1004,7 @@ function render() {
   fillCrewSelect();
   if (ui.editing) fillEditForm();
   renderPeople(); renderHouses(); renderStays(); renderPays(); renderPayQuick(); renderPayForWhom(); renderExpenses();
-  renderCrews(); renderTrips(); renderCrewSummary(); renderSummary(); renderBanner(); renderAnalytics(); renderShop();
+  renderCrews(); renderTrips(); renderCrewSummary(); renderSummary(); renderBanner(); renderAnalytics(); renderShop(); renderHist();
   save();
 }
 function opts(list, sel) {
@@ -3136,17 +3217,7 @@ function entLabel(x) {
   const amt = (x.amount != null && x.amount !== "") ? " · " + (Number(x.amount) || 0) + " ₽" : "";
   return nm + amt;
 }
-const MERGE_LISTS = [
-  ["participants", "p", "Участник", x => (x.name || x.id) + (x.coeff != null ? " (коэф " + x.coeff + ")" : "")],
-  ["houses", "h", "Дом", entLabel],
-  ["stays", "s", "Проживание", entLabel],
-  ["payments", "pay", "Оплата", entLabel],
-  ["expenses", "e", "Расход", entLabel],
-  ["crews", "cr", "Экипаж", entLabel],
-  ["trips", "t", "Автопоездка", entLabel],
-  ["transfers", "tr", "Передача", entLabel],
-  ["payouts", "po", "Выплата", entLabel],
-];
+/* MERGE_LISTS объявлен раньше — до save() (см. блок журнала изменений) */
 function supaSyncLoad() {
   try { const raw = localStorage.getItem(SUPA_SYNC_KEY); if (!raw) return null; const o = JSON.parse(raw); return o && typeof o === "object" ? o : null; } catch (e) { return null; }
 }
@@ -3238,7 +3309,8 @@ function applyMergeChoices(res) {
 let mergePending = null;   // { row, res } — открытый диалог конфликта
 function supaApplyMerge(res, row) {
   state = normalize(applyMergeChoices(res));
-  render();
+  supaAdopting = true;
+  try { render(); } finally { supaAdopting = false; }   // разрешение конфликта — синхронная операция, в журнал не пишем
   supaDirty = false; clearTimeout(supaTimer); supaTimer = null;
   supaLastSeen = row.updated_at || supaLastSeen;
   supaSeenSave(); supaSyncSave();
@@ -3286,7 +3358,8 @@ async function supaAdopt(row) {
   ARCH = archMerge(b.archive || null);   // архив всё равно сливается: записи не исчезают
   if (!res.conflicts.length) {
     state = normalize(res.merged);
-    render();
+    supaAdopting = true;
+    try { render(); } finally { supaAdopting = false; }   // серверные изменения в журнал не пишем — они прилетают с собственными записями журнала
     supaDirty = false; clearTimeout(supaTimer); supaTimer = null;
     supaLastSeen = row.updated_at || supaLastSeen;
     supaSeenSave(); supaSyncSave();
