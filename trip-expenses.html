@@ -3217,7 +3217,8 @@ async function supaConnect() {
     else { supaLastSeen = null;   // записи с таким кодом нет — не создаём её молча, спрашиваем пользователя
       const codeEl = document.getElementById("supaNewCode"); if (codeEl) codeEl.textContent = id;
       document.getElementById("dlgSupaNew").showModal();
-      return;   // «Создать» продолжит подключение, «Отмена» его откатит }
+      return;   // «Создать» продолжит подключение, «Отмена» его откатит
+    }
   } catch (e) {
     supaCfg = null; supaDirty = false;
     toast("Не удалось подключиться: " + e.message);
