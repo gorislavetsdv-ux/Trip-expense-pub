@@ -2261,8 +2261,8 @@ function archiveSaveTo(name, catArg) {
   const exist = ARCH.list.find(eq(nm)) || ARCH.list.find(eq(nm + " (дубликат)"));
   if (exist) {
     arcDupPending = { name: nm, cat, B, exist };
-    byId("arcDupMsg").innerHTML = "Поездка <b>" + esc(exist.name) + "</b> уже есть в архиве" + (exist.savedAt ? " (сохранена " + esc(exist.savedAt) + ")" : "") + ". Что сделать?";
-    byId("dlgArcDup").showModal();
+    document.getElementById("arcDupMsg").innerHTML = "Поездка <b>" + esc(exist.name) + "</b> уже есть в архиве" + (exist.savedAt ? " (сохранена " + esc(exist.savedAt) + ")" : "") + ". Что сделать?";
+    document.getElementById("dlgArcDup").showModal();
     return;
   }
   archiveWrite(nm, cat, B, uid(), null);
