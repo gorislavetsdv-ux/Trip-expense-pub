@@ -419,13 +419,17 @@
     <div class="row" style="margin-top:8px">
       <input id="supaId" type="text" placeholder="код поездки, например valday-2026-x7k2" style="flex:1 1 240px">
     </div>
+    <div class="row" style="margin-top:8px">
+      <input id="supaUser" type="text" placeholder="логин" style="flex:1 1 180px" autocomplete="off">
+      <input id="supaPass" type="password" placeholder="пароль (пусто — сохранённый)" style="flex:1 1 180px" autocomplete="new-password">
+    </div>
     <div class="row" style="margin-top:12px">
       <button class="small" id="btnSupaOn">Подключить</button>
       <button class="small ghost" id="btnSupaPush">Выгрузить сейчас</button>
       <button class="small ghost" id="btnSupaPull">Загрузить с сервера</button>
       <button class="small ghost" id="btnSupaOff">Отключить</button>
     </div>
-    <div class="note" style="margin-top:12px">Как настроить: создайте проект на supabase.com и выполните SQL из файла supabase-setup.sql (SQL Editor). «Код поездки» придумайте сами — он же адрес вашей записи в таблице; кто введёт те же три значения, увидит ту же базу. Автосинхронизация: правки уходят на сервер с задержкой ~1 с, сервер подгружается каждые 30 с и при возврате на вкладку. «Загрузить с сервера» заменяет локальную версию серверной: если есть несохранённые правки, спросит подтверждение. Если интернет пропал — приложение работает офлайн, синхронизация догонит при появлении сети.</div>
+    <div class="note" style="margin-top:12px">Как настроить: создайте проект на supabase.com и выполните SQL из файла supabase-setup.sql (SQL Editor). «Код поездки» придумайте сами — он же адрес вашей записи в таблице; кто введёт те же три значения, увидит ту же базу. Вход: пользователей добавляет владелец проекта (без регистрации) — в SQL Editor: <span style="white-space:nowrap">select trip_add_user('имя', 'пароль');</span> Пароль не хранится и не передаётся в открытом виде: на устройстве считается его SHA-256-хеш, серверу передаётся только хеш. Автосинхронизация: правки уходят на сервер с задержкой ~1 с, сервер подгружается каждые 30 с и при возврате на вкладку. «Загрузить с сервера» заменяет локальную версию серверной: если есть несохранённые правки, спросит подтверждение. Если интернет пропал — приложение работает офлайн, синхронизация догонит при появлении сети.</div>
   </div>
   <div class="dlg-foot"><button class="ghost" id="supaClose">Закрыть</button></div>
 </dialog>
@@ -2998,7 +3002,7 @@ function supaFmtTime(iso) {
 }
 function supaStatusText() {
   if (!supaEnabled()) return "Не подключено — данные только в этом браузере.";
-  return "Подключено: " + supaCfg.id + " · выгрузка: " + (supaLastPush ? supaLastPush.toLocaleTimeString("ru-RU") : "—") + " · последнее изменение на сервере: " + supaFmtTime(supaLastSeen);
+  return "Подключено: " + supaCfg.id + (supaCfg.user ? " · вход: " + supaCfg.user : "") + " · выгрузка: " + (supaLastPush ? supaLastPush.toLocaleTimeString("ru-RU") : "—") + " · последнее изменение на сервере: " + supaFmtTime(supaLastSeen);
 }
 function updateSupaUI() {
   const st = document.getElementById("supaStatus"); if (st) st.textContent = supaStatusText();
@@ -3009,6 +3013,8 @@ function updateSupaUI() {
     if (u && !u.value) u.value = supaCfg.url || "";
     if (kk && !kk.value) kk.value = supaCfg.key || "";
     if (ii && !ii.value) ii.value = supaCfg.id || "";
+    const uu = document.getElementById("supaUser");
+    if (uu && !uu.value) uu.value = supaCfg.user || "";
   }
 }
 async function supaPush(force) {
@@ -3310,6 +3316,17 @@ async function supaPull(force) {
 }
 async function supaBoot() {
   if (!supaEnabled() || window.__TRIP_RO__) return;
+  if (supaCfg.user && supaCfg.hash) {   // сохранённая учётная запись: перепроверяем при каждом старте
+    try {
+      const rc = await fetch(supaCfg.url.replace(/\/+$/, "") + "/rest/v1/rpc/trip_check_user", { method: "POST", headers: supaAuthHeaders(), body: JSON.stringify({ p_login: supaCfg.user, p_hash: supaCfg.hash }) });
+      if (rc.ok && (await rc.json().catch(() => false)) !== true) {
+        supaDisconnect();
+        toast("Онлайн: авторизация не пройдена — аккаунт удалён или пароль изменён");
+        return;
+      }
+      // нет сети или функции ещё нет — не блокируем работу, перепроверим при следующем запуске
+    } catch (e) {}
+  }
   const seenBefore = supaLastSeen;
   const r = await fetch(supaApi() + "?id=eq." + encodeURIComponent(supaCfg.id) + "&select=data,updated_at", { headers: supaAuthHeaders() });
   if (!r.ok) throw new Error("HTTP " + r.status);
@@ -3332,13 +3349,84 @@ async function supaBoot() {
   await supaAdopt(row);
   supaArchSync().then(res => { if (res && res.restored) toast("Архив восстановлен из бэкапа: " + res.restored + (res.restored === 1 ? " запись" : " записей")); }).catch(() => {});
 }
+/* ---------- Вход: SHA-256 считается на устройстве, пароль не передаётся в открытом виде ---------- */
+function tripSha256Hex(str) {
+  let ascii = unescape(encodeURIComponent(str));   // UTF-8 → последовательность байтов
+  function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
+  const maxWord = Math.pow(2, 32);
+  let result = "";
+  const words = [], asciiBitLength = ascii.length * 8;
+  let hash = [], k = [], primeCounter = 0;
+  const isComposite = {};
+  for (let candidate = 2; primeCounter < 64; candidate++) {
+    if (!isComposite[candidate]) {
+      for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+      hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+      k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+    }
+  }
+  ascii += "\x80";
+  while (ascii.length % 64 - 56) ascii += "\x00";
+  for (let i = 0; i < ascii.length; i++) {
+    const j = ascii.charCodeAt(i);
+    words[i >> 2] |= j << ((3 - i) % 4) * 8;
+  }
+  words[words.length] = (asciiBitLength / maxWord) | 0;
+  words[words.length] = asciiBitLength;
+  for (let j = 0; j < words.length;) {
+    const w = words.slice(j, j += 16);
+    const oldHash = hash.slice(0);
+    hash = hash.slice(0, 8);
+    for (let i = 0; i < 64; i++) {
+      const w15 = w[i - 15], w2 = w[i - 2];
+      const a = hash[0], e = hash[4];
+      const temp1 = hash[7]
+        + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+        + ((e & hash[5]) ^ ((~e) & hash[6]))
+        + k[i]
+        + (w[i] = (i < 16) ? w[i] : (
+            w[i - 16]
+            + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+            + w[i - 7]
+            + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+          ) | 0);
+      const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+        + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(temp1 + temp2) | 0].concat(hash);
+      hash[4] = (hash[4] + temp1) | 0;
+    }
+    for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  for (let i = 0; i < 8; i++) {
+    for (let j = 3; j + 1; j--) {
+      const b = (hash[i] >> (j * 8)) & 255;
+      result += ((b < 16) ? 0 : "") + b.toString(16);
+    }
+  }
+  return result;
+}
 async function supaConnect() {
   if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра"); return; }
   const url = (document.getElementById("supaUrl").value || "").trim().replace(/\/+$/, "");
   const key = (document.getElementById("supaKey").value || "").trim();
   const id = (document.getElementById("supaId").value || "").trim().replace(/\s+/g, "-");
   if (!/^https:\/\/.+/.test(url) || !key || !id) { toast("Нужны адрес проекта, ключ и код поездки"); return; }
-  supaCfg = { url, key, id };
+  const prev = supaEnabled() ? supaCfg : null;
+  const uEl = document.getElementById("supaUser"), pEl = document.getElementById("supaPass");
+  const typed = ((uEl && uEl.value) || "").trim().toLowerCase();
+  const pass = (pEl && pEl.value) || "";
+  let user = typed, hash = "";
+  if (typed && pass) hash = tripSha256Hex(typed + ":" + pass);
+  else if (prev && prev.user && prev.hash && (!typed || typed === prev.user)) { user = prev.user; hash = prev.hash; }
+  if (!user || !hash) { toast("Введите логин и пароль"); return; }
+  supaCfg = { url, key, id, user, hash };
+  try {   // авторизация: сервер сверяет SHA-256-хеш со своей таблицей пользователей
+    const rc = await fetch(url.replace(/\/+$/, "") + "/rest/v1/rpc/trip_check_user", { method: "POST", headers: supaAuthHeaders(), body: JSON.stringify({ p_login: user, p_hash: hash }) });
+    if (rc.status === 404) throw new Error("на сервере нет trip_check_user — выполните обновлённый supabase-setup.sql");
+    if (!rc.ok) throw new Error("HTTP " + rc.status);
+    const ok = await rc.json().catch(() => false);
+    if (ok !== true) { supaCfg = prev || null; updateSupaUI(); toast("Логин или пароль не приняты"); return; }
+  } catch (e) { supaCfg = prev || null; updateSupaUI(); toast("Проверка входа не удалась: " + e.message); return; }
   try {
     const r = await fetch(supaApi() + "?id=eq." + encodeURIComponent(id) + "&select=id,updated_at", { headers: supaAuthHeaders() });
     if (r.status === 401 || r.status === 404) throw new Error("проверьте адрес и ключ");
