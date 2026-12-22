@@ -456,6 +456,21 @@
   </div>
 </dialog>
 
+<dialog class="dlg" id="dlgArcDup">
+  <div class="dlg-head">Такая поездка уже в архиве</div>
+  <div class="dlg-body">
+    <div class="note" style="margin-top:0" id="arcDupMsg"></div>
+    <div style="margin-top:8px;font-size:12px;opacity:.7">Если сохранить новой записью, к названию будет добавлено «(дубликат)».</div>
+  </div>
+  <div class="dlg-foot" style="justify-content:space-between">
+    <button class="ghost" id="btnArcDupCancel">Не сохранять</button>
+    <div style="display:flex;gap:8px">
+      <button class="ghost" id="btnArcDupNew">Новой записью (дубликат)</button>
+      <button id="btnArcDupOver">Перезаписать</button>
+    </div>
+  </div>
+</dialog>
+
 <script>
 "use strict";
 
@@ -2197,6 +2212,42 @@ function loadArchive(id) {
   if (!raw) return null;
   try { return normalize(JSON.parse(JSON.stringify(raw))); } catch (e) { return null; }
 }
+// Запись в архив: если передана существующая запись (exist) — обновляем её под тем же id
+// (чтобы тумбстоуны и синхронизация/бэкап не порождали дублей), иначе создаём новую
+function archiveWrite(nm, cat, B, id, exist) {
+  let entry;
+  if (exist) {
+    exist.savedAt = new Date().toISOString().slice(0, 10);
+    exist.people = state.participants.length;
+    exist.spent = B.stayAll + B.expAll + B.roadAll;
+    if (cat) exist.cat = cat;
+    entry = exist;
+    ARCH.list = [exist].concat(ARCH.list.filter(e => e !== exist));   // обновлённая — наверх списка
+  } else {
+    entry = { id, name: nm, cat, savedAt: new Date().toISOString().slice(0, 10), people: state.participants.length, spent: B.stayAll + B.expAll + B.roadAll };
+    ARCH.list.unshift(entry);
+  }
+  state.meta = state.meta || {};
+  state.meta.name = entry.name;   // запись архива и её содержимое зовутся одинаково
+  ARCH.records[entry.id] = JSON.parse(JSON.stringify(state));
+  if (!store.on) {
+    try {
+      localStorage.setItem(ARCH_KEY, JSON.stringify(ARCH.list));
+      localStorage.setItem("trip-expenses-arch-" + entry.id, JSON.stringify(ARCH.records[entry.id]));
+    } catch (e) {
+      if (exist) { ARCH.list = ARCH.list.filter(e => e !== exist); ARCH.list.push(exist); } else { ARCH.list.shift(); }
+      delete ARCH.records[entry.id];
+      toast("Не удалось сохранить: переполнено хранилище браузера");
+      return;
+    }
+  } else storeQueue();
+  renderArchiveList();
+  save();
+  supaQueue();   // запись архива доезжает до сервера, даже если стейт поездки не менялся
+  render();
+  toast(exist ? "Архив обновлён: «" + entry.name + "»" : "Поездка сохранена в архив");
+}
+let arcDupPending = null;   // отложенное сохранение на время диалога «уже есть в архиве»
 function archiveSaveTo(name, catArg) {
   if (window.__TRIP_RO__) { toast("В снапшоте (режим просмотра) в архив сохранить нельзя"); return; }
   const nm = (name || (state.meta && state.meta.name) || "").trim();
@@ -2205,46 +2256,35 @@ function archiveSaveTo(name, catArg) {
   state.meta.name = nm;
   const cat = (catArg || "").trim();
   const B = computeBalances();
-  // Если поездка с таким названием уже в архиве — предлагаем перезаписать её новым состоянием
-  // (совпадение без учёта регистра; при «переписать» запись обновляется ПОД ТЕМ ЖЕ id,
-  // чтобы тумбстоуны и синхронизация/бэкап не порождали дублей)
-  const exist = ARCH.list.find(e => (e.name || "").trim().toLowerCase() === nm.toLowerCase());
-  if (exist && confirm("Поездка «" + exist.name + "» уже есть в архиве" + (exist.savedAt ? " (сохранена " + exist.savedAt + ")" : "") + ".\nПерезаписать её новым состоянием?\n«Отмена» — сохранить отдельной новой записью")) {
-    exist.savedAt = new Date().toISOString().slice(0, 10);
-    exist.people = state.participants.length;
-    exist.spent = B.stayAll + B.expAll + B.roadAll;
-    if (cat) exist.cat = cat;
-    ARCH.records[exist.id] = JSON.parse(JSON.stringify(state));
-    ARCH.list = [exist].concat(ARCH.list.filter(e => e !== exist));   // обновлённая — наверх списка
-    if (!store.on) {
-      try {
-        localStorage.setItem(ARCH_KEY, JSON.stringify(ARCH.list));
-        localStorage.setItem("trip-expenses-arch-" + exist.id, JSON.stringify(ARCH.records[exist.id]));
-      } catch (e) { toast("Не удалось сохранить: переполнено хранилище браузера"); return; }
-    } else storeQueue();
-    renderArchiveList();
-    save();
-    supaQueue();   // перезаписанная запись архива доезжает до сервера
-    render();
-    toast("Архив обновлён: «" + exist.name + "»");
+  // Совпадение без учёта регистра и крайних пробелов: сначала точное название, затем «X (дубликат)»
+  const eq = (t) => (e) => (e.name || "").trim().toLowerCase() === t.toLowerCase();
+  const exist = ARCH.list.find(eq(nm)) || ARCH.list.find(eq(nm + " (дубликат)"));
+  if (exist) {
+    arcDupPending = { name: nm, cat, B, exist };
+    byId("arcDupMsg").innerHTML = "Поездка <b>" + esc(exist.name) + "</b> уже есть в архиве" + (exist.savedAt ? " (сохранена " + esc(exist.savedAt) + ")" : "") + ". Что сделать?";
+    byId("dlgArcDup").showModal();
     return;
   }
-  const id = uid();
-  const entry = { id, name: nm, cat, savedAt: new Date().toISOString().slice(0, 10), people: state.participants.length, spent: B.stayAll + B.expAll + B.roadAll };
-  ARCH.list.unshift(entry);
-  ARCH.records[id] = JSON.parse(JSON.stringify(state));
-  if (!store.on) {
-    try {
-      localStorage.setItem(ARCH_KEY, JSON.stringify(ARCH.list));
-      localStorage.setItem("trip-expenses-arch-" + id, JSON.stringify(ARCH.records[id]));
-    } catch (e) { ARCH.list.shift(); delete ARCH.records[id]; toast("Не удалось сохранить: переполнено хранилище браузера"); return; }
-  }
-  renderArchiveList();
-  save();
-  supaQueue();   // новая запись архива доезжает до сервера, даже если стейт поездки не менялся
-  render();
-  toast("Поездка сохранена в архив");
+  archiveWrite(nm, cat, B, uid(), null);
 }
+/* Диалог дубликата архива: не сохранять / перезаписать / новой записью с пометкой «дубликат» */
+document.getElementById("btnArcDupCancel").addEventListener("click", () => { arcDupPending = null; document.getElementById("dlgArcDup").close(); });
+document.getElementById("btnArcDupOver").addEventListener("click", () => {
+  const p = arcDupPending; arcDupPending = null;
+  document.getElementById("dlgArcDup").close();
+  if (p) archiveWrite(p.name, p.cat, p.B, p.exist.id, p.exist);
+});
+document.getElementById("btnArcDupNew").addEventListener("click", () => {
+  const p = arcDupPending; arcDupPending = null;
+  document.getElementById("dlgArcDup").close();
+  if (!p) return;
+  let nm2 = p.name + " (дубликат)";
+  let n = 2;
+  const taken = (t) => ARCH.list.some(e => (e.name || "").trim().toLowerCase() === t.toLowerCase());
+  while (taken(nm2)) { nm2 = p.name + " (дубликат " + n + ")"; n++; }   // «дубликат», «дубликат 2», …
+  archiveWrite(nm2, p.cat, p.B, uid(), null);
+});
+document.getElementById("dlgArcDup").addEventListener("cancel", () => { arcDupPending = null; });   // Esc = «не сохранять»
 function archiveLoad(id) {
   const s = loadArchive(id);
   if (!s) { toast("Не удалось загрузить поездку"); return; }
