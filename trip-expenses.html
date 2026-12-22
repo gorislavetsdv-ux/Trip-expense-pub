@@ -77,6 +77,8 @@
     .shop-item { padding: 6px 0; }
     .shop-item select { width: min(150px, 38vw); }
     .shop-add select { flex: 0 0 min(150px, 38vw); }
+    .shop-item .shop-price { width: min(90px, 22vw); }
+    .shop-add input.shop-p { flex: 0 0 min(90px, 22vw); }
     .tbl { font-size: 12.5px; }
     #balTable th:nth-child(2), #balTable td:nth-child(2),
     #balTable th:nth-child(3), #balTable td:nth-child(3),
@@ -133,10 +135,12 @@
   .shop-qty { color: var(--muted); font-size: 12px; }
   .shop-done .shop-name { text-decoration: line-through; opacity: .55; }
   .shop-item select { width: clamp(110px, 34vw, 170px); flex: none; }
+  .shop-item .shop-price { flex: none; width: clamp(70px, 17vw, 110px); margin: 0; padding: 6px 8px; font-size: 13px; text-align: right; }
   .shop-add { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; align-items: center; }
   .shop-add input { flex: 0 0 190px; }
   .shop-add input.shop-n { flex: 1 1 140px; min-width: 110px; }
   .shop-add input.shop-q { flex: 0 0 clamp(64px, 16vw, 110px); }
+  .shop-add input.shop-p { flex: 0 0 clamp(70px, 17vw, 110px); text-align: right; }
   .shop-add select { flex: 0 0 clamp(120px, 34vw, 170px); }
   .warn-mini { color: var(--red); font-size: 11px; white-space: nowrap; }
   .shop-newsec { margin-top: 8px; }
@@ -2010,7 +2014,7 @@ document.getElementById("btnAddExp").addEventListener("click", () => {
   if (!payerId) { toast("Выберите, кто оплатил"); return; }
   if (ui.editing && ui.editing.type === "expense") {
     const s = state.expenses.find(x => x.id === ui.editing.id);
-    if (s) { s.date = document.getElementById("eDate").value; s.desc = document.getElementById("eDesc").value.trim(); s.amount = amount; s.payerId = payerId; }
+    if (s) { s.date = document.getElementById("eDate").value; s.desc = document.getElementById("eDesc").value.trim(); s.amount = amount; s.payerId = payerId; if (s.shop) delete s.shop.auto; }
     ui.editing = null;
     render(); toast("Изменения сохранены");
     return;
@@ -2921,13 +2925,18 @@ function shopRespOptions(sel) {
   return `<option value="">— не назначен —</option>` +
     state.participants.map(p => `<option value="${p.id}"${sel === p.id ? " selected" : ""}>${esc(p.name)}</option>`).join("");
 }
+function shPriceStr(it) {
+  if (!(typeof it.price === "number" && isFinite(it.price) && it.price > 0)) return "";
+  return (Math.round(it.price * 100) / 100).toString().replace(".", ",");
+}
 function shopRow(it) {
   const person = it.resp ? personById(it.resp) : null;
   const crossed = it.done || it.mark;
   return `<div class="shop-item${crossed ? " shop-done" : ""}">
     <label class="sh-lab bills" title="Зачеркнуть и добавить в затраты"><input type="checkbox" data-shchk="${it.id}"${it.done ? " checked" : ""}><span>в затраты</span></label>
     <label class="sh-lab" title="Просто зачеркнуть в чек-листе — без затрат"><input type="checkbox" data-shmark="${it.id}"${it.mark ? " checked" : ""}><span>Куплено</span></label>
-    <div class="shop-name">${esc(it.name)}${it.qty ? ` <span class="muted">· ${esc(it.qty)}</span>` : ""}${it.price ? ` <span class="muted">· ${esc(fmt(Math.round(it.price * 100)))}</span>` : ""}${it.resp && !person ? ` <span class="warn-mini">⚠ участника больше нет</span>` : ""}</div>
+    <div class="shop-name">${esc(it.name)}${it.qty ? ` <span class="muted">· ${esc(it.qty)}</span>` : ""}${it.resp && !person ? ` <span class="warn-mini">⚠ участника больше нет</span>` : ""}</div>
+    <input type="text" class="shop-price" data-shprice="${it.id}" value="${esc(shPriceStr(it))}" placeholder="цена" inputmode="decimal" title="Цена позиции, ₽ — необязательно; при «в затратах» сумма в «Общий закуп» считается сама">
     <select data-shresp="${it.id}">${shopRespOptions(person ? person.id : null)}</select>
     <button class="small ghost" data-shdel="${it.id}" title="Удалить позицию">✕</button>
   </div>`;
@@ -2963,8 +2972,11 @@ function syncShopExpenses() {
     e.desc = "Общий закуп: " + sec + " — " + names;
     const priced = list.filter(i => typeof i.price === "number" && i.price > 0);
     if (priced.length === list.length && priced.length) {   // цены известны у всех купленных позиций — сумма подтягивается сама
-      const sum = priced.reduce((a, i) => a + i.price * impXQtyNum(i.qty), 0);
-      if (k(e.amount) === 0) e.amount = Math.round(sum * 100) / 100;   // вписанную вручную сумму не трогаем
+      const sum = Math.round(priced.reduce((a, i) => a + i.price * impXQtyNum(i.qty), 0) * 100) / 100;
+      const auto = (e.shop && typeof e.shop.auto === "number") ? e.shop.auto : null;
+      if (k(e.amount) === 0) { e.amount = sum; if (e.shop) e.shop.auto = sum; }                 // первое заполнение
+      else if (auto != null && k(e.amount) === k(auto)) { e.amount = sum; e.shop.auto = sum; }   // сумму считала машина, руками не правили — пересчитать
+      // вписанную вручную сумму не трогаем
     }
   }
   return created;
@@ -2993,6 +3005,7 @@ function renderShop() {
       ${folded ? "" : `<div class="shop-add" id="shopAdd_${idx}">
         <input type="text" placeholder="новая позиция" class="shop-n">
         <input type="text" placeholder="сколько" class="shop-q">
+        <input type="text" placeholder="цена" class="shop-p" inputmode="decimal">
         <select class="shop-r">${shopRespOptions(null)}</select>
         <button class="small ghost" data-shadd="${idx}" data-sec="${esc(sec)}">+ добавить</button>
       </div>`}
@@ -3026,6 +3039,17 @@ document.getElementById("shopBox").addEventListener("change", ev => {
   if (mk) {
     const it = state.shop.items.find(i => i.id === mk.dataset.shmark);
     if (it) { it.mark = mk.checked; render(); }
+    return;
+  }
+  const pi = ev.target.closest("[data-shprice]");
+  if (pi) {
+    const it = state.shop.items.find(i => i.id === pi.dataset.shprice);
+    if (it) {
+      const v = impXNum(pi.value);
+      it.price = (typeof v === "number" && isFinite(v) && v > 0) ? v : null;
+      syncShopExpenses();
+      render();
+    }
   }
 });
 document.getElementById("shopBox").addEventListener("click", ev => {
@@ -3108,7 +3132,9 @@ document.getElementById("shopBox").addEventListener("click", ev => {
     if (!nm) { toast("Введите название позиции"); return; }
     const qb = form.querySelector(".shop-q");
     const rb = form.querySelector(".shop-r");
-    state.shop.items.push({ id: uid(), sec: add.dataset.sec || "", name: nm, qty: qb ? qb.value.trim() : "", resp: (rb && rb.value) || null, done: false });
+    const pb = form.querySelector(".shop-p");
+    const pv = pb ? impXNum(pb.value) : null;
+    state.shop.items.push({ id: uid(), sec: add.dataset.sec || "", name: nm, qty: qb ? qb.value.trim() : "", resp: (rb && rb.value) || null, price: (pv && pv > 0) ? pv : null, done: false });
     render();
     toast("Позиция добавлена");
   }
