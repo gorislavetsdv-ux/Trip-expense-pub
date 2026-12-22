@@ -728,7 +728,14 @@ const MERGE_LISTS = [
 ];
 function save() {
   if (window.__TRIP_RO__) return;
-  if (__snapPrevObj && !supaAdopting) journalRecord(__snapPrevObj);   // журнал: что изменилось с прошлой записи
+  if (__snapPrevObj && !supaAdopting) {
+    if (journalNote) {   // замена состояния целиком (архив) — в журнал идёт одна отметка, а не перечисление всех записей
+      state.journal = state.journal || [];
+      state.journal.unshift({ id: uid(), ts: Date.now(), user: journalUser(), ev: [journalNote], refs: [] });
+      if (state.journal.length > 300) state.journal = state.journal.slice(0, 300);
+      journalNote = null;
+    } else journalRecord(__snapPrevObj);   // журнал: что изменилось с прошлой записи
+  }
   const snap = snapOf();
   const changed = __snapLast !== null && snap !== __snapLast;   // рендер/переключение вкладки не считается изменением
   if (changed) { state.meta = state.meta || {}; state.meta.updatedAt = Date.now(); }
@@ -738,6 +745,7 @@ function save() {
   if (changed && !supaAdopting) supaQueue();
 }
 let __snapPrevObj = null;
+let journalNote = null;   // разовая запись журнала вместо diff при wholesale-заменах (загрузка из архива)
 function journalUser() {
   try { return (supaCfg && supaCfg.user) ? supaCfg.user : "(офлайн)"; } catch (e) { return "(офлайн)"; }
 }
@@ -2390,6 +2398,7 @@ function archiveLoad(id) {
   const s = loadArchive(id);
   if (!s) { toast("Не удалось загрузить поездку"); return; }
   state = s;
+  journalNote = "Загружено из архива: «" + ((s.meta && s.meta.name) || "") + "»";   // одна запись вместо лавины «+/-» по всем записям
   ui.editing = null;
   render();
   toast("Поездка загружена");
@@ -2815,7 +2824,9 @@ document.getElementById("fileImport").addEventListener("change", ev => {
     try {
       const s = JSON.parse(r.result);
       if (!Array.isArray(s.participants)) throw 0;
-      state = normalize(s); render(); toast("Данные загружены");
+      state = normalize(s);
+      journalNote = "Импортировано из файла: «" + (f.name || "") + "»";   // одна запись вместо лавины «+/-» по всем записям
+      render(); toast("Данные загружены");
     } catch (e) { toast("Не похоже на файл этого приложения"); }
   };
   r.readAsText(f); ev.target.value = "";
