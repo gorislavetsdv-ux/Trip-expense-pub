@@ -1,0 +1,3272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#4f6ef7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Учёт затрат на выезд</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #fff; --ink: #1f2430; --muted: #6b7280;
+    --accent: #4f6ef7; --accent-soft: #e8ecfe; --green: #1e9e6a; --red: #d94848;
+    --border: #e4e6ec; --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); padding: 16px; padding-bottom: 40px; }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  header.app { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+  header.app h1 { font-size: 22px; font-weight: 700; }
+  header.app .sub { color: var(--muted); font-size: 13px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; overflow-x: auto; }
+  .card h2 { font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .badge { font-size: 12px; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 10px; font-weight: 600; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  input[type="text"], input[type="number"], input[type="date"], select {
+    border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 14px;
+    background: #fff; color: var(--ink); outline: none; min-width: 0;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  button { border: none; border-radius: 10px; padding: 9px 15px; font-size: 14px; font-weight: 600; cursor: pointer; background: var(--accent); color: #fff; transition: filter .15s ease; }
+  button:hover { filter: brightness(1.08); }
+  button.ghost { background: #eef0f4; color: var(--ink); }
+  button.danger-ghost { background: transparent; color: var(--red); border: 1px solid #f1c9c9; }
+  button.small { padding: 5px 10px; font-size: 12px; font-weight: 500; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 4px; }
+  .tbl th { text-align: left; color: var(--muted); font-weight: 600; padding: 6px 6px; border-bottom: 1px solid var(--border); white-space: normal; vertical-align: bottom; }
+  .tbl td { padding: 7px 6px; border-bottom: 1px solid #f1f2f6; vertical-align: top; }
+  .tbl tr:last-child td { border-bottom: none; }
+  .tbl .num { text-align: right; white-space: nowrap; }
+  .tbl th.num { white-space: normal; }
+  .tbl .total-row td { border-top: 2px solid var(--border); font-weight: 700; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { background: transparent; color: var(--muted); font-weight: 600; white-space: nowrap; flex: none; border-radius: 999px; }
+  .tabs button.on { background: var(--accent); color: #fff; }
+  .pos { color: var(--green); font-weight: 700; }
+  .neg { color: var(--red); font-weight: 700; }
+  .zero { color: var(--muted); font-weight: 600; }
+  .empty { color: var(--muted); text-align: center; padding: 12px 0; font-size: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .stat .k { color: var(--muted); font-size: 12px; }
+  .stat .v { font-size: 19px; font-weight: 700; margin-top: 2px; }
+  .crew-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  @media (max-width: 560px) { .crew-grid { grid-template-columns: 1fr; } }
+  /* мобильная адаптация */
+  @media (max-width: 860px) {
+    body { padding: 10px 10px 34px; }
+    .card { padding: 12px; }
+    header.app h1 { font-size: 18px; }
+    header.app button { padding: 7px 9px; font-size: 12px; }
+    .card h2 { font-size: 15px; }
+    .tabs { position: sticky; top: 0; z-index: 20; background: var(--bg); padding: 6px 0; margin-top: -6px; }
+    button { min-height: 42px; padding: 9px 14px; }
+    .small { min-height: 34px; padding: 7px 10px; }
+    .tabs button { padding: 9px 14px; font-size: 13px; min-height: 38px; }
+    input, select { font-size: 16px; min-height: 38px; }
+    input[type=checkbox] { width: 18px; height: 18px; }
+    .shop-item input[type=checkbox] { width: 20px; height: 20px; }
+    .sh-lab { min-height: 34px; font-size: 13px; }
+    .shop-item { padding: 6px 0; }
+    .shop-item select { width: min(150px, 38vw); }
+    .shop-add select { flex: 0 0 min(150px, 38vw); }
+    .tbl { font-size: 12.5px; }
+    #balTable th:nth-child(2), #balTable td:nth-child(2),
+    #balTable th:nth-child(3), #balTable td:nth-child(3),
+    #balTable th:nth-child(6), #balTable td:nth-child(6),
+    #balTable th:nth-child(8), #balTable td:nth-child(8) { display: none; }
+    .crew-grid { grid-template-columns: 1fr; }
+    .dlg { width: min(520px, calc(100vw - 20px)); }
+  }
+  .crew-col { border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+  .crew-col h4 { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .crew-col label { display: flex; align-items: center; gap: 6px; font-size: 14px; padding: 3px 0; }
+  .crew-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; }
+  .crew-box .head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .crew-box .head input { font-weight: 700; }
+  .check-line { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid #f1f2f6; font-size: 14px; }
+  .check-line:first-child { border-top: none; }
+  .ok { color: var(--green); font-weight: 700; }
+  .bad { color: var(--red); font-weight: 700; }
+  .transfer { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px dashed var(--border); font-size: 14px; }
+  .transfer b { color: var(--accent); }
+  .grid-form { display: grid; gap: 8px; }
+  .frow { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+  .frow .wide { grid-column: span 2; }
+  .dlg { border: none; border-radius: var(--radius); padding: 0; width: min(520px, 94vw); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  .dlg::backdrop { background: rgba(20,22,30,.45); }
+  .dlg-head { padding: 16px 16px 0; font-size: 17px; font-weight: 700; }
+  .dlg-body { padding: 12px 16px 16px; display: grid; gap: 10px; }
+  .dlg-foot { padding: 0 16px 16px; display: flex; justify-content: flex-end; gap: 8px; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #2c3040; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 50; }
+  .toast.show { opacity: 1; }
+  .warn-box { color: #b7791f; background: #fdf6e3; border: 1px solid #f2e2b5; border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-top: 8px; }
+  .pill { font-size: 12px; border-radius: 999px; padding: 2px 9px; background: #f1f2f6; color: var(--muted); }
+  .card h2 { cursor: pointer; user-select: none; }
+  .card h2::before { content: "▾"; color: var(--muted); font-size: 12px; }
+  .card.folded h2::before { content: "▸"; }
+  .card.folded > *:not(h2) { display: none; }
+  .an-flex { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+  .arc-item { display: flex; justify-content: space-between; gap: 8px; align-items: center; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; flex-wrap: wrap; }
+.mrg-row { display: flex; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.mrg-row:last-child { border-bottom: none; }
+  /* чек-лист закупки */
+  .shop-prog { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .shop-bar { flex: 1 1 320px; height: 8px; background: var(--accent-soft); border-radius: 6px; overflow: hidden; }
+  .shop-bar i { display: block; height: 100%; background: var(--green); }
+  .shop-sec { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+  .shop-sec-h { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; margin-bottom: 4px; }
+  .shop-item { display: flex; gap: 8px; align-items: center; padding: 4px 0; flex-wrap: wrap; border-bottom: 1px solid #f0f1f6; }
+  .shop-item:nth-last-of-type(2) { border-bottom: none; }
+  .shop-sec-h { padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+  .shop-item input[type=checkbox] { width: 15px; height: 15px; flex: none; margin: 0; }
+  .sh-lab { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); flex: none; white-space: nowrap; cursor: pointer; }
+  .sh-lab.bills { color: var(--ink); }
+  .shop-name { flex: 1 1 auto; min-width: 120px; }
+  .shop-qty { color: var(--muted); font-size: 12px; }
+  .shop-done .shop-name { text-decoration: line-through; opacity: .55; }
+  .shop-item select { width: clamp(110px, 34vw, 170px); flex: none; }
+  .shop-add { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; align-items: center; }
+  .shop-add input { flex: 0 0 190px; }
+  .shop-add input.shop-n { flex: 1 1 140px; min-width: 110px; }
+  .shop-add input.shop-q { flex: 0 0 clamp(64px, 16vw, 110px); }
+  .shop-add select { flex: 0 0 clamp(120px, 34vw, 170px); }
+  .warn-mini { color: var(--red); font-size: 11px; white-space: nowrap; }
+  .shop-newsec { margin-top: 8px; }
+  #shopBox { display: grid; grid-template-columns: minmax(0, 1024px); justify-content: center; gap: 10px; align-items: start; }
+  #shopBox > .shop-sec { margin-bottom: 0; }
+  #shopBox > .shop-newsec { grid-column: 1 / -1; margin-top: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="app">
+    <div>
+      <h1>Учёт затрат на выезд</h1>
+      <div class="sub">Проживание, общий котёл и дорога — в одном месте</div>
+    </div>
+    <div class="row">
+      <input id="tripName" type="text" placeholder="Название поездки" style="max-width:220px">
+      <button class="ghost small" id="btnArchive">Архив поездок</button>
+      <button class="ghost small" id="btnExport">Экспорт JSON</button>
+      <button class="ghost small" id="btnExportXlsx">Экспорт в Excel</button>
+      <button class="ghost small" id="btnSnapshot" title="Автономная копия с вшитыми данными: откроется в любом браузере как просмотр, ничего не сохраняет">Снапшот для друзей</button>
+      <button class="ghost small" id="btnImport">Импорт</button>
+      <button class="ghost small" id="btnStore" title="Хранить данные и архив в файле trip-expenses-data.json рядом с приложением">Хранить в папке</button>
+      <button class="ghost small" id="btnSupa" title="Онлайн-синхронизация через Supabase: одна база для всех участников">Онлайн</button>
+      <button class="ghost small" id="btnClear">Очистить</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button data-tab="bal" class="on">Сводка</button>
+    <button data-tab="stay">Проживание</button>
+    <button data-tab="shop">Закупка</button>
+    <button data-tab="spend">Общие расходы</button>
+    <button data-tab="road">Автопоездки</button>
+    <button data-tab="people">Участники</button>
+    <button data-tab="stats">Аналитика</button>
+  </div>
+
+  <div class="warn-box" id="editBanner" style="display:none"></div>
+
+  <!-- ================= СВОДКА ================= -->
+  <div id="tab-bal">
+    <div class="stats" id="statsBox"></div>
+
+    <div class="card">
+      <h2>Балансы <span class="badge" id="balCount">0</span></h2>
+      <div id="balTable"></div>
+      <div class="note">Баланс = внесено + оплачено за всех (общие расходы и дорога) − проживание − доля общих расходов − доля дороги − передал + получил (передачи и возвраты из кассы). В столбце «Передачи» «+» — получил (в т.ч. возврат из кассы), «−» — передал. «−» — доплатить, «+» — к возврату. «Осталось внести» — остаток долга за жильё с учётом взносов и отмеченных передач за жильё; отрицательное значение — переплата по жилью (например, участник внёс предоплаты за всех), она же учтена в «Балансе». Если должников нет, а у кого-то остаётся «+Баланс» — это излишек кассы: собранные взносы превышают расходы, их нужно вернуть из кассы тем, кто внёс сверх своей доли. В «Кто кому должен» долги сводятся отдельно по каждому типу — жильё, дорога, общие расходы, — так видно, за что именно человек должен.</div>
+      <div class="row" style="margin-top:10px">
+        <button class="ghost small" id="btnTransfer">Записать личный перевод</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Кто кому должен</h2>
+      <div id="settleList"></div>
+      <div id="transfersList"></div>
+      <div id="settleWarn"></div>
+    </div>
+
+    <div class="card">
+      <h2>Итоги по домам</h2>
+      <div id="housesTable"></div>
+    </div>
+
+    <div class="card">
+      <h2>Проверки</h2>
+      <div id="checksList"></div>
+    </div>
+  </div>
+
+  <!-- ================= ПРОЖИВАНИЕ ================= -->
+  <div id="tab-stay" style="display:none">
+    <div class="card">
+      <h2>Дома <span class="badge" id="housesCount">0</span></h2>
+      <div class="row">
+        <input type="text" id="hName" placeholder="Название дома" style="flex:1;min-width:140px">
+        <select id="hShare" style="min-width:200px">
+          <option value="residents">Делить: на жильцов дома</option>
+          <option value="everyone">Делить: на всех участников</option>
+        </select>
+        <input type="number" id="hPrice" placeholder="Цена за ночь" min="0" step="0.01" style="width:140px">
+        <button id="btnAddHouse">Добавить дом</button>
+      </div>
+      <div id="housesList" style="margin-top:10px"></div>
+      <div class="note">Цена дома — всегда за одну ночь. Каждая ночь делится поровну: «на жильцов» — между теми, у кого в эту ночь заселение в этом доме; «на всех» — между всеми участниками поездки (независимо от заселения).</div>
+    </div>
+
+    <div class="card">
+      <h2>Журнал заселения <span class="badge" id="staysCount">0</span></h2>
+      <div class="grid-form">
+        <div class="frow">
+          <select id="sPerson"></select>
+          <select id="sHouse"></select>
+          <label class="muted">Заезд <input type="date" id="sFrom" style="width:100%"></label>
+          <label class="muted">Выезд <input type="date" id="sTo" style="width:100%"></label>
+          <input type="text" id="sNote" placeholder="Комментарий (переселение и т. п.)" style="grid-column: 1 / -1">
+        </div>
+        <div class="row" style="justify-content:flex-end"><button id="btnAddStay">Добавить заселение</button></div>
+      </div>
+      <div id="staysTable"></div>
+    </div>
+
+    <div class="card">
+      <h2>Оплаты (взносы) <span class="badge" id="paysCount">0</span></h2>
+      <div class="grid-form">
+        <div class="frow">
+          <select id="pPerson"></select>
+          <label class="muted">Дата <input type="date" id="pDate" style="width:100%"></label>
+          <input type="number" id="pAmount" placeholder="Сумма" min="0" step="0.01">
+          <input type="text" id="pNote" placeholder="Комментарий" style="grid-column: span 2; min-width: 140px;">
+        </div>
+        <div id="pForWhom" class="row" style="flex-wrap:wrap;gap:2px 12px"></div>
+        <div class="note">«За кого» — оплата за нескольких участников: сумма разделится поровну между отмеченными. Пусто — зачисляется отметившему.</div>
+        <div class="row" style="justify-content:flex-end"><button id="btnAddPay">Добавить оплату</button></div>
+      </div>
+      <div id="payQuick" style="margin-bottom:10px"></div>
+      <div id="paysTable"></div>
+    </div>
+  </div>
+
+  <!-- ================= ОБЩИЕ РАСХОДЫ ================= -->
+  <div id="tab-spend" style="display:none">
+    <div class="card">
+      <h2>Общие расходы <span class="badge" id="expCount">0</span></h2>
+      <div class="grid-form">
+        <div class="frow">
+          <label class="muted">Дата <input type="date" id="eDate" style="width:100%"></label>
+          <input type="text" id="eDesc" placeholder="Описание (продукты, дрова, такси…)" style="grid-column: span 2; min-width: 160px;">
+          <input type="number" id="eAmount" placeholder="Сумма" min="0" step="0.01">
+          <select id="ePayer" class="wide"></select>
+        </div>
+        <div class="row" style="justify-content:flex-end"><button id="btnAddExp">Добавить расход</button></div>
+      </div>
+      <div id="expTable"></div>
+      <div class="note">Расходы делятся на всех участников пропорционально коэффициентам (1 — полная доля, 0,5 — половина, 0 — не участвует; коэффициенты задаются на вкладке «Участники»).</div>
+    </div>
+
+    <div class="card">
+      <h2>Свод по участникам</h2>
+      <div id="expSummary"></div>
+      <div class="note">«Оплатил за всех» — сколько участник потратил из своих денег на общие нужды. Разница и итоги «К оплате / К возврату» — остатки после уже записанных передач по общим расходам (взаимозачётов): «+» — участнику должны вернуть, «−» — он должен доплатить. Взаимозачёт: отметьте участников — их долги и переплаты погасятся взаимно; непокрытое гасится через «Кто кому должен».</div>
+    </div>
+  </div>
+
+  <!-- ================= АВТОПОЕЗДКИ ================= -->
+  <div id="tab-road" style="display:none">
+    <div class="card">
+      <h2>Экипажи (машины) <span class="badge" id="crewCount">0</span></h2>
+      <div class="row">
+        <input type="text" id="cName" placeholder="Название экипажа (например, «Лада Гриши»)" style="flex:1;min-width:200px">
+        <button id="btnAddCrew">Добавить экипаж</button>
+      </div>
+      <div id="crewList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Участки пути <span class="badge" id="tripCount">0</span></h2>
+      <div class="grid-form">
+        <div class="frow">
+          <input type="text" id="tTrip" placeholder="Поездка (например, «Москва — Дача»)" class="wide">
+          <label class="muted">Дата <input type="date" id="tDate" style="width:100%"></label>
+          <select id="tDir"><option value="there">Туда</option><option value="back">Обратно</option></select>
+          <select id="tCrew"></select>
+          <input type="text" id="tRoute" placeholder="Маршрут" class="wide">
+          <input type="number" id="tFuel" placeholder="Топливо по чеку" min="0" step="0.01">
+          <input type="number" id="tToll" placeholder="Проезд (дороги, паром)" min="0" step="0.01">
+          <input type="number" id="tOther" placeholder="Парковка/прочее" min="0" step="0.01">
+          <select id="tPayer" class="wide"></select>
+        </div>
+        <div id="tripPreview" class="muted"></div>
+        <div class="row" style="justify-content:flex-end"><button id="btnAddTrip">Добавить участок</button></div>
+      </div>
+      <div id="tripsTable"></div>
+    </div>
+
+    <div class="card">
+      <h2>Свод по экипажам</h2>
+      <div id="crewSummary"></div>
+      <div class="note">Доля с человека — сумма участков направления, делённая на состав экипажа этого направления; из этих долей складывается дорога в Балансах участника.</div>
+    </div>
+  </div>
+
+  <!-- ================= УЧАСТНИКИ ================= -->
+  <div id="tab-people" style="display:none">
+    <div class="card">
+      <h2>Участники <span class="badge" id="peopleCount">0</span></h2>
+      <div class="grid-form">
+        <div class="frow">
+          <input type="text" id="inpName" placeholder="Имя" class="wide">
+          <input type="number" id="inpCoeff" placeholder="Коэфф. (вес)" min="0" step="0.5" value="1" style="width:130px">
+          <input type="text" id="inpNote" placeholder="Примечание (телефон, роль…)" class="wide">
+        </div>
+        <div class="row" style="justify-content:flex-end"><button id="btnAddPerson">Добавить участника</button></div>
+      </div>
+      <div id="peopleTable"></div>
+      <div class="note">Коэффициент — произвольный вес (как «коэф. угара» в ваших таблицах: 2, 3, 5, 8…). Доля общих расходов = сумма × вес ÷ сумма весов всех; 0 — не участвует. В дороге и проживании участвуют по факту — через состав экипажа и заселение.</div>
+    </div>
+  </div>
+
+  <!-- ================= АНАЛИТИКА ================= -->
+  <div id="tab-stats" style="display:none">
+    <div class="card">
+      <h2>Структура расходов</h2>
+      <div id="anStructure"></div>
+      <div class="note">Кольцо: как общая сумма расходов делится между проживанием, общими расходами и дорогой.</div>
+    </div>
+    <div class="card">
+      <h2>Балансы участников</h2>
+      <div id="anBalances"></div>
+      <div class="note">Синие столбики — к возврату (плюс), красные — доплатить (минус).</div>
+    </div>
+    <div class="card">
+      <h2>Проживание по домам</h2>
+      <div id="anHouses"></div>
+    </div>
+    <div class="card">
+      <h2>Сравнение поездок</h2>
+      <div class="note">Сравниваются текущая поездка и поездки из архива (кнопка «Архив поездок» в шапке).</div>
+      <div id="anCompare"></div>
+    </div>
+  </div>
+</div>
+
+  <!-- ================= ЗАКУПКА ================= -->
+  <div id="tab-shop" style="display:none">
+    <div class="card">
+      <h2>Закупка</h2>
+      <div id="shopProgress"></div>
+      <div id="shopBox"></div>
+      <div class="note">Меню по вкладке «Меню и закуп» из Валдай'26.xlsx. Два чекбокса: «в затраты» — зачёркивает позицию и добавляет её в общие расходы (запись «Общий закуп», сумму впишете позже в карточке расхода), «Куплено» — просто зачёркивает в чек-листе. Ответственного можно менять в любой момент. Разделы создаются, переименовываются (✎) и удаляются (✕) в шапке каждого раздела. Мясо на шашлык, лимоны, лук на маринад и прочие ингредиенты из «Закупона» уже распределены по дням меню — дублей нет.</div>
+    </div>
+  </div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="fileImport" accept=".json" style="display:none">
+
+<dialog class="dlg" id="dlgTransfer">
+  <div class="dlg-head">Личный перевод</div>
+  <div class="dlg-body">
+    <label class="muted">От кого (отдал деньги)
+      <select id="trFrom" style="width:100%"></select>
+    </label>
+    <label class="muted">Кому
+      <select id="trTo" style="width:100%"></select>
+    </label>
+    <label class="muted">Сумма
+      <input type="number" id="trAmount" min="0" step="0.01" style="width:100%">
+    </label>
+    <div class="note">Записывайте здесь переводы, сделанные вне общего учёта: кто-то вернул долг, отдал наличные водителю и т. п. Это меняет балансы.</div>
+  </div>
+  <div class="dlg-foot">
+    <button class="ghost" id="trCancel">Отмена</button>
+    <button id="trSave">Записать</button>
+  </div>
+</dialog>
+
+<dialog class="dlg" id="dlgArchive">
+  <div class="dlg-head">Архив поездок</div>
+  <div class="dlg-body">
+    <label class="muted">Название поездки
+      <input type="text" id="arcName" style="width:100%" placeholder="Например: Валдай 2026">
+    </label>
+    <label class="muted">Категория (свободное поле, например «Путешествие» или «Дача»)
+      <input type="text" id="arcCat" style="width:100%" list="arcCatList" placeholder="Например: Путешествие">
+      <datalist id="arcCatList"></datalist>
+    </label>
+    <div class="row" style="justify-content:flex-end"><button id="btnArcSave">Сохранить текущую поездку в архив</button></div>
+    <div id="arcList"></div>
+  </div>
+  <div class="dlg-foot">
+    <button class="ghost" id="arcClose">Закрыть</button>
+  </div>
+</dialog>
+
+<dialog class="dlg" id="dlgSupa">
+  <div class="dlg-head">Онлайн-синхронизация (Supabase)</div>
+  <div class="dlg-body">
+    <div id="supaStatus" class="note" style="margin-top:0"></div>
+    <div class="row" style="margin-top:10px">
+      <input id="supaUrl" type="text" placeholder="https://xxxx.supabase.co" style="flex:2 1 240px">
+      <input id="supaKey" type="text" placeholder="anon public-ключ проекта" style="flex:2 1 240px">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <input id="supaId" type="text" placeholder="код поездки, например valday-2026-x7k2" style="flex:1 1 240px">
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="small" id="btnSupaOn">Подключить</button>
+      <button class="small ghost" id="btnSupaPush">Выгрузить сейчас</button>
+      <button class="small ghost" id="btnSupaPull">Загрузить с сервера</button>
+      <button class="small ghost" id="btnSupaOff">Отключить</button>
+    </div>
+    <div class="note" style="margin-top:12px">Как настроить: создайте проект на supabase.com и выполните SQL из файла supabase-setup.sql (SQL Editor). «Код поездки» придумайте сами — он же адрес вашей записи в таблице; кто введёт те же три значения, увидит ту же базу. Автосинхронизация: правки уходят на сервер с задержкой ~1 с, сервер подгружается каждые 30 с и при возврате на вкладку. «Загрузить с сервера» заменяет локальную версию серверной: если есть несохранённые правки, спросит подтверждение. Если интернет пропал — приложение работает офлайн, синхронизация догонит при появлении сети.</div>
+  </div>
+  <div class="dlg-foot"><button class="ghost" id="supaClose">Закрыть</button></div>
+</dialog>
+
+<dialog class="dlg" id="dlgMerge">
+  <div class="dlg-head">Конфликт изменений</div>
+  <div class="dlg-body">
+    <div class="note" style="margin-top:0">Оба устройства правили одни и те же записи, пока не было связи. Всё, что не конфликтовало, уже объединено — выберите версию только для спорных записей.</div>
+    <div id="mergeList" style="margin-top:8px"></div>
+  </div>
+  <div class="dlg-foot" style="justify-content:space-between">
+    <div style="display:flex;gap:8px">
+      <button class="ghost small" id="btnMergeAllLocal">Всё моё</button>
+      <button class="ghost small" id="btnMergeAllSrv">Всё серверное</button>
+    </div>
+    <button id="btnMergeApply">Применить</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+
+// Снимок исходной страницы, снятый до первого рендера — из него собирается «снапшот для друзей».
+const SNAPSHOT_SRC = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+const KEY = "trip-expenses-v1";
+let state = load();
+const ui = { tab: "bal", shopFold: (() => { try { return new Set(JSON.parse(localStorage.getItem("trip-expenses-shop-fold-v1") || "[]")); } catch (e) { return new Set(); } })() };
+
+function load() {
+  if (window.__TRIP_RO__) {
+    // Снапшот всегда показывает свои вшитые данные, не трогая хранилище браузера.
+    try {
+      const s = JSON.parse(window.__TRIP_SNAPSHOT__);
+      if (s && Array.isArray(s.participants)) return normalize(s);
+    } catch (e) {}
+  }
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.participants)) return normalize(s);
+  } catch (e) {}
+  return normalize({});
+}
+function normalize(s) {
+  return {
+    currency: s.currency || "₽",
+    participants: s.participants || [],
+    houses: (s.houses || []).map(h => {
+      const hh = Object.assign({ mode: "night", share: "residents" }, h);
+      if (hh.mode && hh.mode !== "night") {
+        // Миграция старых режимов: цена была за выезд/чел-дни — пересчитываем в цену за ночь
+        const rows = (s.stays || []).filter(x => x.houseId === hh.id);
+        const dates = new Set();
+        const srcRows = (rows.length || hh.share !== "everyone") ? rows : (s.stays || []);
+        for (const r of srcRows) {
+          const f = new Date(r.from + "T00:00:00"), t = new Date(r.to + "T00:00:00");
+          if (isNaN(f) || isNaN(t) || t <= f) continue;
+          for (let d = new Date(f); d < t; d.setDate(d.getDate() + 1)) dates.add(dstr(d));
+        }
+        if (dates.size) hh.price = Math.round(k(hh.price) / dates.size) / 100;
+        hh.mode = "night";
+      }
+      return hh;
+    }),
+    stays: s.stays || [],
+    payments: s.payments || [],
+    expenses: s.expenses || [],
+    crews: s.crews || [],
+    trips: s.trips || [],
+    transfers: s.transfers || [],
+    payouts: s.payouts || [],
+    shop: normShop(s, s.shop),
+    meta: Object.assign({ name: "" }, s.meta || {})
+  };
+}
+
+/* ---------- Чек-лист закупки (вкладка «Закупка») ----------
+   state.shop = { items: [{ id, sec, name, qty, resp, done }] }.
+   sec — название раздела (порядок разделов = порядок появления в списке),
+   resp — personId или null, done — куплено/взято. */
+function normShop(s, raw) {
+  if (!raw || (!Array.isArray(raw.items) && !Array.isArray(raw.secs))) return shopSeed();
+  const people = new Set((s.participants || []).map(p => p.id));
+  const items = (raw.items || []).filter(x => x && typeof x === "object").map(x => ({
+    id: x.id || uid(),
+    sec: typeof x.sec === "string" ? x.sec : "",
+    name: typeof x.name === "string" ? x.name : "",
+    qty: typeof x.qty === "string" ? x.qty : "",
+    resp: (x.resp && people.has(x.resp)) ? x.resp : null,
+    done: !!x.done,
+    mark: !!x.mark
+  }));
+  let secs = (Array.isArray(raw.secs) ? raw.secs : []).filter(x => typeof x === "string");
+  if (!secs.length) for (const it of items) if (it.sec && !secs.includes(it.sec)) secs.push(it.sec); // миграция со старой версии: секции из порядка появления
+  return { secs, items };
+}
+function shopSeed() {
+  const secs = [
+    "9.05 · Шашлыки + салат",
+    "10.05 · Суп-солянка",
+    "11.05 · Картошка на садже",
+    "Общая закупка — Седой",
+    "Закупон · крабовый салат",
+    "Закупон · нарезки и закусь",
+    "Закупон · прочее",
+    "Закупон · напитки и хоз",
+    "Фураж на общий стол — Граф",
+    "Посуда — Семки",
+    "Взять с собой",
+    "Сверх вкладки"
+  ];
+  const I = (sec, n, q, r) => ({ id: uid(), sec, name: n, qty: q || "", resp: r || null, done: false });
+  return { secs, items: [
+    // 9.05 — шашлыки + овощной салат
+    I("9.05 · Шашлыки + салат", "Мясо на шашлык: свиная шея, куриные бедра, бекон", "4 кг всего", "p1"),
+    I("9.05 · Шашлыки + салат", "Специи: кориандр, кунжут, молотый перец", "", "p1"),
+    I("9.05 · Шашлыки + салат", "Огурцы", "1,5 кг", "p9"),
+    I("9.05 · Шашлыки + салат", "Помидоры", "1,5 кг", "p9"),
+    I("9.05 · Шашлыки + салат", "Перец", "1 кг", "p9"),
+    I("9.05 · Шашлыки + салат", "Зелень (лук, петрушка, кинза)", "по 2 средних пучка", "p9"),
+    I("9.05 · Шашлыки + салат", "Лаваш", "5 шт", "p9"),
+    I("9.05 · Шашлыки + салат", "Кетчуп", "", "p3"),
+    I("9.05 · Шашлыки + салат", "Соус Сацебели", "", "p3"),
+    I("9.05 · Шашлыки + салат", "Сыр для гриля Халуми", "", "p3"),
+    // 10.05 — солянка
+    I("10.05 · Суп-солянка", "Мясной бульон", "5 шт (~2,5 л)", "p1"),
+    I("10.05 · Суп-солянка", "Мясо 4–5 видов (сосиски, карбонат, с/к колбаса, карпачо, грудинка)", "1,5 кг всего", "p1"),
+    I("10.05 · Суп-солянка", "Говядина на бульон", "", "p1"),
+    I("10.05 · Суп-солянка", "Белый лук", "1 кг", "p1"),
+    I("10.05 · Суп-солянка", "Маслины и оливки", "по 200 г", "p3"),
+    I("10.05 · Суп-солянка", "Томатная паста", "200 г", "p3"),
+    I("10.05 · Суп-солянка", "Солёные огурцы", "1 кг", "p3"),
+    I("10.05 · Суп-солянка", "Сметана", "3 большие банки", "p1"),
+    I("10.05 · Суп-солянка", "Лимоны", "4 шт", "p1"),
+    I("10.05 · Суп-солянка", "Белый хлеб", "2 шт", "p1"),
+    // 11.05 — садже
+    I("11.05 · Картошка на садже", "Картофель", "1,5 кг", "p1"),
+    I("11.05 · Картошка на садже", "Лук", "1 кг", "p1"),
+    I("11.05 · Картошка на садже", "Грибы", "2 кг", "p1"),
+    I("11.05 · Картошка на садже", "Колбаски", "2 кг", "p1"),
+    I("11.05 · Картошка на садже", "Морковь", "1 кг", "p1"),
+    // общая закупка
+    I("Общая закупка — Седой", "Сыр Сиртаки (для салата)", "1 большая уп", "p2"),
+    I("Общая закупка — Седой", "Соль", "500 г в солонке", "p2"),
+    I("Общая закупка — Седой", "Перец", "20 г", "p2"),
+    I("Общая закупка — Седой", "Чеснок", "500 г", "p2"),
+    I("Общая закупка — Седой", "Масло подсолнечное", "1 бутылка", "p2"),
+    I("Общая закупка — Седой", "Бумажные полотенца", "8–10 рулонов", "p2"),
+    I("Общая закупка — Седой", "Розжиг", "5 бутылей", "p2"),
+    I("Общая закупка — Седой", "Угли", "10 кг", "p2"),
+    I("Общая закупка — Седой", "Спички / зажигалка", "", "p2"),
+    I("Общая закупка — Седой", "Газовый баллон", "1 шт", "p2"),
+    I("Общая закупка — Седой", "Газовая горелка", "", "p2"),
+    I("Общая закупка — Седой", "Мусорные мешки большие", "2 уп", "p2"),
+    // закупон: крабовый салат
+    I("Закупон · крабовый салат", "Крабовые палочки", "", null),
+    I("Закупон · крабовый салат", "Кукуруза", "2 банки", null),
+    I("Закупон · крабовый салат", "Рис", "", null),
+    I("Закупон · крабовый салат", "Яйца", "1 дес родителям", null),
+    I("Закупон · крабовый салат", "Майонез", "много", null),
+    I("Закупон · крабовый салат", "Зелень (зел. лук, укроп, кинза)", "", null),
+    I("Закупон · крабовый салат", "Огурцы свежие", "", null),
+    I("Закупон · крабовый салат", "Лук репчатый", "на маринад и салат, 5–6 шт родителям", null),
+    // закупон: нарезки и закусь
+    I("Закупон · нарезки и закусь", "Мясная нарезка (карбонат, сервелат, док. колбаса, буженина)", "", null),
+    I("Закупон · нарезки и закусь", "Сырная нарезка", "3–4 вида", null),
+    I("Закупон · нарезки и закусь", "Помидоры свежие для нарезки", "", null),
+    I("Закупон · нарезки и закусь", "Сыр", "200–300 г (российский, тильзитер)", null),
+    I("Закупон · нарезки и закусь", "Гранат", "1 шт", null),
+    I("Закупон · нарезки и закусь", "Морковь по-корейски", "300 г", null),
+    I("Закупон · нарезки и закусь", "Изюм", "100–150 г", null),
+    // закупон: прочее
+    I("Закупон · прочее", "Сосиски", "2 уп", null),
+    I("Закупон · прочее", "Фарш", "", null),
+    I("Закупон · прочее", "Соус болоньезе", "", null),
+    I("Закупон · прочее", "Пельмени / хинкали", "", null),
+    I("Закупон · прочее", "Макароны", "2–3 пачки", null),
+    I("Закупон · прочее", "Куриная грудка", "400 г", null),
+    I("Закупон · прочее", "Сухарики (или сделать самим)", "", null),
+    I("Закупон · прочее", "Хлеб: белый + чёрный + лаваш", "", null),
+    // закупон: напитки и хоз
+    I("Закупон · напитки и хоз", "Вода Новотерская", "4 бут", null),
+    I("Закупон · напитки и хоз", "Соки / газировки", "", null),
+    I("Закупон · напитки и хоз", "Кока-кола", "", null),
+    // фураж
+    I("Фураж на общий стол — Граф", "Сыр", "3 шт", "p1"),
+    I("Фураж на общий стол — Граф", "Колбаса нарезка", "4 шт", "p1"),
+    I("Фураж на общий стол — Граф", "Чипсы", "", "p1"),
+    I("Фураж на общий стол — Граф", "Сухарики", "", "p1"),
+    I("Фураж на общий стол — Граф", "Сало", "", "p1"),
+    I("Фураж на общий стол — Граф", "Чёрный хлеб для хреновухи", "2 шт", "p1"),
+    I("Фураж на общий стол — Граф", "Зелёный лук", "", "p1"),
+    I("Фураж на общий стол — Граф", "Солёные огурцы + помидоры", "Кирилл возьмёт с опушки", "p8"),
+    // посуда
+    I("Посуда — Семки", "Тарелки обычные", "100 шт", "p3"),
+    I("Посуда — Семки", "Тарелки глубокие", "60 шт", "p3"),
+    I("Посуда — Семки", "Приборы", "по 50 шт", "p3"),
+    I("Посуда — Семки", "Стаканы 0,5", "50 шт", "p3"),
+    I("Посуда — Семки", "Пакеты для льда", "", "p3"),
+    I("Посуда — Семки", "Фольга", "", "p3"),
+    I("Посуда — Семки", "Пищевая плёнка", "", "p3"),
+    I("Посуда — Семки", "Алюминиевая форма под шашлык/солянку", "3 шт", "p3"),
+    // взять с собой
+    I("Взять с собой", "Шампуры, решётки для шашлыка", "", "p1"),
+    I("Взять с собой", "Разделочные доски и ножи — комплект Семков", "1 компл.", "p3"),
+    I("Взять с собой", "Разделочные доски и ножи — комплект Маши", "1 компл.", "p9"),
+    I("Взять с собой", "Половник", "", "p9"),
+    I("Взять с собой", "Лопатка и половник для казана", "", "p1"),
+    I("Взять с собой", "Миска для салата", "есть ооочень большая", "p9"),
+    I("Взять с собой", "Каждому: корм на утро-день, вода 5 л, соки 3–4 шт — в свой дом", "", null),
+    // сверх вкладки
+    I("Сверх вкладки", "Дрова колотые (закуп на месте)", "на 3–4 вечера", "p2"),
+    I("Сверх вкладки", "Аптечка: пластыри, бинт, антисептик, обезболивающее, антигистаминное, сорбент", "", null),
+    I("Сверх вкладки", "Репеллент от комаров + солнцезащитный SPF", "", null),
+    I("Сверх вкладки", "Аккумуляторы холода (заморозить накануне)", "", null),
+    I("Сверх вкладки", "Пауэрбанк, зарядки, фонарь", "", null),
+    I("Сверх вкладки", "Наличные на дрова", "4–5 тыс.", null),
+    I("Сверх вкладки", "Тёплые вещи на вечер (май: ночью +5…+10)", "", null)
+  ] };
+}
+function save() {
+  if (window.__TRIP_RO__) return;
+  const snap = snapOf();
+  const changed = __snapLast !== null && snap !== __snapLast;   // рендер/переключение вкладки не считается изменением
+  if (changed) { state.meta = state.meta || {}; state.meta.updatedAt = Date.now(); }
+  if (__snapLast === null || changed) __snapLast = snap;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  storeQueue();
+  if (changed && !supaAdopting) supaQueue();
+}
+function snapOf() {
+  const m = Object.assign({}, state.meta || {}); delete m.updatedAt;
+  return JSON.stringify({ c: state.currency, p: state.participants, h: state.houses, s: state.stays, pay: state.payments, e: state.expenses, cr: state.crews, t: state.trips, tr: state.transfers, po: state.payouts, sh: state.shop, m });
+}
+let __snapLast = null;
+function uid() { return Math.random().toString(36).slice(2, 10); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function k(x) { return Math.round((Number(x) || 0) * 100); }
+// Дата в формате YYYY-MM-DD в ЛОКАЛЬНОЙ зоне: toISOString даёт UTC и в зонах UTC+N
+// сдвигает полночь на предыдущий день — из-за этого ночи «терялись» и стоимость была 0.
+function dstr(d) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function fmt(kops) {
+  return (kops / 100).toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + state.currency;
+}
+function ddisp(iso) {
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-");
+  return d + "." + m + "." + y;
+}
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200);
+}
+function personById(id) { return state.participants.find(p => p.id === id); }
+function pname(id) { const p = personById(id); return p ? p.name : "?"; }
+function houseById(id) { return state.houses.find(h => h.id === id); }
+function crewById(id) { return state.crews.find(c => c.id === id); }
+
+/* ---------- расчёты (всё в копейках) ---------- */
+function nights(s) {
+  if (!s.from || !s.to) return null;
+  const f = new Date(s.from + "T00:00:00"), t = new Date(s.to + "T00:00:00");
+  const n = Math.round((t - f) / 86400000);
+  return isNaN(n) ? null : n;
+}
+function nightSplit() {
+  // Модель: цена каждого дома — за одну ночь.
+  // Каждая ночь дома делится поровну: между жильцами этой ночи (share="residents")
+  // или между всеми участниками (share="everyone").
+  // Возвращает: rowCost — стоимость строк заселения, houseCost — итог по домам,
+  // everyoneCost — по домам «на всех»: { houseId: { personId: копейки } }.
+  const rowCost = {}, houseCost = {}, everyoneCost = {};
+  const dset = (s, acc) => {
+    const f = new Date(s.from + "T00:00:00"), t = new Date(s.to + "T00:00:00");
+    if (isNaN(f) || isNaN(t) || t <= f) return;
+    for (let d = new Date(f); d < t; d.setDate(d.getDate() + 1)) acc.add(dstr(d));
+  };
+  const allDates = new Set();
+  for (const s of state.stays) dset(s, allDates);
+  for (const h of state.houses) {
+    const price = k(h.price);
+    if (price <= 0) continue;
+    const everyone = h.share === "everyone";
+    const rows = state.stays.filter(s => s.houseId === h.id);
+    const dates = new Set();
+    for (const s of rows) dset(s, dates);
+    if (!dates.size && everyone) for (const d of allDates) dates.add(d);
+    if (!dates.size) continue;
+    const eper = everyone ? {} : null;
+    let total = 0;
+    for (const ds of dates) {
+      const dt = new Date(ds + "T00:00:00");
+      let recipients;
+      if (everyone) recipients = state.participants.map(p => p.id);
+      else {
+        const seen = new Set(); recipients = [];
+        for (const s of rows) {
+          const f = new Date(s.from + "T00:00:00"), t = new Date(s.to + "T00:00:00");
+          if (dt >= f && dt < t && personById(s.personId) && !seen.has(s.personId)) { seen.add(s.personId); recipients.push(s); }
+        }
+      }
+      if (!recipients.length) continue;
+      const base = Math.floor(price / recipients.length);
+      let rem = price - base * recipients.length;
+      recipients.forEach((r, i) => {
+        const sh = base + (rem > 0 ? 1 : 0);
+        if (rem > 0) rem--;
+        if (everyone) eper[r] = (eper[r] || 0) + sh;
+        else rowCost[r.id] = (rowCost[r.id] || 0) + sh;
+      });
+      total += price;
+    }
+    houseCost[h.id] = total;
+    if (everyone) everyoneCost[h.id] = eper;
+  }
+  return { rowCost, houseCost, everyoneCost };
+}
+// Доли общего расхода по коэффициентам: {pid: kopecks}
+function commonShares(e) {
+  const total = k(e.amount);
+  if (total <= 0) return {};
+  const parts = state.participants.filter(p => (Number(p.coeff) || 0) > 0);
+  const ksum = parts.reduce((a, p) => a + (Number(p.coeff) || 0), 0);
+  if (!parts.length || ksum <= 0) return null;
+  const res = {}; let acc = 0;
+  parts.forEach((p, i) => {
+    if (i === parts.length - 1) res[p.id] = total - acc;
+    else { const v = Math.round(total * (Number(p.coeff) / ksum)); res[p.id] = v; acc += v; }
+  });
+  return res;
+}
+// Доля участка пути: поровну на состав экипажа этого направления
+function tripTotal(t) { return k(t.fuel) + k(t.toll) + k(t.other); }
+function tripMembers(t) {
+  const c = crewById(t.crewId);
+  return c ? (c[t.dir] || []).filter(id => personById(id)) : [];
+}
+function tripShares(t) {
+  const ids = tripMembers(t);
+  const total = tripTotal(t);
+  if (!ids.length || total <= 0) return {};
+  const base = Math.floor(total / ids.length);
+  let rem = total - base * ids.length;
+  const res = {};
+  for (const id of ids) { res[id] = base + (rem > 0 ? 1 : 0); if (rem > 0) rem--; }
+  return res;
+}
+// Балансы участников
+function computeBalances() {
+  const res = {};
+  for (const p of state.participants) {
+    res[p.id] = { nights: 0, stay: 0, paid: 0, paidAll: 0, paidAllExp: 0, paidAllRoad: 0, shareC: 0, shareT: 0, transfers: 0, payouts: 0 };
+  }
+  let stayAll = 0, payAll = 0, expAll = 0, expShared = 0, roadAll = 0, roadShared = 0, roadNoPayer = 0;
+
+  const NS = nightSplit();
+  for (const s of state.stays) {
+    const n = nights(s);
+    if (!res[s.personId]) continue;
+    res[s.personId].nights += (n != null && n >= 0) ? n : 0;
+  }
+  for (const [sid, c] of Object.entries(NS.rowCost)) {
+    const s = state.stays.find(x => x.id === sid);
+    if (s && res[s.personId]) res[s.personId].stay += c;
+  }
+  for (const [hid, per] of Object.entries(NS.everyoneCost || {})) {
+    for (const [pid, c] of Object.entries(per)) if (res[pid]) res[pid].stay += c;
+  }
+  stayAll = Object.values(NS.houseCost).reduce((a, v) => a + v, 0);
+  for (const pay of state.payments) {
+    const amt = k(pay.amount);
+    const fw = Array.isArray(pay.forWhom) ? [...new Set(pay.forWhom)].filter(id => res[id]) : [];
+    if (fw.length) {
+      // Оплата за нескольких: сумма делится поровну между отмеченными участниками
+      const base = Math.floor(amt / fw.length);
+      let rem = amt - base * fw.length;
+      for (const pid of fw) { res[pid].paid += base + (rem > 0 ? 1 : 0); if (rem > 0) rem--; }
+    } else {
+      if (res[pay.personId]) res[pay.personId].paid += amt;
+    }
+    payAll += amt;
+  }
+  for (const e of state.expenses) {
+    expAll += k(e.amount);
+    if (res[e.payerId]) { res[e.payerId].paidAll += k(e.amount); res[e.payerId].paidAllExp += k(e.amount); }
+    const sh = commonShares(e);
+    if (sh) {
+      expShared += k(e.amount);
+      for (const [pid, v] of Object.entries(sh)) if (res[pid]) res[pid].shareC += v;
+    }
+  }
+  for (const t of state.trips) {
+    const total = tripTotal(t);
+    if (total <= 0) continue;
+    roadAll += total;
+    const sh = tripShares(t);
+    for (const [pid, v] of Object.entries(sh)) if (res[pid]) res[pid].shareT += v;
+    roadShared += Object.values(sh).reduce((a, v) => a + v, 0);
+    if (!t.payerId) roadNoPayer += total;
+    else if (res[t.payerId]) { res[t.payerId].paidAll += total; res[t.payerId].paidAllRoad += total; }
+  }
+  for (const tr of state.transfers) {
+    // Передача: отправитель доплатил в общий котёл (+), получатель забрал свою переплату (−)
+    if (res[tr.from]) res[tr.from].transfers += k(tr.amount);
+    if (res[tr.to]) res[tr.to].transfers -= k(tr.amount);
+  }
+  for (const po of (state.payouts || [])) {
+    // Возврат из кассы: получатель забрал свою переплату из общего котла
+    if (res[po.to]) res[po.to].payouts += k(po.amount);
+  }
+  // Составляющие баланса по типам (до учёта передач и возвратов)
+  for (const id of Object.keys(res)) {
+    const r = res[id];
+    r.byType = {
+      housing: r.paid - r.stay,
+      road: r.paidAllRoad - r.shareT,
+      common: r.paidAllExp - r.shareC
+    };
+  }
+  // Распределение передач и возвратов по типам: сначала точный тип (если указан),
+  // затем водопад по порядку жильё → дорога → общие
+  const TYPE_ORDER = ["housing", "road", "common"];
+  const allocSide = (r, amount, isPayer, kind) => {
+    let a = amount;
+    const order = kind ? [kind, ...TYPE_ORDER.filter(x => x !== kind)] : TYPE_ORDER;
+    for (const typ of order) {
+      const v = r.byType[typ];
+      if (isPayer ? v < 0 : v > 0) {
+        const x = Math.min(isPayer ? -v : v, a);
+        r.byType[typ] += isPayer ? x : -x;
+        a -= x;
+        if (a <= 0) return;
+      }
+    }
+    r.byType.housing += isPayer ? a : -a;
+  };
+  for (const tr of state.transfers) {
+    if (res[tr.from]) allocSide(res[tr.from], k(tr.amount), true, tr.kind);
+    if (res[tr.to]) allocSide(res[tr.to], k(tr.amount), false, tr.kind);
+  }
+  for (const po of (state.payouts || [])) {
+    if (res[po.to]) allocSide(res[po.to], k(po.amount), false, po.kind);
+  }
+  for (const id of Object.keys(res)) {
+    const r = res[id];
+    r.balance = r.paid + r.paidAll - r.stay - r.shareC - r.shareT + r.transfers - r.payouts;
+    // «Осталось внести» — остаток по жилью с учётом взносов и отмеченных передач за жильё; минус = переплата
+    r.leftToPay = -(r.byType.housing || 0);
+  }
+  return { res, stayAll, payAll, expAll, expShared, roadAll, roadShared, roadNoPayer, NS };
+}
+
+/* ---------- рендер ---------- */
+function render() {
+  const tn = document.getElementById("tripName");
+  if (tn && document.activeElement !== tn) tn.value = (state.meta && state.meta.name) || "";
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === ui.tab));
+  ["bal", "stay", "spend", "road", "people", "stats", "shop"].forEach(t => {
+    document.getElementById("tab-" + t).style.display = t === ui.tab ? "" : "none";
+  });
+  fillPersonSelects();
+  fillHouseSelect();
+  fillCrewSelect();
+  if (ui.editing) fillEditForm();
+  renderPeople(); renderHouses(); renderStays(); renderPays(); renderPayQuick(); renderPayForWhom(); renderExpenses();
+  renderCrews(); renderTrips(); renderCrewSummary(); renderSummary(); renderBanner(); renderAnalytics(); renderShop();
+  save();
+}
+function opts(list, sel) {
+  return list.map(x => `<option value="${x.id}">${esc(x.label)}</option>`).join("");
+}
+function fillPersonSelects() {
+  const list = state.participants.map(p => ({ id: p.id, label: p.name }));
+  for (const id of ["sPerson", "pPerson", "ePayer", "trFrom", "trTo"]) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    const cur = el.value;
+    el.innerHTML = opts(list);
+    if (cur && personById(cur)) el.value = cur;
+  }
+  // плательщик участка пути — необязателен
+  const tp = document.getElementById("tPayer");
+  const cur = tp.value;
+  tp.innerHTML = `<option value="">— не указан —</option>` + opts(list);
+  if (cur && personById(cur)) tp.value = cur;
+  const tc = document.getElementById("tCrew");
+  const ccur = tc.value;
+  tc.innerHTML = state.crews.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("") || `<option value="">— нет экипажей —</option>`;
+  if (ccur && crewById(ccur)) tc.value = ccur;
+}
+function fillHouseSelect() {
+  const el = document.getElementById("sHouse");
+  const cur = el.value;
+  el.innerHTML = state.houses.map(h => `<option value="${h.id}">${esc(h.name)}</option>`).join("") || `<option value="">— нет домов —</option>`;
+  if (cur && houseById(cur)) el.value = cur;
+}
+
+/* ---------- редактирование существующих строк ---------- */
+function fillEditForm() {
+  const e = ui.editing;
+  if (!e || e.filled) return;
+  const g = id => document.getElementById(id);
+  if (e.type === "person") { const p = personById(e.id); if (p) { g("inpName").value = p.name; g("inpCoeff").value = p.coeff; g("inpNote").value = p.note || ""; } }
+  if (e.type === "house") { const h = houseById(e.id); if (h) { g("hName").value = h.name; g("hShare").value = h.share || "residents"; g("hPrice").value = h.price; } }
+  if (e.type === "stay") { const s = state.stays.find(x => x.id === e.id); if (s) { g("sPerson").value = s.personId; g("sHouse").value = s.houseId; g("sFrom").value = s.from || ""; g("sTo").value = s.to || ""; g("sNote").value = s.note || ""; } }
+  if (e.type === "payment") { const s = state.payments.find(x => x.id === e.id); if (s) { g("pPerson").value = s.personId; g("pDate").value = s.date || ""; g("pAmount").value = s.amount; g("pNote").value = s.note || ""; payForWhomSel.clear(); (Array.isArray(s.forWhom) ? s.forWhom : []).forEach(id => payForWhomSel.add(id)); } }
+  if (e.type === "expense") { const s = state.expenses.find(x => x.id === e.id); if (s) { g("eDate").value = s.date || ""; g("eDesc").value = s.desc || ""; g("eAmount").value = s.amount; g("ePayer").value = s.payerId; } }
+  if (e.type === "trip") { const s = state.trips.find(x => x.id === e.id); if (s) { g("tTrip").value = s.trip || ""; g("tDate").value = s.date || ""; g("tDir").value = s.dir || "there"; g("tCrew").value = s.crewId; g("tRoute").value = s.route || ""; g("tFuel").value = s.fuel || 0; g("tToll").value = s.toll || 0; g("tOther").value = s.other || 0; g("tPayer").value = s.payerId || ""; } }
+  e.filled = true;
+}
+function editLabel() {
+  const t = ui.editing.type, id = ui.editing.id;
+  if (t === "person") return pname(id);
+  if (t === "house") return (houseById(id) || {}).name || "дом";
+  if (t === "stay") { const s = state.stays.find(x => x.id === id); return s ? pname(s.personId) + ", " + ddisp(s.from) : "заселение"; }
+  if (t === "payment") { const s = state.payments.find(x => x.id === id); return s ? pname(s.personId) + ", " + fmt(k(s.amount)) : "оплата"; }
+  if (t === "expense") { const s = state.expenses.find(x => x.id === id); return s ? (s.desc || "расход") : "расход"; }
+  if (t === "trip") { const s = state.trips.find(x => x.id === id); return s ? (s.trip || "участок") : "участок"; }
+  return "";
+}
+function startEdit(type, id) {
+  ui.editing = { type, id };
+  const tabs = { person: "people", house: "stay", stay: "stay", payment: "stay", expense: "spend", trip: "road" };
+  ui.tab = tabs[type] || ui.tab;
+  render();
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === ui.tab));
+}
+function cancelEdit() { ui.editing = null; payForWhomSel.clear(); render(); toast("Редактирование отменено"); }
+function renderBanner() {
+  const b = document.getElementById("editBanner");
+  if (!b) return;
+  const btnTexts = {
+    person: ["btnAddPerson", "Добавить участника"],
+    house: ["btnAddHouse", "Добавить дом"],
+    stay: ["btnAddStay", "Добавить заселение"],
+    payment: ["btnAddPay", "Добавить оплату"],
+    expense: ["btnAddExp", "Добавить расход"],
+    trip: ["btnAddTrip", "Добавить участок"]
+  };
+  for (const t in btnTexts) {
+    const el = document.getElementById(btnTexts[t][0]);
+    if (el) el.textContent = (ui.editing && ui.editing.type === t) ? "Сохранить изменения" : btnTexts[t][1];
+  }
+  if (!ui.editing) { b.style.display = "none"; return; }
+  b.style.display = "";
+  b.innerHTML = `✎ Редактируется: <b>${esc(editLabel())}</b> — измените данные в форме ниже и нажмите «Сохранить изменения» или <button class="small ghost" id="btnCancelEdit">Отмена</button>`;
+  const c = document.getElementById("btnCancelEdit");
+  if (c) c.addEventListener("click", cancelEdit);
+}
+
+/* ---------- экспорт в Excel ---------- */
+const KIND_TITLES = { housing: "жильё", road: "дорога", common: "общие расходы" };
+const SETTLE_TYPES = [
+  { key: "housing", title: "Жильё" },
+  { key: "road", title: "Дорога" },
+  { key: "common", title: "Общие расходы" }
+];
+function typeSettle(res) {
+  const out = [];
+  for (const t of SETTLE_TYPES) {
+    const debt = [], cred = [];
+    for (const p of state.participants) {
+      const v = res[p.id].byType[t.key];
+      if (v < -1) debt.push({ id: p.id, v: Math.round(-v) });
+      if (v > 1) cred.push({ id: p.id, v: Math.round(v) });
+    }
+    debt.sort((a, b) => b.v - a.v); cred.sort((a, b) => b.v - a.v);
+    const moves = [];
+    let i = 0, j = 0;
+    while (i < debt.length && j < cred.length) {
+      const x = Math.min(debt[i].v, cred[j].v);
+      if (x > 0) moves.push({ from: debt[i].id, to: cred[j].id, v: x });
+      debt[i].v -= x; cred[j].v -= x;
+      if (debt[i].v === 0) i++;
+      if (cred[j].v === 0) j++;
+    }
+    // Должники по типу кончились, а переплаты остались — их нужно вернуть из кассы
+    const rest = cred.filter(c => c.v > 0).map(c => ({ to: c.id, v: c.v }));
+    out.push({ key: t.key, title: t.title, moves, rest });
+  }
+  return out;
+}
+function renderTransfersList() {
+  const box = document.getElementById("transfersList");
+  if (!box) return;
+  if (!state.transfers.length && !(state.payouts || []).length) { box.innerHTML = ""; return; }
+  box.innerHTML = (state.transfers.length
+    ? `<div class="muted" style="margin:12px 0 2px;font-weight:600">Отмеченные передачи (переводы)</div>` +
+      state.transfers.slice().reverse().map(t =>
+      `<div class="transfer"><span>${esc(pname(t.from))} → ${esc(pname(t.to))} <span class="muted">${ddisp(t.date)}</span></span>` +
+      `<span class="row" style="gap:6px"><b>${fmt(k(t.amount))}</b><button class="small danger-ghost" data-tdel="${t.id}" title="Убрать отметку">×</button></span></div>`).join("")
+    : "") +
+    ((state.payouts || []).length
+      ? `<div class="muted" style="margin:12px 0 2px;font-weight:600">Возвраты из кассы</div>` +
+        state.payouts.slice().reverse().map(p =>
+        `<div class="transfer"><span>Касса → ${esc(pname(p.to))} <span class="muted">${ddisp(p.date)}</span></span>` +
+        `<span class="row" style="gap:6px"><b>${fmt(k(p.amount))}</b><button class="small danger-ghost" data-pdel="${p.id}" title="Убрать отметку">×</button></span></div>`).join("")
+      : "");
+}
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k2 = 0; k2 < 8; k2++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; }
+  return t;
+})();
+function crc32(buf) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function zipFiles(files) {
+  const enc = new TextEncoder();
+  const chunks = [], central = [];
+  let offset = 0;
+  for (const f of files) {
+    const data = enc.encode(f.data);
+    const nameBytes = enc.encode(f.name);
+    const crc = crc32(data), size = data.length;
+    const head = new Uint8Array(30 + nameBytes.length);
+    const dv = new DataView(head.buffer);
+    dv.setUint32(0, 0x04034b50, true);
+    dv.setUint16(4, 20, true);
+    dv.setUint16(6, 0, true);
+    dv.setUint16(8, 0, true);
+    dv.setUint16(10, 0, true); dv.setUint16(12, 0, true);
+    dv.setUint32(14, crc, true);
+    dv.setUint32(18, size, true); dv.setUint32(22, size, true);
+    dv.setUint16(26, nameBytes.length, true); dv.setUint16(28, 0, true);
+    head.set(nameBytes, 30);
+    chunks.push(head, data);
+    const cd = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(cd.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0, true); cv.setUint16(10, 0, true);
+    cv.setUint16(12, 0, true); cv.setUint16(14, 0, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, size, true); cv.setUint32(24, size, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint32(42, offset, true);
+    cd.set(nameBytes, 46);
+    central.push(cd);
+    offset += head.length + size;
+  }
+  let centralSize = 0;
+  central.forEach(c => centralSize += c.length);
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  const total = chunks.reduce((a, c) => a + c.length, 0) + centralSize + 22;
+  const out = new Uint8Array(total);
+  let pos = 0;
+  for (const c of chunks) { out.set(c, pos); pos += c.length; }
+  for (const c of central) { out.set(c, pos); pos += c.length; }
+  out.set(end, pos);
+  return out;
+}
+function colName(i) {
+  let s = "";
+  i++;
+  while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); }
+  return s;
+}
+function sheetXml(sheet) {
+  const cols = sheet.cols && sheet.cols.length ? "<cols>" + sheet.cols.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("") + "</cols>" : "";
+  const fz = sheet.freeze ? `<sheetViews><sheetView workbookViewId="0"><pane${sheet.freeze.x ? ` xSplit="${sheet.freeze.x}"` : ""} ySplit="${sheet.freeze.y}" topLeftCell="${sheet.freeze.tl}" activePane="${sheet.freeze.x ? "bottomRight" : "bottomLeft"}" state="frozen"/></sheetView></sheetViews>` : "";
+  const merges = sheet.merges && sheet.merges.length ? `<mergeCells count="${sheet.merges.length}">` + sheet.merges.map(m => `<mergeCell ref="${m}"/>`).join("") + "</mergeCells>" : "";
+  // Порядок по схеме OOXML: sheetViews должен идти ДО <cols> — иначе Excel предлагает «восстановить книгу»
+  let xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` + fz + cols + `<sheetData>`;
+  sheet.rows.forEach((row, ri) => {
+    if (!row) { xml += `<row r="${ri + 1}"/>`; return; }
+    xml += `<row r="${ri + 1}">`;
+    row.forEach((cell, ci) => {
+      if (cell == null || (cell.v === undefined && cell.f === undefined && cell.d === undefined)) return;
+      const ref = colName(ci) + (ri + 1);
+      const sAttr = cell.s && XSTY[cell.s] != null ? ` s="${XSTY[cell.s]}"` : "";
+      if (cell.d != null) xml += `<c r="${ref}"${sAttr}><v>${cell.d}</v></c>`;
+      else if (typeof cell.v === "number" && isFinite(cell.v)) xml += `<c r="${ref}"${sAttr}><v>${cell.v}</v></c>`;
+      else xml += `<c r="${ref}" t="inlineStr"${sAttr}><is><t xml:space="preserve">${esc(String(cell.v))}</t></is></c>`;
+    });
+    xml += `</row>`;
+  });
+  return xml + `</sheetData>` + merges + `</worksheet>`;
+}
+/* === Выгрузка XLSX в формате шаблона group_trip_tracker ===
+   Ячейка: {v:"текст"|число, s:стиль} | {d:serialДаты, s}. Значения статичны: формулы не генерируются,
+   чтобы книга открывалась в Excel без «восстановления» (строгая схема OOXML + формулы с кириллицей — ненадёжно).
+   Стили: def, bold, title12, hdrDark, hdrBlue, inp (синий ввод), inpRub, inpDate,
+   calc (чёрная формула), calcRub, calcInt, link (зелёная ссылка), linkRub, boldRub, calcDate */
+const XSTY = { def: 0, bold: 1, title12: 2, hdrDark: 3, hdrBlue: 4, inp: 5, inpRub: 6, inpDate: 7, calc: 8, calcRub: 9, calcInt: 10, link: 11, linkRub: 12, boldRub: 13, calcDate: 14 };
+function dser(iso) {
+  if (!iso) return null;
+  const t = Date.parse(iso + "T00:00:00Z");
+  if (isNaN(t)) return null;
+  return Math.round((t - Date.UTC(1899, 11, 30)) / 86400000);
+}
+const xT = (v, s) => ({ v: v, s: s || "def" });
+const xR = (kops, s) => ({ v: Math.round(kops) / 100, s: s || "calcRub" });
+const xD = (iso, s) => ({ d: dser(iso), s: s || "inpDate" });
+const xE = () => ({ v: "", s: "inp" });
+function xlsxSheets() {
+  const B = computeBalances();
+  const NS = B.NS;
+  const BR = B.res;
+  const N0 = state.participants.length;
+  const NP = Math.max(N0, 20);            // слоты участников — как в шаблоне
+  const H0 = state.houses.length;
+  const HS = Math.max(H0, 10);            // слоты домов — как в шаблоне
+  const S = Math.max(state.stays.length, 30);
+  const E = Math.max(state.expenses.length, 30);
+  const expTot = 3 + E;                   // строка «Всего расходов»
+  const T0 = state.trips.length;
+  const TR = Math.max(T0, 1);
+  const kt = k => k === "housing" ? "жильё" : k === "road" ? "дорога" : k === "common" ? "общие расходы" : "—";
+
+  // Оплаты: платёж «за нескольких» разбивается на строки по получателям (поровну)
+  const payRows = [];
+  for (const p of state.payments) {
+    const amt = k(p.amount);
+    const fw = Array.isArray(p.forWhom) ? [...new Set(p.forWhom)].filter(id => personById(id)) : [];
+    if (fw.length) {
+      const base = Math.floor(amt / fw.length);
+      let rem = amt - base * fw.length;
+      for (const id of fw) {
+        const sh = base + (rem > 0 ? 1 : 0);
+        if (rem > 0) rem--;
+        payRows.push({ personId: id, date: p.date || "", amount: sh, note: `внес: ${pname(p.personId)} · 1/${fw.length} от ${fmt(amt)}` + (p.note ? ` · ${p.note}` : "") });
+      }
+    } else {
+      payRows.push({ personId: p.personId, date: p.date || "", amount: amt, note: p.note || "" });
+    }
+  }
+  const P = Math.max(payRows.length, 30);
+
+  // Стоимость строки заселения: модель приложения — ночь делится между ночующими
+  const stayCost = {};
+  for (const s of state.stays) {
+    const h = houseById(s.houseId);
+    if (!h || h.share === "everyone") continue;
+    stayCost[s.id] = Math.round(NS.rowCost[s.id] || 0);
+  }
+  for (const h of state.houses) {         // дома «на всех»: доля участника раскладывается по его строкам пропорционально ночам
+    if (h.share !== "everyone") continue;
+    const per = (NS.everyoneCost || {})[h.id] || {};
+    for (const [pid, total] of Object.entries(per)) {
+      const rows = state.stays.filter(s => s.houseId === h.id && s.personId === pid);
+      const nAll = rows.reduce((a, s) => a + (nights(s) || 0), 0);
+      if (!nAll) continue;
+      const base = Math.floor(total / nAll);
+      let rem = total - base * nAll;
+      for (const s of rows) {
+        const c = base + (rem > 0 ? 1 : 0);
+        if (rem > 0) rem--;
+        stayCost[s.id] = (stayCost[s.id] || 0) + c;
+      }
+    }
+  }
+
+  // Инструкция
+  const rowsIns = [
+    [xT("Учёт совместного выезда: заселение, оплаты, общие расходы, взаиморасчёты", "title12")],
+    [],
+    [xT("Как пользоваться книгой:")],
+    [xT("1. Лист «Справочники» — впишите участников и дома (синие ячейки), укажите цену за ночь для каждого дома.")],
+    [xT("2. Коэффициент общих расходов: 1 — полная доля, 0.5 — половина (например, ребёнок), 0 — не участвует в общих расходах.")],
+    [xT("3. Лист «Заселение» — по одной строке на период в одном доме: участник, дом, даты заезда и выезда.")],
+    [xT("4. Переселение: просто добавьте новую строку в «Заселении» с новым домом и датами; в комментарии укажите, откуда переселились.")],
+    [xT("   Текущий дом участника на листе «Сводка» берётся из последней записи журнала.")],
+    [xT("5. Лист «Оплаты» — по одной строке на каждый платёж участника (в том числе частичные взносы).")],
+    [xT("6. Лист «Расходы» — общие траты всех (еда, дрова, такси и т.п.): кто заплатил и сколько. Они делятся на всех по коэффициентам.")],
+    [xT("7. Лист «Сводка» выгружен из приложения: стоимость проживания, внесено, доля общих расходов и итоговый баланс.")],
+    [xT("8. Лист «Кто кому должен» — баланс каждого и рекомендуемые переводы: кто сколько кому должен.")],
+    [xT("9. Лист «Checks» — контрольные проверки: если там ЛОЖЬ, где-то ошибка в данных.")],
+    [xT("10. Листы «Дорога» и «Передачи» — выгружены из приложения: участки пути со сводом по экипажам и отмеченные передачи/возвраты.")],
+    [xT("11. «Стоимость, ₽» в «Заселении», «Доля общих расходов», «Доля дороги» и «Передачи и возвраты» в «Сводке» выгружены из приложения (ночь делится между ночующими дома, копейки совпадают) — не редактируйте их вручную.")],
+    [xT("Выгрузка статична: формулы не используются, чтобы книга открывалась в Excel без предупреждений. Синие ячейки — исходные данные; сводные листы (Сводка, Кто кому должен, Checks) при правке в Excel не пересчитаются — правьте данные в приложении и выгружайте заново.")],
+    [xT("Данные выгружены из приложения trip-expenses; при изменении данных в приложении выполните выгрузку заново.")]
+  ];
+
+  // Справочники
+  const dictRows = Math.max(NP, HS + 1);
+  const rowsDict = [
+    [xT("СПРАВОЧНИКИ (синие ячейки — ручной ввод)", "title12")],
+    [],
+    [xT("Участники", "hdrDark"), xT("Коэфф. общ. расходов", "hdrDark"), xT("Дома", "hdrDark"), null, null]
+  ];
+  for (let i = 0; i < dictRows; i++) {
+    const r = 4 + i;
+    const p = state.participants[i];
+    const row = [p ? xT(p.name, "inp") : xE(), p ? { v: Number(p.coeff) || 0, s: "inp" } : xE()];
+    if (r === 4) {
+      row.push(xT("Название дома", "hdrBlue"), xT("Цена за ночь, ₽", "hdrBlue"), xT("Деление ночи", "hdrBlue"));
+    } else {
+      const h = state.houses[r - 5];
+      const slot = r - 5 < HS;
+      row.push(h ? xT(h.name, "inp") : (slot ? xE() : null));
+      row.push(h ? xR(k(h.price), "inpRub") : (slot ? { v: "", s: "inpRub" } : null));
+      row.push(h ? xT(h.share === "everyone" ? "на всех участников" : "на жильцов", "inp") : (slot ? xE() : null));
+    }
+    rowsDict.push(row);
+  }
+
+  // Заселение
+  const zh = 2 + S;
+  const rowsStay = [
+    [xT("ЖУРНАЛ ЗАСЕЛЕНИЯ — по одной строке на период в одном доме (переселение = новая строка внизу)", "title12")],
+    ["Участник", "Дом", "Дата заезда", "Дата выезда", "Ночей", "Цена за ночь", "Стоимость, ₽", "Комментарий (переселение и т.п.)"].map(x => xT(x, "hdrDark"))
+  ];
+  for (let i = 0; i < S; i++) {
+    const r = 3 + i;
+    const s = state.stays[i];
+    const h = s ? houseById(s.houseId) : null;
+    rowsStay.push([
+      s ? xT(pname(s.personId), "inp") : xE(),
+      s ? xT(h ? h.name : "⚠ дом удалён", "inp") : xE(),
+      s && s.from ? xD(s.from) : { v: "", s: "inpDate" },
+      s && s.to ? xD(s.to) : { v: "", s: "inpDate" },
+      s && s.from && s.to ? { v: nights(s), s: "calcInt" } : { v: "", s: "calcInt" },
+      s ? xR(k(h ? h.price : 0), "linkRub") : { v: "", s: "linkRub" },
+      s && stayCost[s.id] != null ? xR(stayCost[s.id], "calcRub") : { v: "", s: "calcRub" },
+      s ? xT(s.note || "", "inp") : xE()
+    ]);
+  }
+
+  // Оплаты
+  const rowsPay = [
+    [xT("ОПЛАТЫ — по одной строке на каждый платёж за проживание (суммы «за кого» разбиты по получателям)", "title12")],
+    ["Участник", "Дата", "Сумма, ₽", "Комментарий"].map(x => xT(x, "hdrDark"))
+  ];
+  for (const pr of payRows) rowsPay.push([xT(pname(pr.personId), "inp"), pr.date ? xD(pr.date) : { v: "", s: "inpDate" }, xR(pr.amount, "inpRub"), xT(pr.note || "", "inp")]);
+  rowsPay.push([]);
+  rowsPay.push([xT("Оплата «за нескольких» разбита на строки по получателям (поровну); в комментарии указан фактический плательщик.")]);
+
+  // Расходы
+  const rowsExp = [
+    [xT("ОБЩИЕ РАСХОДЫ — делятся на всех участников по коэффициентам", "title12")],
+    ["Дата", "Описание", "Сумма, ₽", "Кто оплатил", "Комментарий"].map(x => xT(x, "hdrDark"))
+  ];
+  for (const e of state.expenses) rowsExp.push([e.date ? xD(e.date) : { v: "", s: "inpDate" }, xT(e.desc || "", "inp"), xR(k(e.amount), "inpRub"), xT(pname(e.payerId), "inp"), xT(e.note || "", "inp")]);
+  while (rowsExp.length < 2 + E) rowsExp.push([null, xE(), { v: "", s: "inpRub" }, xE(), xE()]);
+  rowsExp.push([null, xT("Всего расходов", "bold"), { v: state.expenses.reduce((a, e) => a + k(e.amount), 0) / 100, s: "boldRub" }]);
+
+  // Дорога: участки пути + свод по экипажам (выгрузка)
+  const rowsRoad = [
+    [xT("ДОРОГА — участки пути и свод по экипажам (выгружено из приложения)", "title12")],
+    ["Поездка", "Дата", "Направление", "Экипаж", "Состав", "Маршрут/заметка", "Топливо, ₽", "Проезд, ₽", "Прочее, ₽", "Итого, ₽", "Доля с человека, ₽", "Кто оплатил"].map(x => xT(x, "hdrDark"))
+  ];
+  for (const t of state.trips) {
+    const c = crewById(t.crewId);
+    const mem = tripMembers(t);
+    rowsRoad.push([
+      xT(t.trip || "", "calc"),
+      t.date ? { d: dser(t.date), s: "calcDate" } : null,
+      xT(t.dir === "back" ? "обратно" : "туда", "calc"),
+      xT(c ? c.name : "⚠ экипаж удалён", "calc"),
+      xT(mem.map(id => pname(id)).join(", "), "calc"),
+      xT(t.route || "", "calc"),
+      xR(k(t.fuel), "calcRub"), xR(k(t.toll), "calcRub"), xR(k(t.other), "calcRub"),
+      xR(tripTotal(t), "calcRub"),
+      mem.length ? xR(Math.round(tripTotal(t) / mem.length), "calcRub") : xT("—", "calc"),
+      xT(pname(t.payerId), "calc")
+    ]);
+  }
+  rowsRoad.push([]);
+  rowsRoad.push([xT("СВОД ПО ЭКИПАЖАМ", "title12")]);
+  rowsRoad.push(["Экипаж", "Направление", "Состав", "Сумма, ₽", "Доля с чел., ₽", "Платил"].map(x => xT(x, "hdrDark")));
+  const crewGroups = new Map();
+  for (const t of state.trips) {
+    const dir = t.dir === "back" ? "back" : "there";
+    const key = (t.crewId || "") + "|" + dir;
+    const g = crewGroups.get(key) || { crewId: t.crewId || "", dir: dir, total: 0, payers: [] };
+    g.total += tripTotal(t);
+    if (t.payerId && g.payers.indexOf(t.payerId) < 0) g.payers.push(t.payerId);
+    crewGroups.set(key, g);
+  }
+  const gArr = [...crewGroups.values()].sort((a, b) => {
+    const na = (crewById(a.crewId) || {}).name || "", nb = (crewById(b.crewId) || {}).name || "";
+    return na !== nb ? na.localeCompare(nb) : (a.dir === b.dir ? 0 : a.dir === "there" ? -1 : 1);
+  });
+  for (const g of gArr) {
+    const c = crewById(g.crewId);
+    const mem = c ? (c[g.dir === "back" ? "back" : "there"] || []).filter(id => personById(id)) : [];
+    rowsRoad.push([
+      xT(c ? c.name : "⚠ экипаж удалён", "calc"),
+      xT(g.dir === "there" ? "туда" : "обратно", "calc"),
+      xT(mem.map(id => pname(id)).join(", "), "calc"),
+      xR(g.total, "calcRub"),
+      mem.length ? xR(Math.round(g.total / mem.length), "calcRub") : xT("—", "calc"),
+      xT(g.payers.length ? g.payers.map(id => pname(id)).join(", ") : "не указан", "calc")
+    ]);
+  }
+
+  // Передачи и возвраты
+  const trCount = (state.transfers || []).length + (state.payouts || []).length;
+  const TRN = Math.max(trCount, 1);
+  const rowsTr = [
+    [xT("ПЕРЕДАЧИ И ВОЗВРАТЫ — отмечены в приложении", "title12")],
+    ["Дата", "Тип", "Кто", "Кому", "Сумма, ₽", "Комментарий"].map(x => xT(x, "hdrDark"))
+  ];
+  for (const tr of (state.transfers || [])) rowsTr.push([tr.date ? { d: dser(tr.date), s: "calcDate" } : null, xT(kt(tr.kind), "calc"), xT(pname(tr.from), "calc"), xT(pname(tr.to), "calc"), xR(k(tr.amount), "calcRub"), xT(tr.note || "", "calc")]);
+  for (const po of (state.payouts || [])) rowsTr.push([po.date ? { d: dser(po.date), s: "calcDate" } : null, xT("возврат из кассы", "calc"), xT("Касса", "calc"), xT(pname(po.to), "calc"), xR(k(po.amount), "calcRub"), xT(po.note || "", "calc")]);
+
+  // Сводка (значения посчитаны приложением)
+  const curHouse = pid => { for (let i = state.stays.length - 1; i >= 0; i--) { const st = state.stays[i]; if (st.personId === pid) { const h = houseById(st.houseId); return h ? h.name : "⚠ дом удалён"; } } return "—"; };
+  const rowsSum = [
+    [xT("СВОДКА ПО УЧАСТНИКАМ — заполняйте только «Справочники», «Заселение», «Оплаты» и «Расходы»", "title12")],
+    ["Участник", "Текущий дом", "Ночей всего", "Проживание всего, ₽", "Внесено (оплаты), ₽", "Осталось внести (проживание), ₽", "Оплачено за всех, ₽", "Доля общих расходов, ₽", "Баланс, ₽", "Оплачено за всех (дорога), ₽", "Доля дороги, ₽", "Передачи и возвраты (нетто), ₽"].map(x => xT(x, "hdrDark"))
+  ];
+  for (let i = 0; i < NP; i++) {
+    const r = 3 + i;
+    const p = state.participants[i];
+    const rr = p ? BR[p.id] : null;
+    rowsSum.push([
+      p ? xT(p.name, "link") : { v: "", s: "link" },
+      p ? xT(curHouse(p.id), "link") : { v: "", s: "link" },
+      rr ? { v: rr.nights, s: "calcInt" } : { v: "", s: "calcInt" },
+      rr ? xR(rr.stay, "calcRub") : { v: "", s: "calcRub" },
+      rr ? xR(rr.paid, "calcRub") : { v: "", s: "calcRub" },
+      rr ? xR(rr.stay - rr.paid, "calcRub") : { v: "", s: "calcRub" },
+      rr ? xR(rr.paidAllExp, "calcRub") : { v: "", s: "calcRub" },
+      rr ? xR(rr.shareC, "calcRub") : null,
+      rr ? xR(rr.balance, "calcRub") : { v: "", s: "calcRub" },
+      rr ? xR(rr.paidAllRoad, "linkRub") : { v: "", s: "linkRub" },
+      rr ? xR(rr.shareT, "calcRub") : null,
+      rr ? xR(rr.transfers - rr.payouts, "calcRub") : null
+    ]);
+  }
+
+  // Кто кому должен
+  const rowsWho = [
+    [xT("КТО КОМУ ДОЛЖЕН — баланс и рекомендуемые переводы", "title12")],
+    [xT("БАЛАНС УЧАСТНИКОВ (+ — должны вам, − — вы должны доплатить)", "bold")]
+  ];
+  for (let i = 0; i < NP; i++) {
+    const p = state.participants[i];
+    const rr = p ? BR[p.id] : null;
+    rowsWho.push([
+      p ? xT(p.name, "link") : { v: "", s: "link" },
+      rr ? xR(rr.balance, "linkRub") : { v: "", s: "linkRub" },
+      rr ? xT(rr.balance > 0 ? "Должен получить" : rr.balance < 0 ? "Должен доплатить" : "Расчёт произведён", "calc") : { v: "", s: "calc" }
+    ]);
+  }
+  rowsWho.push([]);
+  rowsWho.push([]);
+  rowsWho.push([xT("РЕКОМЕНДУЕМЫЕ ПЕРЕВОДЫ: должник (строка) → получатель (столбец), распределяется пропорционально балансам получателей", "bold")]);
+  rowsWho.push([xT("Суммы округлены до рубля; итог по строке может отличаться на несколько рублей — последний перевод скорректируйте вручную. Переводить можно напрямую или в общий котёл.")]);
+  const M1 = NP + 8, M2 = 2 * NP + 7;
+  const debtTotal = state.participants.reduce((a, p) => a + Math.max(0, -(BR[p.id].balance)), 0) / 100; // сумма долгов, ₽
+  const colSum = new Array(NP).fill(0);
+  const hdrCells = [null, null];
+  for (let j = 0; j < NP; j++) { const p = state.participants[j]; hdrCells.push(p ? xT(p.name, "link") : { v: "", s: "link" }); }
+  rowsWho.push(hdrCells);
+  for (let i = 0; i < NP; i++) {
+    const pd = state.participants[i];
+    const bd = pd ? BR[pd.id].balance : 0;                 // баланс должника (копейки)
+    const cells = [pd ? xT(pd.name, "link") : { v: "", s: "link" }, xR(Math.max(0, -bd), "linkRub")];
+    for (let j = 0; j < NP; j++) {
+      const pc = state.participants[j];
+      const bc = pc ? BR[pc.id].balance : 0;               // баланс получателя (копейки)
+      let mv = "";
+      if (j !== i && debtTotal > 0 && bd < 0 && bc > 0) { mv = Math.round((-bd / 100) * (bc / 100) / debtTotal); colSum[j] += mv; }
+      cells.push({ v: mv, s: "calc" });
+    }
+    rowsWho.push(cells);
+  }
+  const totCells = [xT("Получит всего", "bold"), null];
+  for (let j = 0; j < NP; j++) totCells.push({ v: colSum[j], s: "boldRub" });
+  rowsWho.push(totCells);
+  rowsWho.push([xT("После переводов кредиторы получают всё положенное; непогашенная часть долгов — это ещё не собранные взносы (см. «Осталось внести» на Сводке).")]);
+
+  // Checks (значения посчитаны приложением)
+  const sumRub = f => state.participants.reduce((a, p) => a + (f(BR[p.id]) || 0), 0) / 100;
+  const staySumRub = Object.values(stayCost).reduce((a, v) => a + v, 0) / 100;
+  const paySumRub = payRows.reduce((a, r) => a + r.amount, 0) / 100;
+  const roadSumRub = state.trips.reduce((a, t) => a + tripTotal(t), 0) / 100;
+  const expSumRub = state.expenses.reduce((a, e) => a + k(e.amount), 0) / 100;
+  const trNetRub = ((state.transfers || []).reduce((a, t) => a + k(t.amount), 0) - (state.payouts || []).reduce((a, t) => a + k(t.amount), 0)) / 100;
+  const sD = sumRub(r => r.stay), sE = sumRub(r => r.paid), sG = sumRub(r => r.paidAllExp);
+  const sH = sumRub(r => r.shareC), sI = sumRub(r => r.balance), sJ = sumRub(r => r.paidAllRoad), sK = sumRub(r => r.shareT);
+  const chk = c => xT(c ? "ИСТИНА" : "ЛОЖЬ", "def");
+  const matrixTotRub = colSum.reduce((a, v) => a + v, 0); // суммы матрицы уже в рублях
+  const posBalRub = state.participants.reduce((a, p) => a + Math.max(0, BR[p.id].balance), 0) / 100;
+  const rowsChk = [
+    [xT("КОНТРОЛЬНЫЕ ПРОВЕРКИ (ЛОЖЬ = ошибка в данных)", "title12")],
+    [xT("Стоимость по Сводке = сумме журнала заселения"), chk(Math.abs(sD - staySumRub) < 0.01)],
+    [xT("Внесено по Сводке = сумме платежей"), chk(Math.abs(sE - paySumRub) < 0.01)],
+    [xT("Дорога: «оплачено за всех» = сумме участков пути"), chk(Math.abs(sJ - roadSumRub) < 0.01)],
+    [xT("Доля дороги = сумме участков пути"), chk(Math.abs(sK - roadSumRub) < 0.01)],
+    [xT("Каждый общий расход учтён у оплатившего: «оплачено за всех» = всему пулу"), chk(Math.abs(sG - expSumRub) < 0.01)],
+    [xT("Сумма долей равна пулу расходов (коэффициенты заполнены)"), chk(Math.abs(sH - expSumRub) < 0.01)],
+    [xT("Сумма всех балансов = оплатам + дорога + расходам − проживанию − долям (+ передачи)"), chk(Math.abs(sI - (sE + expSumRub + sJ - sD - sH - sK + trNetRub)) < 0.01)],
+    [xT("Сумма рекомендуемых переводов ≈ балансам получателей (округление до рубля)"), chk(Math.abs(matrixTotRub - posBalRub) <= 25)]
+  ];
+
+  return [
+    { name: "Инструкция", cols: [110], rows: rowsIns },
+    { name: "Справочники", cols: [22, 20, 24, 16, 18], merges: ["C3:E3"], rows: rowsDict },
+    { name: "Заселение", cols: [16, 20, 14, 14, 8, 15, 16, 40], freeze: { y: 2, tl: "A3" }, rows: rowsStay },
+    { name: "Оплаты", cols: [16, 14, 16, 40], freeze: { y: 2, tl: "A3" }, rows: rowsPay },
+    { name: "Расходы", cols: [14, 34, 16, 16, 40], freeze: { y: 2, tl: "A3" }, rows: rowsExp },
+    { name: "Дорога", cols: [12, 12, 12, 18, 28, 30, 12, 12, 12, 14, 16, 16], freeze: { y: 2, tl: "A3" }, rows: rowsRoad },
+    { name: "Передачи", cols: [12, 16, 18, 18, 14, 40], freeze: { y: 2, tl: "A3" }, rows: rowsTr },
+    { name: "Сводка", cols: [18, 20, 10, 16, 16, 18, 16, 18, 16, 18, 16, 18], freeze: { y: 2, tl: "A3" }, rows: rowsSum },
+    { name: "Кто кому должен", cols: [18, 18].concat(Array(NP).fill(14)), freeze: { x: 2, y: 3, tl: "C4" }, rows: rowsWho },
+    { name: "Checks", cols: [70, 14], rows: rowsChk }
+  ];
+}
+function exportXlsx() {
+  const sheets = xlsxSheets();
+  const files = [
+    { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` + sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("") + `</Types>` },
+    { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>` + sheets.map((s, i) => `<sheet name="${esc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("") + `</sheets></workbook>` },
+    { name: "xl/_rels/workbook.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` + sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("") + `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+    { name: "xl/styles.xml", data: stylesXml() }
+  ];
+  sheets.forEach((s, i) => files.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(s) }));
+  const zip = zipFiles(files);
+  const blob = new Blob([zip], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "trip-expenses.xlsx";
+  a.click();
+  toast("Файл Excel сохранён");
+}
+function exportSnapshot() {
+  // Автономная копия приложения с вшитыми данными текущей поездки.
+  // Открывается в любом браузере: load() берёт вшитые данные, save() ничего не пишет.
+  const st = load();
+  const payload = "<script>window.__TRIP_RO__=true;window.__TRIP_SNAPSHOT__=" + JSON.stringify(JSON.stringify(st)).replace(/</g, "\\u003c") + ";window.__TRIP_SNAPSHOT_DATE__=" + JSON.stringify(dstr(new Date())) + ";<" + "/script>";
+  const html = SNAPSHOT_SRC.replace("<script>", payload + "<script>");
+  const blob = new Blob([html], { type: "text/html" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "trip-expenses-snapshot.html";
+  a.click();
+  toast("Снапшот сохранён — отправьте файл друзьям (откроется как просмотр)");
+}
+function stylesXml() {
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">`
+    + `<numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0&quot; ₽&quot;"/><numFmt numFmtId="165" formatCode="DD.MM.YYYY"/></numFmts>`
+    + `<fonts count="6"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="12"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF0000FF"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF006100"/><name val="Calibri"/></font></fonts>`
+    + `<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4E79"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF4472C4"/></patternFill></fill></fills>`
+    + `<borders count="2"><border/><border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom></border></borders>`
+    + `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>`
+    + `<cellXfs count="15">`
+    + `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>`
+    + `<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>`
+    + `<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>`
+    + `<xf numFmtId="0" fontId="3" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>`
+    + `<xf numFmtId="0" fontId="3" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>`
+    + `<xf numFmtId="0" fontId="4" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>`
+    + `<xf numFmtId="164" fontId="4" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/>`
+    + `<xf numFmtId="165" fontId="4" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/>`
+    + `<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>`
+    + `<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>`
+    + `<xf numFmtId="1" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>`
+    + `<xf numFmtId="0" fontId="5" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>`
+    + `<xf numFmtId="164" fontId="5" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/>`
+    + `<xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>`
+    + `<xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>`
+    + `</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+}
+
+/* Участники */
+function renderPeople() {
+  document.getElementById("peopleCount").textContent = state.participants.length;
+  const box = document.getElementById("peopleTable");
+  if (!state.participants.length) { box.innerHTML = `<div class="empty">Пока никого нет. Начните с вкладки «Участники».</div>`; return; }
+  box.innerHTML = `<table class="tbl"><thead><tr><th>Имя</th><th>Коэфф. (вес)</th><th>Примечание</th><th></th></tr></thead><tbody>` +
+    state.participants.map(p => `
+      <tr>
+        <td><b>${esc(p.name)}</b></td>
+        <td><input type="number" data-coeff="${p.id}" value="${Number(p.coeff) || 0}" min="0" max="1000" step="0.5" style="padding:4px 8px;width:90px;text-align:right"></td>
+        <td class="muted">${esc(p.note || "")}</td>
+        <td class="num"><button class="small ghost" data-pedit="${p.id}">Изм.</button> <button class="small danger-ghost" data-pdel="${p.id}">×</button></td>
+      </tr>`).join("") + `</tbody></table>`;
+}
+document.getElementById("peopleTable").addEventListener("change", ev => {
+  const sel = ev.target.closest("[data-coeff]");
+  if (sel) {
+    const p = personById(sel.dataset.coeff);
+    if (p) {
+      let v = parseFloat(sel.value);
+      if (isNaN(v) || v < 0) v = 0;
+      sel.value = v;
+      p.coeff = v;
+      render(); toast("Коэффициент обновлён");
+    }
+  }
+});
+document.getElementById("peopleTable").addEventListener("click", ev => {
+  const ed = ev.target.closest("[data-pedit]");
+  if (ed) { startEdit("person", ed.dataset.pedit); return; }
+  const del = ev.target.closest("[data-pdel]");
+  if (del && confirm("Удалить участника? Его заселения, оплаты и доли будут удалены из расчёта.")) {
+    const id = del.dataset.pdel;
+    state.participants = state.participants.filter(p => p.id !== id);
+    state.stays = state.stays.filter(s => s.personId !== id);
+    state.payments = state.payments.filter(x => x.personId !== id);
+    state.expenses = state.expenses.filter(e => e.payerId !== id);
+    state.crews.forEach(c => { c.there = c.there.filter(x => x !== id); c.back = c.back.filter(x => x !== id); });
+    state.trips.forEach(t => { if (t.payerId === id) t.payerId = ""; });
+    state.transfers = state.transfers.filter(t => t.from !== id && t.to !== id);
+    state.payouts = (state.payouts || []).filter(p => p.to !== id);
+    render(); toast("Удалено");
+  }
+});
+document.getElementById("btnAddPerson").addEventListener("click", () => {
+  const name = document.getElementById("inpName").value.trim();
+  if (!name) { toast("Введите имя"); return; }
+  const editingId = (ui.editing && ui.editing.type === "person") ? ui.editing.id : null;
+  if (state.participants.some(p => p.name.toLowerCase() === name.toLowerCase() && p.id !== editingId)) { toast("Такой участник уже есть"); return; }
+  let coeff = parseFloat(document.getElementById("inpCoeff").value);
+  if (isNaN(coeff) || coeff < 0) coeff = 0;
+  if (editingId) {
+    const p = personById(editingId);
+    if (p) { p.name = name; p.coeff = coeff; p.note = document.getElementById("inpNote").value.trim(); }
+    ui.editing = null;
+    render(); toast("Изменения сохранены");
+    return;
+  }
+  state.participants.push({ id: uid(), name, coeff, note: document.getElementById("inpNote").value.trim() });
+  document.getElementById("inpName").value = "";
+  document.getElementById("inpNote").value = "";
+  render(); toast("Участник добавлен");
+});
+
+/* Дома */
+function renderHouses() {
+  document.getElementById("housesCount").textContent = state.houses.length;
+  const box = document.getElementById("housesList");
+  if (!state.houses.length) { box.innerHTML = `<div class="empty">Домов нет. Добавьте хотя бы один, чтобы вести заселение.</div>`; return; }
+  box.innerHTML = `<table class="tbl"><thead><tr><th>Название</th><th>Кому</th><th class="num">Цена за ночь</th><th></th></tr></thead><tbody>` +
+    state.houses.map(h => `<tr><td><b>${esc(h.name)}</b></td><td>${h.share === "everyone" ? "на всех участников" : "на жильцов"}</td><td class="num">${fmt(k(h.price))}</td>
+      <td class="num"><button class="small ghost" data-hedit="${h.id}">Изм.</button> <button class="small danger-ghost" data-hdel="${h.id}">×</button></td></tr>`).join("") +
+    `</tbody></table>`;
+}
+document.getElementById("housesList").addEventListener("click", ev => {
+  const ed = ev.target.closest("[data-hedit]");
+  if (ed) { startEdit("house", ed.dataset.hedit); return; }
+  const del = ev.target.closest("[data-hdel]");
+  if (del && confirm("Удалить дом?")) {
+    state.houses = state.houses.filter(h => h.id !== del.dataset.hdel);
+    state.stays = state.stays.filter(s => s.houseId !== del.dataset.hdel);
+    render(); toast("Дом удалён");
+  }
+});
+document.getElementById("btnAddHouse").addEventListener("click", () => {
+  const name = document.getElementById("hName").value.trim();
+  const price = parseFloat(document.getElementById("hPrice").value);
+  if (!name) { toast("Введите название дома"); return; }
+  if (!(price >= 0)) { toast("Введите цену за ночь"); return; }
+  if (ui.editing && ui.editing.type === "house") {
+    const h = houseById(ui.editing.id);
+    if (h) { h.name = name; h.price = price; h.share = document.getElementById("hShare").value; }
+    ui.editing = null;
+    render(); toast("Изменения сохранены");
+    return;
+  }
+  state.houses.push({ id: uid(), name, price, share: document.getElementById("hShare").value });
+  document.getElementById("hName").value = ""; document.getElementById("hPrice").value = "";
+  render(); toast("Дом добавлен");
+});
+
+/* Заселение */
+function renderStays() {
+  document.getElementById("staysCount").textContent = state.stays.length;
+  const box = document.getElementById("staysTable");
+  if (!state.stays.length) { box.innerHTML = `<div class="empty">Заселений нет.</div>`; return; }
+  const NS = nightSplit();
+  box.innerHTML = `<table class="tbl"><thead><tr><th>Участник</th><th>Дом</th><th>Заезд</th><th>Выезд</th><th class="num">Ночей</th><th class="num">Цена/ночь</th><th class="num">Стоимость</th><th>Комментарий</th><th></th></tr></thead><tbody>` +
+    state.stays.map(s => {
+      const h = houseById(s.houseId), n = nights(s);
+      const bad = n == null || n < 0;
+      const sc = NS.rowCost[s.id] || 0;
+      return `<tr>
+        <td><b>${esc(pname(s.personId))}</b></td>
+        <td>${esc(h ? h.name : "⚠ дом удалён")}</td>
+        <td>${ddisp(s.from)}</td>
+        <td>${ddisp(s.to)}</td>
+        <td class="num ${bad ? "neg" : ""}">${bad ? "!" : n}</td>
+        <td class="num">${h ? fmt(k(h.price)) : "—"}</td>
+        <td class="num"><b>${h.share === "everyone" ? `<span class="muted">на всех</span>` : fmt(sc)}</b></td>
+        <td class="muted">${esc(s.note || "")}</td>
+        <td class="num"><button class="small ghost" data-sedit="${s.id}">Изм.</button> <button class="small danger-ghost" data-sdel="${s.id}">×</button></td>
+      </tr>`;
+    }).join("") + `</tbody></table>`;
+}
+document.getElementById("staysTable").addEventListener("click", ev => {
+  const ed = ev.target.closest("[data-sedit]");
+  if (ed) { startEdit("stay", ed.dataset.sedit); return; }
+  const del = ev.target.closest("[data-sdel]");
+  if (del) { state.stays = state.stays.filter(s => s.id !== del.dataset.sdel); render(); toast("Удалено"); }
+});
+document.getElementById("btnAddStay").addEventListener("click", () => {
+  const personId = document.getElementById("sPerson").value;
+  const houseId = document.getElementById("sHouse").value;
+  const from = document.getElementById("sFrom").value;
+  const to = document.getElementById("sTo").value;
+  if (!state.participants.length) { toast("Сначала добавьте участников"); return; }
+  if (!personId) { toast("Выберите участника"); return; }
+  if (!houseId) { toast("Добавьте дом"); return; }
+  if (!from || !to || nights({ from, to }) === null) { toast("Укажите даты"); return; }
+  if (nights({ from, to }) < 0) { toast("Выезд раньше заезда"); return; }
+  if (ui.editing && ui.editing.type === "stay") {
+    const s = state.stays.find(x => x.id === ui.editing.id);
+    if (s) { s.personId = personId; s.houseId = houseId; s.from = from; s.to = to; s.note = document.getElementById("sNote").value.trim(); }
+    ui.editing = null;
+    render(); toast("Изменения сохранены");
+    return;
+  }
+  state.stays.push({ id: uid(), personId, houseId, from, to, note: document.getElementById("sNote").value.trim() });
+  document.getElementById("sNote").value = "";
+  render(); toast("Заселение добавлено");
+});
+
+/* Оплаты */
+function renderPays() {
+  document.getElementById("paysCount").textContent = state.payments.length;
+  const box = document.getElementById("paysTable");
+  if (!state.payments.length) { box.innerHTML = `<div class="empty">Оплат нет.</div>`; return; }
+  const total = state.payments.reduce((a, p) => a + k(p.amount), 0);
+  box.innerHTML = `<table class="tbl"><thead><tr><th>Участник</th><th>Дата</th><th class="num">Сумма</th><th>Комментарий</th><th></th></tr></thead><tbody>` +
+    state.payments.slice().reverse().map(p => `<tr><td><b>${esc(pname(p.personId))}</b></td><td>${ddisp(p.date)}</td>
+      <td class="num"><b>${fmt(k(p.amount))}</b></td><td class="muted">${esc(p.note || "")}${Array.isArray(p.forWhom) && p.forWhom.length ? ` <span>за: ${p.forWhom.filter(id => personById(id)).map(id => esc(pname(id))).join(", ")}</span>` : ""}</td>
+      <td class="num"><button class="small ghost" data-pyedit="${p.id}">Изм.</button> <button class="small danger-ghost" data-pydel="${p.id}">×</button></td></tr>`).join("") +
+    `<tr class="total-row"><td>Итого</td><td></td><td class="num">${fmt(total)}</td><td colspan="2"></td></tr></tbody></table>`;
+}
+function renderPayQuick() {
+  const box = document.getElementById("payQuick");
+  if (!box) return;
+  const B = computeBalances();
+  const debt = state.participants.filter(p => B.res[p.id] && B.res[p.id].leftToPay >= 1);
+  if (!debt.length) { box.innerHTML = `<div class="empty">Остатков по жилью нет — взносы внесены.</div>`; return; }
+  const sum = debt.reduce((a, p) => a + B.res[p.id].leftToPay, 0);
+  box.innerHTML = `<table class="tbl"><thead><tr><th>Быстрая запись: участник</th><th class="num">Осталось внести</th><th></th></tr></thead><tbody>` +
+    debt.map(p => `<tr><td><b>${esc(p.name)}</b></td><td class="num neg"><b>${fmt(B.res[p.id].leftToPay)}</b></td><td class="num"><button class="small ghost" data-quickpay="${p.id}">Внести остаток</button></td></tr>`).join("") +
+    (debt.length > 1 ? `<tr><td></td><td class="num"><b>${fmt(sum)}</b></td><td class="num"><button class="small ghost" data-quickpay="*">Внести остатки всем</button></td></tr>` : "") +
+    `</tbody></table><div class="note">Запись добавляется с сегодняшней датой и пустым комментарием — потом можно отредактировать или удалить.</div>`;
+}
+const payForWhomSel = new Set();
+function renderPayForWhom() {
+  const box = document.getElementById("pForWhom");
+  if (!box) return;
+  if (!state.participants.length) { box.innerHTML = ""; return; }
+  box.innerHTML = state.participants.map(p => `<label class="muted" style="white-space:nowrap;cursor:pointer"><input type="checkbox" data-fwid="${p.id}" ${payForWhomSel.has(p.id) ? "checked" : ""}> ${esc(p.name)}</label>`).join("");
+}
+document.getElementById("pForWhom").addEventListener("change", ev => {
+  const cb = ev.target.closest("[data-fwid]");
+  if (!cb) return;
+  if (cb.checked) payForWhomSel.add(cb.dataset.fwid); else payForWhomSel.delete(cb.dataset.fwid);
+});
+document.getElementById("paysTable").addEventListener("click", ev => {
+  const ed = ev.target.closest("[data-pyedit]");
+  if (ed) { startEdit("payment", ed.dataset.pyedit); return; }
+  const del = ev.target.closest("[data-pydel]");
+  if (del) { state.payments = state.payments.filter(p => p.id !== del.dataset.pydel); render(); toast("Удалено"); }
+});
+document.getElementById("payQuick").addEventListener("click", ev => {
+  const btn = ev.target.closest("[data-quickpay]");
+  if (!btn) return;
+  const B = computeBalances();
+  const targets = btn.dataset.quickpay === "*"
+    ? state.participants.filter(p => B.res[p.id] && B.res[p.id].leftToPay >= 1).map(p => p.id)
+    : [btn.dataset.quickpay];
+  let done = 0;
+  for (const pid of targets) {
+    const r = B.res[pid];
+    if (!r || r.leftToPay < 1) continue;
+    state.payments.push({ id: uid(), personId: pid, date: dstr(new Date()), amount: r.leftToPay / 100, note: "" });
+    done++;
+  }
+  if (done) { render(); toast(done === 1 ? "Оплата добавлена" : "Добавлено оплат: " + done); }
+});
+document.getElementById("btnAddPay").addEventListener("click", () => {
+  const personId = document.getElementById("pPerson").value;
+  const amount = parseFloat(document.getElementById("pAmount").value);
+  if (!personId) { toast("Выберите участника"); return; }
+  if (!(amount > 0)) { toast("Введите сумму"); return; }
+  const fw = [...payForWhomSel].filter(id => personById(id));
+  if (ui.editing && ui.editing.type === "payment") {
+    const s = state.payments.find(x => x.id === ui.editing.id);
+    if (s) { s.personId = personId; s.date = document.getElementById("pDate").value; s.amount = amount; s.note = document.getElementById("pNote").value.trim(); if (fw.length) s.forWhom = fw; else delete s.forWhom; }
+    ui.editing = null; payForWhomSel.clear();
+    render(); toast("Изменения сохранены");
+    return;
+  }
+  state.payments.push({ id: uid(), personId, date: document.getElementById("pDate").value, amount, note: document.getElementById("pNote").value.trim(), ...(fw.length ? { forWhom: fw } : {}) });
+  document.getElementById("pAmount").value = ""; document.getElementById("pNote").value = "";
+  payForWhomSel.clear();
+  render(); toast("Оплата записана");
+});
+
+/* Общие расходы */
+const expOffsetSel = new Set();
+let expOffsetPlan = null;
+function renderExpSummary() {
+  const box = document.getElementById("expSummary");
+  if (!box) return;
+  if (!state.expenses.length) { box.innerHTML = `<div class="empty">Общих расходов нет.</div>`; return; }
+  const B = computeBalances();
+  const diffTxt = d => Math.abs(d) < 1 ? `<span class="muted">≈ 0</span>` : (d > 0 ? `<span class="pos">+${fmt(d)}</span>` : `<span class="neg">−${fmt(-d)}</span>`);
+  const rows = state.participants.map(p => {
+    const r = B.res[p.id];
+    const list = state.expenses.filter(e => e.payerId === p.id);
+    const listTxt = list.map(e => `${esc(e.desc || "Без названия")} — ${fmt(k(e.amount))}`).join(" · ");
+    return { p, paid: r.paidAllExp, share: r.shareC, diff: r.byType.common || 0, listTxt };
+  });
+  const totPaid = rows.reduce((a, r) => a + r.paid, 0);
+  const totShare = rows.reduce((a, r) => a + r.share, 0);
+  const totDue = rows.reduce((a, r) => a + Math.max(0, -r.diff), 0);
+  const totBack = rows.reduce((a, r) => a + Math.max(0, r.diff), 0);
+  const selCount = [...expOffsetSel].filter(id => B.res[id]).length;
+  box.innerHTML = `<table class="tbl"><thead><tr><th></th><th>Участник</th><th>Оплатил за всех</th><th class="num">Доля общих</th><th class="num">Разница</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td class="num"><input type="checkbox" data-ffid="${r.p.id}" ${expOffsetSel.has(r.p.id) ? "checked" : ""} style="cursor:pointer"></td><td><b>${esc(r.p.name)}</b></td>
+      <td>${r.paid ? `<b>${fmt(r.paid)}</b>` : `<span class="muted">—</span>`}${r.listTxt ? `<div class="muted" style="font-size:12px;margin-top:2px">${r.listTxt}</div>` : ""}</td>
+      <td class="num">${fmt(r.share)}</td><td class="num">${diffTxt(r.diff)}</td></tr>`).join("") +
+    `<tr class="total-row"><td></td><td>Итого</td><td>${fmt(totPaid)}</td><td class="num">${fmt(totShare)}</td><td class="num">${diffTxt(rows.reduce((a, r) => a + r.diff, 0))}</td></tr></tbody></table>` +
+    `<div class="row" style="margin-top:8px;gap:16px;flex-wrap:wrap"><span>К оплате (должны доплатить): <b class="neg">${fmt(totDue)}</b></span><span>К возврату (переплаты): <b class="pos">${fmt(totBack)}</b></span></div>` +
+    `<div class="row" style="margin-top:10px;gap:8px;align-items:center"><button class="ghost small" id="btnExpOffset" ${selCount < 2 ? "disabled" : ""}>Взаимозачёт выбранных</button><span class="muted">выбрано: ${selCount}</span></div>` +
+    `<div id="expOffset"></div>` + renderExpOffsetPreview();
+}
+function computeExpOffset(B) {
+  const sel = [...expOffsetSel].filter(id => B.res[id]);
+  const cred = sel.map(id => ({ id, v: B.res[id].byType.common || 0 })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+  const debt = sel.map(id => ({ id, v: -(B.res[id].byType.common || 0) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+  const moves = []; let ci = 0, di = 0;
+  while (di < debt.length && ci < cred.length) {
+    const d = debt[di], c = cred[ci];
+    const v = Math.min(d.v, c.v);
+    if (v > 0) moves.push({ from: d.id, to: c.id, v });
+    d.v -= v; c.v -= v;
+    if (d.v <= 0) di++;
+    if (c.v <= 0) ci++;
+  }
+  const restDebt = debt.slice(di).reduce((a, x) => a + x.v, 0);
+  const restCred = cred.slice(ci).reduce((a, x) => a + x.v, 0);
+  return { moves, restDebt, restCred };
+}
+function renderExpOffsetPreview() {
+  if (!expOffsetPlan) return "";
+  return `<div style="margin-top:10px;padding:10px;border:1px solid #d9e1ec;border-radius:10px;background:#fbfcfe">
+    <b>Взаимозачёт — ${expOffsetPlan.moves.length} ${expOffsetPlan.moves.length === 1 ? "передача" : "передач"}:</b>
+    ${expOffsetPlan.moves.map(m => `<div class="transfer"><span>${esc(pname(m.from))} → ${esc(pname(m.to))}</span><b>${fmt(m.v)}</b></div>`).join("")}
+    ${expOffsetPlan.restDebt || expOffsetPlan.restCred ? `<div class="muted" style="margin-top:4px">Не покрыто зачётом: долги ${fmt(expOffsetPlan.restDebt)}, переплаты ${fmt(expOffsetPlan.restCred)} — выберите других участников или гасите через «Кто кому должен».</div>` : ""}
+    <div class="row" style="margin-top:8px;gap:8px">
+      <button class="small" data-offsetapply="1">Записать зачёт</button>
+      <button class="small ghost" data-offsetcancel="1">Отменить</button>
+    </div>
+  </div>`;
+}
+document.getElementById("expSummary").addEventListener("change", ev => {
+  const cb = ev.target.closest("[data-ffid]");
+  if (!cb) return;
+  if (cb.checked) expOffsetSel.add(cb.dataset.ffid); else expOffsetSel.delete(cb.dataset.ffid);
+  expOffsetPlan = null;
+  render();
+});
+document.getElementById("expSummary").addEventListener("click", ev => {
+  if (ev.target.closest("#btnExpOffset")) {
+    const B = computeBalances();
+    if ([...expOffsetSel].filter(id => B.res[id]).length < 2) { toast("Выберите минимум двух участников"); return; }
+    expOffsetPlan = computeExpOffset(B);
+    if (!expOffsetPlan.moves.length) { expOffsetPlan = null; render(); toast("Взаимозачёт невозможен: среди выбранных нет взаимных долгов и переплат"); return; }
+    render(); return;
+  }
+  const apply = ev.target.closest("[data-offsetapply]");
+  if (apply && expOffsetPlan) {
+    if (!confirm(`Записать ${expOffsetPlan.moves.length} ${expOffsetPlan.moves.length === 1 ? "передачу" : "передачи"} по взаимозачёту?`)) return;
+    const date = dstr(new Date());
+    for (const m of expOffsetPlan.moves) state.transfers.push({ id: uid(), from: m.from, to: m.to, amount: m.v / 100, date, note: "Взаимозачёт по общим расходам", kind: "common" });
+    expOffsetPlan = null; expOffsetSel.clear();
+    render(); toast("Взаимозачёт записан — балансы обновлены");
+    return;
+  }
+  if (ev.target.closest("[data-offsetcancel]")) { expOffsetPlan = null; render(); }
+});
+function renderExpenses() {
+  document.getElementById("expCount").textContent = state.expenses.length;
+  renderExpSummary();
+  const box = document.getElementById("expTable");
+  if (!state.expenses.length) { box.innerHTML = `<div class="empty">Общих расходов нет.</div>`; return; }
+  const total = state.expenses.reduce((a, e) => a + k(e.amount), 0);
+  box.innerHTML = `<table class="tbl"><thead><tr><th>Дата</th><th>Описание</th><th class="num">Сумма</th><th>Кто оплатил</th><th>Как делится</th><th></th></tr></thead><tbody>` +
+    state.expenses.slice().reverse().map(e => {
+      const sh = commonShares(e);
+      const dist = sh === null
+        ? `<span class="neg">коэффициенты не заданы</span>`
+        : Object.entries(sh).map(([id, v]) => `${esc(pname(id))}: ${fmt(v)}`).join(", ");
+      return `<tr><td>${ddisp(e.date)}</td><td><b>${esc(e.desc || "Без названия")}</b></td>
+        <td class="num"><b>${fmt(k(e.amount))}</b></td><td>${esc(pname(e.payerId))}</td>
+        <td class="muted">${dist}</td>
+        <td class="num"><button class="small ghost" data-eedit="${e.id}">Изм.</button> <button class="small danger-ghost" data-edel="${e.id}">×</button></td></tr>`;
+    }).join("") + `<tr class="total-row"><td colspan="2">Всего расходов</td><td class="num">${fmt(total)}</td><td colspan="3"></td></tr></tbody></table>`;
+}
+document.getElementById("expTable").addEventListener("click", ev => {
+  const ed = ev.target.closest("[data-eedit]");
+  if (ed) { startEdit("expense", ed.dataset.eedit); return; }
+  const del = ev.target.closest("[data-edel]");
+  if (del) { state.expenses = state.expenses.filter(e => e.id !== del.dataset.edel); render(); toast("Удалено"); }
+});
+document.getElementById("btnAddExp").addEventListener("click", () => {
+  const amount = parseFloat(document.getElementById("eAmount").value);
+  const payerId = document.getElementById("ePayer").value;
+  if (!(amount > 0)) { toast("Введите сумму"); return; }
+  if (!payerId) { toast("Выберите, кто оплатил"); return; }
+  if (ui.editing && ui.editing.type === "expense") {
+    const s = state.expenses.find(x => x.id === ui.editing.id);
+    if (s) { s.date = document.getElementById("eDate").value; s.desc = document.getElementById("eDesc").value.trim(); s.amount = amount; s.payerId = payerId; }
+    ui.editing = null;
+    render(); toast("Изменения сохранены");
+    return;
+  }
+  state.expenses.push({ id: uid(), date: document.getElementById("eDate").value, desc: document.getElementById("eDesc").value.trim(), amount, payerId });
+  document.getElementById("eDesc").value = ""; document.getElementById("eAmount").value = "";
+  render(); toast("Расход добавлен");
+});
+
+/* Экипажи */
+function renderCrews() {
+  document.getElementById("crewCount").textContent = state.crews.length;
+  const box = document.getElementById("crewList");
+  if (!state.crews.length) { box.innerHTML = `<div class="empty">Экипажей нет. Заведите по одному на каждую машину.</div>`; return; }
+  box.innerHTML = state.crews.map(c => `
+    <div class="crew-box">
+      <div class="head">
+        <input type="text" data-cname="${c.id}" value="${esc(c.name)}" style="flex:1">
+        <button class="small danger-ghost" data-cdel="${c.id}">Удалить экипаж</button>
+      </div>
+      <div class="crew-grid">
+        <div class="crew-col"><h4>Состав «туда» (${(c.there || []).length})</h4>
+          ${state.participants.map(p => `<label><input type="checkbox" data-crew="${c.id}" data-dir="there" data-pid="${p.id}" ${(c.there || []).includes(p.id) ? "checked" : ""}> ${esc(p.name)}</label>`).join("") || `<span class="muted">Нет участников</span>`}
+        </div>
+        <div class="crew-col"><h4>Состав «обратно» (${(c.back || []).length})</h4>
+          ${state.participants.map(p => `<label><input type="checkbox" data-crew="${c.id}" data-dir="back" data-pid="${p.id}" ${(c.back || []).includes(p.id) ? "checked" : ""}> ${esc(p.name)}</label>`).join("") || `<span class="muted">Нет участников</span>`}
+        </div>
+      </div>
+    </div>`).join("");
+}
+document.getElementById("crewList").addEventListener("change", ev => {
+  if (ev.target.matches("[data-cname]")) {
+    const c = crewById(ev.target.dataset.cname);
+    if (c) { c.name = ev.target.value.trim() || c.name; save(); fillCrewSelect(); }
+    return;
+  }
+  const cb = ev.target.closest("[data-crew]");
+  if (cb) {
+    const c = crewById(cb.dataset.crew);
+    if (!c) return;
+    c[cb.dataset.dir] = c[cb.dataset.dir] || [];
+    if (cb.checked) {
+      if (!c[cb.dataset.dir].includes(cb.dataset.pid)) c[cb.dataset.dir].push(cb.dataset.pid);
+    } else {
+      c[cb.dataset.dir] = c[cb.dataset.dir].filter(x => x !== cb.dataset.pid);
+    }
+    render();
+  }
+});
+document.getElementById("crewList").addEventListener("click", ev => {
+  const del = ev.target.closest("[data-cdel]");
+  if (del && confirm("Удалить экипаж? Участки пути этого экипажа останутся без состава — их придётся удалить или перепривязать.")) {
+    state.crews = state.crews.filter(c => c.id !== del.dataset.cdel);
+    render(); toast("Экипаж удалён");
+  }
+});
+document.getElementById("btnAddCrew").addEventListener("click", () => {
+  const name = document.getElementById("cName").value.trim();
+  if (!name) { toast("Введите название экипажа"); return; }
+  state.crews.push({ id: uid(), name, there: [], back: [] });
+  document.getElementById("cName").value = "";
+  render(); toast("Экипаж добавлен");
+});
+
+/* Участки пути */
+function fillCrewSelect() { /* заполняется в fillPersonSelects */ }
+function tripMembersPreview() {
+  const crewId = document.getElementById("tCrew").value;
+  const dir = document.getElementById("tDir").value;
+  const c = crewById(crewId);
+  if (!c) return "";
+  const ids = (c[dir] || []).filter(id => personById(id));
+  return `Состав участка: ${ids.map(pname).join(", ") || "пусто"} — расходы поделятся поровну на ${ids.length || 0}.`;
+}
+["tCrew", "tDir"].forEach(id => document.getElementById(id).addEventListener("change", () => {
+  document.getElementById("tripPreview").textContent = tripMembersPreview();
+}));
+function renderTrips() {
+  document.getElementById("tripCount").textContent = state.trips.length;
+  const box = document.getElementById("tripsTable");
+  if (!state.trips.length) { box.innerHTML = `<div class="empty">Участков пути нет.</div>`; return; }
+  const total = state.trips.reduce((a, t) => a + tripTotal(t), 0);
+  box.innerHTML = `<table class="tbl"><thead><tr><th>Поездка</th><th>Дата</th><th>Напр.</th><th>Экипаж</th><th>Маршрут</th><th class="num">Топливо</th><th class="num">Проезд</th><th class="num">Прочее</th><th class="num">Итого</th><th class="num">Состав</th><th class="num">Доля/чел</th><th>Платил</th><th></th></tr></thead><tbody>` +
+    state.trips.slice().reverse().map(t => {
+      const c = crewById(t.crewId);
+      const mem = tripMembers(t);
+      const sh = tripShares(t);
+      const per = mem.length ? fmt(Math.round(tripTotal(t) / mem.length)) : "—";
+      const payer = t.payerId ? esc(pname(t.payerId)) : `<span class="neg">не указан</span>`;
+      return `<tr>
+        <td><b>${esc(t.trip || "")}</b></td><td>${ddisp(t.date)}</td>
+        <td>${t.dir === "there" ? "туда" : "обратно"}</td>
+        <td>${c ? esc(c.name) : "⚠ экипаж удалён"}</td>
+        <td class="muted">${esc(t.route || "")}</td>
+        <td class="num">${fmt(k(t.fuel))}</td><td class="num">${fmt(k(t.toll))}</td><td class="num">${fmt(k(t.other))}</td>
+        <td class="num"><b>${fmt(tripTotal(t))}</b></td>
+        <td class="num ${mem.length ? "" : "neg"}">${mem.length || "!"}</td>
+        <td class="num">${per}</td>
+        <td>${payer}</td>
+        <td class="num"><button class="small ghost" data-tedit="${t.id}">Изм.</button> <button class="small danger-ghost" data-tdel="${t.id}">×</button></td>
+      </tr>`;
+    }).join("") + `<tr class="total-row"><td colspan="5">Всего по дороге</td><td colspan="3"></td><td class="num">${fmt(total)}</td><td colspan="4"></td></tr></tbody></table>`;
+}
+function renderCrewSummary() {
+  const box = document.getElementById("crewSummary");
+  if (!box) return;
+  const groups = new Map();
+  for (const t of state.trips) {
+    const dir = t.dir === "back" ? "back" : "there";
+    const key = (t.crewId || "") + "|" + dir;
+    const g = groups.get(key) || { crewId: t.crewId || "", dir, total: 0, payers: [] };
+    g.total += tripTotal(t);
+    if (t.payerId && !g.payers.includes(t.payerId)) g.payers.push(t.payerId);
+    groups.set(key, g);
+  }
+  if (!groups.size) { box.innerHTML = `<div class="empty">Участков пути нет.</div>`; return; }
+  const rows = [...groups.values()].sort((a, b) => {
+    const na = (crewById(a.crewId) || {}).name || "", nb = (crewById(b.crewId) || {}).name || "";
+    return na !== nb ? na.localeCompare(nb) : (a.dir === b.dir ? 0 : a.dir === "there" ? -1 : 1);
+  });
+  const grand = rows.reduce((a, g) => a + g.total, 0);
+  box.innerHTML = `<table class="tbl"><thead><tr><th>Направление</th><th class="num">Сумма</th><th class="num">Доля с чел.</th><th>Платил</th></tr></thead><tbody>` +
+    rows.map((g, i) => {
+      const c = crewById(g.crewId);
+      const mem = c ? (c[g.dir] || []).filter(id => personById(id)) : [];
+      const comp = c ? mem.map(id => esc(personById(id).name)).join(", ") : "";
+      const per = mem.length ? fmt(Math.round(g.total / mem.length)) : "—";
+      const payer = g.payers.length ? g.payers.map(id => esc(pname(id))).join(", ") : `<span class="neg">не указан</span>`;
+      const first = i === 0 || rows[i - 1].crewId !== g.crewId;
+      const last = i === rows.length - 1 || rows[i + 1].crewId !== g.crewId;
+      const crewRows = rows.filter(x => x.crewId === g.crewId);
+      const crewTotal = crewRows.reduce((a, x) => a + x.total, 0);
+      const head = first ? `<tr><td colspan="4" style="background:#f2f6fb;border-top:2px solid #d9e1ec;padding-top:8px"><b>${c ? esc(c.name) : "⚠ экипаж удалён"}</b><span class="muted"> — ${comp || "состав не указан"}</span></td></tr>` : "";
+      const foot = (last && crewRows.length > 1) ? `<tr class="total-row"><td>Итого экипажа</td><td class="num"><b>${fmt(crewTotal)}</b></td><td colspan="2"></td></tr>` : "";
+      return head + `<tr>
+        <td>${g.dir === "there" ? "туда" : "обратно"}</td>
+        <td class="num"><b>${fmt(g.total)}</b></td>
+        <td class="num">${per}</td>
+        <td>${payer}</td>
+      </tr>` + foot;
+    }).join("") + `<tr class="total-row"><td>Всего по дороге</td><td class="num">${fmt(grand)}</td><td colspan="2"></td></tr></tbody></table>`;
+}
+document.getElementById("tripsTable").addEventListener("click", ev => {
+  const ed = ev.target.closest("[data-tedit]");
+  if (ed) { startEdit("trip", ed.dataset.tedit); return; }
+  const del = ev.target.closest("[data-tdel]");
+  if (del) { state.trips = state.trips.filter(t => t.id !== del.dataset.tdel); render(); toast("Удалено"); }
+});
+document.getElementById("btnAddTrip").addEventListener("click", () => {
+  const crewId = document.getElementById("tCrew").value;
+  if (!crewId) { toast("Добавьте и выберите экипаж"); return; }
+  const trip = document.getElementById("tTrip").value.trim();
+  if (!trip) { toast("Введите название поездки"); return; }
+  const fuel = parseFloat(document.getElementById("tFuel").value) || 0;
+  const toll = parseFloat(document.getElementById("tToll").value) || 0;
+  const other = parseFloat(document.getElementById("tOther").value) || 0;
+  if (fuel + toll + other <= 0) { toast("Введите хотя бы одну сумму"); return; }
+  if (ui.editing && ui.editing.type === "trip") {
+    const s = state.trips.find(x => x.id === ui.editing.id);
+    if (s) {
+      s.trip = trip; s.date = document.getElementById("tDate").value;
+      s.dir = document.getElementById("tDir").value; s.crewId = crewId;
+      s.route = document.getElementById("tRoute").value.trim();
+      s.fuel = fuel; s.toll = toll; s.other = other; s.payerId = document.getElementById("tPayer").value;
+    }
+    ui.editing = null;
+    render(); toast("Изменения сохранены");
+    return;
+  }
+  state.trips.push({
+    id: uid(), trip, date: document.getElementById("tDate").value,
+    dir: document.getElementById("tDir").value, crewId,
+    route: document.getElementById("tRoute").value.trim(),
+    fuel, toll, other, payerId: document.getElementById("tPayer").value
+  });
+  ["tRoute", "tFuel", "tToll", "tOther"].forEach(id => document.getElementById(id).value = "");
+  render(); toast("Участок добавлен");
+});
+
+/* ---------- аналитика ---------- */
+const ARCH_KEY = "trip-expenses-archive-v1";
+function withState(s, fn) { const prev = state; state = s; try { return fn(); } finally { state = prev; } }
+function donutSvg(parts, size) {
+  const total = parts.reduce((a, p) => a + p.v, 0);
+  const cx = size / 2, cy = size / 2, r = size / 2 - 4, ir = r * 0.55;
+  if (parts.length === 1) {
+    const p = parts[0];
+    const rm = (r + ir) / 2, sw = r - ir;
+    return `<svg viewBox="0 0 ${size} ${size}" width="100%" style="max-width:190px;display:block"><circle cx="${cx}" cy="${cy}" r="${rm}" fill="none" stroke="${p.c}" stroke-width="${sw}"/></svg>`;
+  }
+  let ang = -Math.PI / 2;
+  let paths = "";
+  for (const p of parts) {
+    const frac = p.v / total;
+    const a1 = ang + frac * 2 * Math.PI;
+    const large = frac > 0.5 ? 1 : 0;
+    const x0 = cx + r * Math.cos(ang), y0 = cy + r * Math.sin(ang);
+    const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+    const xi1 = cx + ir * Math.cos(a1), yi1 = cy + ir * Math.sin(a1);
+    const xi0 = cx + ir * Math.cos(ang), yi0 = cy + ir * Math.sin(ang);
+    paths += `<path d="M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} L ${xi1.toFixed(2)} ${yi1.toFixed(2)} A ${ir} ${ir} 0 ${large} 0 ${xi0.toFixed(2)} ${yi0.toFixed(2)} Z" fill="${p.c}" stroke="#fff" stroke-width="1"><title>${esc(p.label)}: ${fmt(p.v)}</title></path>`;
+    ang = a1;
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" width="100%" style="max-width:190px;display:block">${paths}</svg>`;
+}
+function hbars(items) {
+  if (!items.length) return `<div class="empty">Нет данных.</div>`;
+  const f = v => fmt(Math.round(v * 100));
+  const maxAbs = Math.max(1, ...items.map(i => Math.abs(i.v)));
+  // Ширина колонки подписей — по самой длинной подписи, чтобы строки не обрезались
+  const maxLabel = Math.max(...items.map(i => i.label.length));
+  const labelW = Math.min(Math.max(maxLabel * 5.8 + 14, 70), 420);
+  const zero = labelW + 75 + 105; // справа от подписей место под отрицательные значения
+  const wmax = 105;
+  const width = zero + wmax + 75; // запас под подпись значения справа
+  return `<svg viewBox="0 0 ${width} ${items.length * 22 + 4}" width="100%" style="max-width:760px;display:block">` +
+    items.map((it, idx) => {
+      const y = idx * 22 + 3;
+      const w = Math.abs(it.v) / maxAbs * wmax;
+      const neg = it.v < 0;
+      const x = neg ? zero - w : zero;
+      const label = it.label.length > 70 ? it.label.slice(0, 69) + "…" : it.label;
+      const vx = neg ? zero - w - 5 : zero + w + 5;
+      return `<text x="4" y="${y + 11}" font-size="10" fill="#42506b">${esc(label)}</text>` +
+        `<rect x="${x.toFixed(1)}" y="${y}" width="${Math.max(w, 0.5).toFixed(1)}" height="14" rx="3" fill="${neg ? "#d94848" : "#4f6ef7"}"><title>${esc(it.label)}: ${esc(f(it.v))}</title></rect>` +
+        `<text x="${vx.toFixed(1)}" y="${y + 11}" font-size="10" text-anchor="${neg ? "end" : "start"}" fill="#42506b">${esc(f(it.v))}</text>`;
+    }).join("") + `</svg>`;
+}
+function tripStats(name) {
+  const B = computeBalances();
+  const n = state.participants.length;
+  const spent = B.stayAll + B.expAll + B.roadAll;
+  return { name, n, spent, pp: n ? Math.round(spent / n) : 0, stay: B.stayAll, exp: B.expAll, road: B.roadAll };
+}
+function renderAnalytics() {
+  const B = computeBalances();
+  const spentAll = B.stayAll + B.expAll + B.roadAll;
+  const stBox = document.getElementById("anStructure");
+  if (!spentAll) stBox.innerHTML = `<div class="empty">Пока нет расходов — графики появятся вместе с данными.</div>`;
+  else {
+    const parts = [
+      { label: "Проживание", v: B.stayAll, c: "#4f6ef7" },
+      { label: "Общие расходы", v: B.expAll, c: "#1e9e6a" },
+      { label: "Дорога", v: B.roadAll, c: "#f0a03c" }
+    ].filter(p => p.v > 0);
+    const legend = parts.map(p => `<span style="display:inline-flex;align-items:center;gap:6px;font-size:13px"><i style="width:10px;height:10px;border-radius:3px;background:${p.c};display:inline-block"></i>${esc(p.label)} — <b>${fmt(p.v)}</b></span>`).join("");
+    stBox.innerHTML = `<div class="an-flex">${donutSvg(parts, 190)}<div style="display:grid;gap:8px">${legend}</div></div>`;
+  }
+  document.getElementById("anBalances").innerHTML = state.participants.length
+    ? hbars(state.participants.map(p => ({ label: p.name, v: B.res[p.id].balance / 100 })))
+    : `<div class="empty">Нет участников.</div>`;
+  document.getElementById("anHouses").innerHTML = state.houses.length
+    ? hbars(state.houses.map(h => ({ label: h.name, v: (h.mode === "night" ? (B.NS.houseCost[h.id] || 0) : k(h.price)) / 100 })))
+    : `<div class="empty">Домов нет.</div>`;
+  const cmpBox = document.getElementById("anCompare");
+  if (!archiveList().length) {
+    cmpBox.innerHTML = `<div class="empty">Сохраните текущую поездку в архив (кнопка «Архив поездок» в шапке) — и здесь появится сравнение с ней.</div>`;
+    return;
+  }
+  if (!ui.cmp) ui.cmp = { mode: "pair", a: "cur", b: archiveList()[0].id, cat: archiveCats()[0] || "", incCur: false };
+  const list = archiveList();
+  if (ui.cmp.a && ui.cmp.a !== "cur" && !list.some(e => e.id === ui.cmp.a)) ui.cmp.a = "cur";
+  if (ui.cmp.b && !list.some(e => e.id === ui.cmp.b)) ui.cmp.b = list[0].id;
+  if (ui.cmp.mode === "pair" && ui.cmp.b === ui.cmp.a && ui.cmp.a !== "cur") ui.cmp.b = list[0].id === ui.cmp.a ? (list[1] ? list[1].id : "") : list[0].id;
+  const curName = (state.meta && state.meta.name) || "Текущая поездка";
+  const optTrip = (v, label, cat, sel) => `<option value="${esc(v)}"${sel ? " selected" : ""}>${esc(label)}${cat ? " — " + esc(cat) : ""}</option>`;
+  const tripOpts = (withCur, sel) => (withCur ? optTrip("cur", curName + " (сейчас)", "", sel === "cur") : "") + list.map(e => optTrip(e.id, e.name, e.cat, e.id === sel)).join("");
+  let ctl = `<div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+    <label class="muted">Режим<select id="cmpMode" style="width:auto">
+      <option value="pair"${ui.cmp.mode === "pair" ? " selected" : ""}>Поездка с поездкой</option>
+      <option value="cat"${ui.cmp.mode === "cat" ? " selected" : ""}>Все поездки категории</option>
+      <option value="all"${ui.cmp.mode === "all" ? " selected" : ""}>Все поездки</option>
+    </select></label>`;
+  if (ui.cmp.mode === "pair") {
+    ctl += `
+    <label class="muted">Поездка<select id="cmpA" style="width:auto">${tripOpts(true, ui.cmp.a)}</select></label>
+    <label class="muted">Сравнить с<select id="cmpB" style="width:auto">${`<option value=""${!ui.cmp.b ? " selected" : ""}>— не выбрано —</option>` + tripOpts(false, ui.cmp.b)}</select></label>`;
+  } else if (ui.cmp.mode === "all") {
+    // текущая поездка входит в сравнение всегда — отдельный контрол не нужен
+  } else {
+    ctl += `
+    <label class="muted">Категория<select id="cmpCat" style="width:auto">${`<option value=""${!ui.cmp.cat ? " selected" : ""}>— без категории —</option>` + archiveCats().map(c => `<option value="${esc(c)}"${ui.cmp.cat === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+    <label class="muted" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="cmpIncCur"${ui.cmp.incCur ? " checked" : ""}> + текущая поездка</label>`;
+  }
+  ctl += `</div>`;
+  const statOf = (s, name) => withState(s, () => tripStats(name));
+  let rows = [];
+  if (ui.cmp.mode === "pair") {
+    const get = (vid) => {
+      if (!vid) return null;
+      if (vid === "cur") return { s: state, name: curName, cur: true };
+      const e = list.find(x => x.id === vid);
+      const st = e && loadArchive(e.id);
+      return st ? { s: st, name: e.name, cur: false } : null;
+    };
+    const a = get(ui.cmp.a), b = get(ui.cmp.b);
+    if (a) rows.push(statOf(a.s, a.name));
+    if (b) rows.push(statOf(b.s, b.name));
+  } else {
+    if (ui.cmp.incCur || ui.cmp.mode === "all") rows.push(Object.assign(tripStats(curName), { cur: true }));
+    for (const e of list) {
+      if (ui.cmp.mode === "cat" && (e.cat || "").trim() !== ui.cmp.cat) continue;
+      const s = loadArchive(e.id);
+      if (s) rows.push(statOf(s, e.name));
+    }
+  }
+  const ref = rows.length ? rows[0] : null;
+  const perOf = (r) => ({ n: r.n, spent: r.spent, pp: r.pp, stayP: r.n ? Math.round(r.stay / r.n) : null, expP: r.n ? Math.round(r.exp / r.n) : null, roadP: r.n ? Math.round(r.road / r.n) : null });
+  const tr = (label, n, spent, pp, stayP, expP, roadP, dd, cls) => `<tr${cls}><td>${label}</td><td class="num">${n === null || n === undefined ? "" : n}</td><td class="num">${fmt(spent)}</td><td class="num"><b>${fmt(pp)}</b></td><td class="num">${stayP === null || stayP === undefined ? "" : fmt(stayP)}</td><td class="num">${expP === null || expP === undefined ? "" : fmt(expP)}</td><td class="num">${roadP === null || roadP === undefined ? "" : fmt(roadP)}</td><td class="num">${dd ? (dd > 0 ? "+" : "−") + fmt(Math.abs(dd)) : ""}</td></tr>`;
+  let tbl = "";
+  if (rows.length) {
+    const cells = rows.map((r, idx) => {
+      const p = perOf(r);
+      const dd = idx === 0 ? null : r.pp - ref.pp;
+      return tr(`${esc(r.name)}${r.cur ? ` <span class="pill">сейчас</span>` : ""}`, r.n, r.spent, r.pp, p.stayP, p.expP, p.roadP, dd, idx === 0 ? ` style="font-weight:600"` : "");
+    });
+    if (ui.cmp.mode !== "pair") {
+      const sum = (f) => rows.reduce((a, r) => a + f(r), 0);
+      const N = sum(r => r.n), S = sum(r => r.spent), ST = sum(r => r.stay), EX = sum(r => r.exp), RD = sum(r => r.road);
+      cells.push(tr(`<b>${ui.cmp.mode === "all" ? "Итого по всем поездкам" : "Итого по категории"}</b>`, N, S, N ? Math.round(S / N) : 0, N ? Math.round(ST / N) : null, N ? Math.round(EX / N) : null, N ? Math.round(RD / N) : null, null, ` style="font-weight:600"`));
+      const pers = rows.map(perOf);
+      const avg2 = (f) => { const vs = pers.map(f).filter(v => v !== null && v !== undefined && isFinite(v)); return vs.length ? Math.round(vs.reduce((a, x) => a + x, 0) / vs.length) : null; };
+      cells.push(tr(`Среднее по поездке`, avg2(p => p.n), avg2(p => p.spent), avg2(p => p.pp), avg2(p => p.stayP), avg2(p => p.expP), avg2(p => p.roadP), null, ""));
+    }
+    tbl = `<table class="tbl"><thead><tr><th>Поездка</th><th class="num">Участников</th><th class="num">Всего, ₽</th><th class="num">На человека, ₽</th><th class="num">Проживание/чел, ₽</th><th class="num">Общие/чел, ₽</th><th class="num">Дорога/чел, ₽</th><th class="num">Δ на чел., ₽</th></tr></thead><tbody>` + cells.join("") + `</tbody></table>`;
+  }
+  const emptyMsg = ui.cmp.mode === "cat" && !ui.cmp.cat
+    ? `<div class="empty">В архиве нет поездок без категории — выберите категорию.</div>`
+    : `<div class="empty">В этой подборке пока нет сохранённых поездок из архива.</div>`;
+  cmpBox.innerHTML = ctl + (rows.length ? tbl : emptyMsg) + (rows.length ? `<div class="note">Δ на чел. — разница «на человека» с первой строкой: «+» дороже, «−» дешевле.</div><div class="note" style="margin-top:2px">Всего на человека, ₽</div>` + hbars(rows.map(r => ({ label: r.name, v: r.pp / 100 }))) : "");
+  const on = (id, evName, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(evName, fn); };
+  on("cmpMode", "change", ev => { ui.cmp.mode = ev.target.value; if (ui.cmp.mode === "cat" && !archiveCats().includes(ui.cmp.cat)) ui.cmp.cat = archiveCats()[0] || ""; render(); });
+  on("cmpA", "change", ev => { ui.cmp.a = ev.target.value; if (ui.cmp.b === ui.cmp.a && ui.cmp.a !== "cur") ui.cmp.b = list[0].id === ui.cmp.a ? (list[1] ? list[1].id : "") : list[0].id; render(); });
+  on("cmpB", "change", ev => { ui.cmp.b = ev.target.value; if (ui.cmp.b && ui.cmp.b === ui.cmp.a && ui.cmp.a !== "cur") ui.cmp.a = "cur"; render(); });
+  on("cmpCat", "change", ev => { ui.cmp.cat = ev.target.value; render(); });
+  on("cmpIncCur", "change", ev => { ui.cmp.incCur = !!ev.target.checked; render(); });
+}
+
+/* ---------- архив поездок ---------- */
+function archiveList() { return ARCH.list; }
+function loadArchive(id) {
+  const raw = ARCH.records[id];
+  if (!raw) return null;
+  try { return normalize(JSON.parse(JSON.stringify(raw))); } catch (e) { return null; }
+}
+function archiveSaveTo(name, catArg) {
+  if (window.__TRIP_RO__) { toast("В снапшоте (режим просмотра) в архив сохранить нельзя"); return; }
+  const nm = (name || (state.meta && state.meta.name) || "").trim();
+  if (!nm) { toast("Задайте название поездки"); return; }
+  state.meta = state.meta || {};
+  state.meta.name = nm;
+  const cat = (catArg || "").trim();
+  const id = uid();
+  const B = computeBalances();
+  const entry = { id, name: nm, cat, savedAt: new Date().toISOString().slice(0, 10), people: state.participants.length, spent: B.stayAll + B.expAll + B.roadAll };
+  ARCH.list.unshift(entry);
+  ARCH.records[id] = JSON.parse(JSON.stringify(state));
+  if (!store.on) {
+    try {
+      localStorage.setItem(ARCH_KEY, JSON.stringify(ARCH.list));
+      localStorage.setItem("trip-expenses-arch-" + id, JSON.stringify(ARCH.records[id]));
+    } catch (e) { ARCH.list.shift(); delete ARCH.records[id]; toast("Не удалось сохранить: переполнено хранилище браузера"); return; }
+  }
+  renderArchiveList();
+  save();
+  supaQueue();   // новая запись архива доезжает до сервера, даже если стейт поездки не менялся
+  render();
+  toast("Поездка сохранена в архив");
+}
+function archiveLoad(id) {
+  const s = loadArchive(id);
+  if (!s) { toast("Не удалось загрузить поездку"); return; }
+  state = s;
+  ui.editing = null;
+  render();
+  toast("Поездка загружена");
+}
+function archiveDelete(id) {
+  ARCH.list = ARCH.list.filter(e => e.id !== id);
+  delete ARCH.records[id];
+  ARCH.tomb = ARCH.tomb || {};
+  ARCH.tomb[id] = Date.now();   // явное удаление: запись не вернётся из других копий при синхронизации
+  if (!store.on) {
+    try { localStorage.removeItem("trip-expenses-arch-" + id); localStorage.setItem(ARCH_KEY, JSON.stringify(ARCH.list)); localStorage.setItem("trip-expenses-arch-tomb-v1", JSON.stringify(ARCH.tomb)); } catch (e) {}
+  } else storeQueue();
+  supaQueue();   // удаление разъезжается по устройствам
+  renderArchiveList();
+  render();
+  toast("Поездка удалена из архива");
+}
+function archiveSetCat(id, cat) {
+  if (window.__TRIP_RO__) { toast("В снапшоте (режим просмотра) архив менять нельзя"); return; }
+  const e = ARCH.list.find(x => x.id === id);
+  if (!e) return;
+  e.cat = (cat || "").trim();
+  if (!store.on) {
+    try { localStorage.setItem(ARCH_KEY, JSON.stringify(ARCH.list)); } catch (err) { toast("Не удалось сохранить категорию: переполнено хранилище"); return; }
+  } else storeQueue();
+  supaQueue();
+  renderArchiveList();
+  render();
+  toast(e.cat ? "Категория: " + e.cat : "Категория убрана");
+}
+function archiveCats() {
+  return [...new Set(ARCH.list.map(e => (e.cat || "").trim()).filter(Boolean))];
+}
+
+/* ---------- Хранилище в папке приложения (File System Access API) ----------
+   Один файл trip-expenses-data.json рядом с приложением: текущая поездка + архив.
+   Работает в Яндекс Браузере, Chrome и Edge на компьютере. В остальных браузерах
+   данные остаются в localStorage (Экспорт JSON всегда доступен как страховка). */
+const DATA_FILE = "trip-expenses-data.json";
+const store = { dir: null, on: false, timer: null, busy: false, lastErr: 0 };
+let ARCH = { list: [], records: {}, tomb: {} };
+
+/* Онлайн-синхронизация (Supabase): переменные объявлены здесь, потому что save()
+   ссылается на них уже при первом рендере. Остальная логика — в модуле ниже. */
+const SUPA_CFG_KEY = "trip-expenses-supa-v1";
+const SUPA_SEEN_KEY = "trip-expenses-supa-seen-v1";   // updated_at сервера на момент последней синхронизации этого устройства
+const SUPA_SYNC_KEY = "trip-expenses-supa-sync-v1";   // снимок состояния на момент последней выгрузки/приёма
+let supaCfg = null, supaDirty = false, supaTimer = null, supaLastSeen = null, supaLastPush = null, supaPullTimer = null;
+let supaAdopting = false;
+try { supaCfg = JSON.parse(localStorage.getItem(SUPA_CFG_KEY) || "null"); } catch (e) {}
+try { supaLastSeen = localStorage.getItem(SUPA_SEEN_KEY) || null; } catch (e) {}
+function supaSeenSave() {
+  try {
+    if (supaLastSeen) localStorage.setItem(SUPA_SEEN_KEY, supaLastSeen);
+    else localStorage.removeItem(SUPA_SEEN_KEY);
+  } catch (e) {}
+}
+function supaSyncSave() {
+  try { localStorage.setItem(SUPA_SYNC_KEY, snapOf()); } catch (e) {}
+}
+// есть несинхронизированные офлайн-правки с прошлого запуска?
+try { if (localStorage.getItem(SUPA_SYNC_KEY) !== null && localStorage.getItem(SUPA_SYNC_KEY) !== snapOf()) { supaDirty = true; supaQueue(); } } catch (e) {}
+
+function archMigrate() {          // старые записи архива из localStorage переносятся в общий объект
+  try { ARCH.list = JSON.parse(localStorage.getItem(ARCH_KEY) || "[]") || []; } catch (e) { ARCH.list = []; }
+  try { ARCH.tomb = JSON.parse(localStorage.getItem("trip-expenses-arch-tomb-v1") || "{}") || {}; } catch (e) { ARCH.tomb = {}; }
+  ARCH.records = {};
+  for (const e of ARCH.list) {
+    try { const raw = localStorage.getItem("trip-expenses-arch-" + e.id); if (raw) ARCH.records[e.id] = JSON.parse(raw); } catch (err) {}
+  }
+}
+archMigrate();
+
+function archMerge(src) {
+  // Слияние архивов по id: локальные записи не теряются никогда (даже если их нет в пришедшей копии).
+  // Записи, удалённые явно кнопкой «Удалить», «похоронены» в tomb и не возвращаются из других копий.
+  const srcList = (src && Array.isArray(src.list)) ? src.list : [];
+  const merged = { list: [], records: {}, tomb: Object.assign({}, ARCH.tomb || {}) };
+  Object.assign(merged.tomb, (src && src.tomb) || {});
+  const seen = {};
+  for (const s of [srcList, ARCH.list || []]) {
+    for (const e of s) {
+      if (seen[e.id]) continue;
+      seen[e.id] = 1;
+      merged.list.push(e);
+    }
+  }
+  merged.records = Object.assign({}, (src && src.records) || {}, ARCH.records || {});
+  for (const id of Object.keys(merged.tomb)) {
+    merged.list = merged.list.filter(e => e.id !== id);
+    delete merged.records[id];
+  }
+  return merged;
+}
+
+function idbOpen() { return new Promise((res, rej) => { const r = indexedDB.open("trip-expenses-store", 1); r.onupgradeneeded = () => r.result.createObjectStore("h"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbPut(v) { try { const db = await idbOpen(); await new Promise((res) => { const tx = db.transaction("h", "readwrite"); tx.objectStore("h").put(v, "dir"); tx.oncomplete = res; tx.onerror = res; }); } catch (e) {} }
+async function idbGet() { try { const db = await idbOpen(); return await new Promise((res) => { const tx = db.transaction("h", "readonly"); const rq = tx.objectStore("h").get("dir"); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => res(null); }); } catch (e) { return null; } }
+async function idbDel() { try { const db = await idbOpen(); await new Promise((res) => { const tx = db.transaction("h", "readwrite"); tx.objectStore("h").delete("dir"); tx.oncomplete = res; tx.onerror = res; }); } catch (e) {} }
+
+function bundle() { return { ver: 1, savedAt: new Date().toISOString(), current: state, archive: ARCH }; }
+function storeQueue() {
+  if (!store.on || window.__TRIP_RO__) return;
+  clearTimeout(store.timer);
+  store.timer = setTimeout(storeFlush, 600);
+}
+async function storeFlush() {
+  if (!store.on || store.busy || !store.dir) return;
+  store.busy = true;
+  try {
+    const fh = await store.dir.getFileHandle(DATA_FILE, { create: true });
+    const w = await fh.createWritable();
+    await w.write(JSON.stringify(bundle()));
+    await w.close();
+  } catch (e) {
+    if (Date.now() - store.lastErr > 30000) { toast("Файл хранилища не записался (открыт в другой программе?) — данные остались в браузере"); store.lastErr = Date.now(); }
+  }
+  store.busy = false;
+}
+
+async function storeEnable(dir) {
+  if (window.__TRIP_RO__) return;
+  if (!dir) {
+    if (!window.showDirectoryPicker) { toast("Браузер не умеет писать в папку — нужен Яндекс Браузер, Chrome или Edge на компьютере"); return; }
+    try { store.dir = await window.showDirectoryPicker({ mode: "readwrite" }); } catch (e) { return; } // отмена выбора
+  } else store.dir = dir;
+  let adopted = false, fileArch = null;
+  try {
+    const fh = await store.dir.getFileHandle(DATA_FILE, { create: false });
+    const b = JSON.parse(await (await fh.getFile()).text());
+    if (b && b.current && Array.isArray(b.current.participants)) {
+      fileArch = (b.archive && typeof b.archive === "object") ? b.archive : null;
+      const fileAt = (b.current.meta && b.current.meta.updatedAt) || 0;
+      const localAt = (state.meta && state.meta.updatedAt) || 0;
+      if (!state.participants.length || fileAt >= localAt) { state = normalize(b.current); adopted = true; }
+    }
+  } catch (e) { /* файла ещё нет — начнём новый */ }
+  await idbPut(store.dir);
+  ARCH = archMerge(fileArch);   // та же защита архива, что и в онлайн-синхронизации
+  store.on = true;
+  updateStoreBtn();
+  save();
+  renderArchiveList();
+  render();
+  toast(adopted ? "Папка подключена: данные взяты из файла хранилища" : "Папка подключена: данные пишутся в trip-expenses-data.json");
+}
+
+async function storeDisable() {
+  await idbDel();
+  store.on = false;
+  store.dir = null;
+  clearTimeout(store.timer);
+  updateStoreBtn();
+  toast("Хранение в папке отключено — данные остаются в браузере");
+}
+
+function updateStoreBtn() {
+  const b = document.getElementById("btnStore");
+  if (b) b.textContent = store.on ? "Папка: подключена ✓" : "Хранить в папке";
+}
+
+async function storeInit() {
+  if (window.__TRIP_RO__ || window.__NO_STORE_INIT__) return;
+  const h = await idbGet();
+  if (!h || !h.queryPermission) return;
+  try {
+    if (await h.queryPermission({ mode: "readwrite" }) === "granted") { await storeEnable(h); return; }
+  } catch (e) {}
+  const b = document.getElementById("btnStore");
+  if (b) b.textContent = "Хранить в папке: продолжить";
+}
+document.getElementById("btnStore").addEventListener("click", async () => {
+  if (store.on) {
+    if (confirm("Отключить хранение в папке? Данные останутся в браузере, файл больше не будет обновляться.")) await storeDisable();
+    return;
+  }
+  const h = await idbGet();
+  if (h && h.requestPermission) {
+    try { if (await h.requestPermission({ mode: "readwrite" }) === "granted") { await storeEnable(h); return; } } catch (e) {}
+  }
+  await storeEnable();
+});
+window.addEventListener("beforeunload", () => { if (store.on) { clearTimeout(store.timer); storeFlush(); } });
+
+function renderArchiveList() {
+  const box = document.getElementById("arcList");
+  const list = archiveList();
+  const dl = document.getElementById("arcCatList");
+  if (dl) dl.innerHTML = archiveCats().map(c => `<option value="${esc(c)}">`).join("");
+  if (!list.length) { box.innerHTML = `<div class="empty">Архив пуст. Задайте название и сохраните текущую поездку.</div>`; return; }
+  box.innerHTML = list.map(e => `
+    <div class="arc-item">
+      <div><b>${esc(e.name)}</b>${e.cat ? ` <span class="pill">${esc(e.cat)}</span>` : ""} <span class="muted">· сохранена ${esc(e.savedAt || "")} · ${e.people || 0} участн. · всего ${fmt(e.spent || 0)}</span></div>
+      <div style="display:flex;gap:6px">
+        <button class="small ghost" data-arcload="${e.id}">Загрузить</button>
+        <button class="small ghost" data-arccat="${e.id}" title="Изменить категорию">Категория</button>
+        <button class="small danger-ghost" data-arcdel="${e.id}">Удалить</button>
+      </div>
+    </div>`).join("");
+}
+
+/* Диалог конфликта синхронизации */
+document.getElementById("btnMergeAllLocal").addEventListener("click", () => mergeApplyAll("local"));
+document.getElementById("btnMergeAllSrv").addEventListener("click", () => mergeApplyAll("server"));
+document.getElementById("btnMergeApply").addEventListener("click", () => {
+  if (!mergePending) return;
+  const dlg = document.getElementById("dlgMerge");
+  mergePending.res.conflicts.forEach((c, i) => {
+    const r = dlg.querySelector(`input[name="mc${i}"]:checked`);
+    if (r) c.choice = r.value;
+  });
+  const done = mergePending;
+  mergePending = null;
+  dlg.close();
+  supaApplyMerge(done.res, done.row);
+  toast("Изменения объединены");
+  supaPush(true).catch(e => toast("Онлайн: не удалось выгрузить — " + e.message));
+});
+document.getElementById("dlgMerge").addEventListener("cancel", ev => {
+  ev.preventDefault();
+  mergeApplyAll("local");   // закрытие без выбора = оставить своё
+  document.getElementById("btnMergeApply").click();
+});
+
+/* Сводка */
+function renderSummary() {
+  const B = computeBalances();
+  const { res, stayAll, payAll, expAll, expShared, roadAll, roadShared, roadNoPayer, NS } = B;
+  const spentAll = stayAll + expAll + roadAll;
+  document.getElementById("statsBox").innerHTML = `
+    <div class="stat"><div class="k">Всего расходов</div><div class="v">${fmt(spentAll)}</div></div>
+    <div class="stat"><div class="k">Внесено участниками</div><div class="v">${fmt(payAll)}</div></div>
+    <div class="stat"><div class="k">Проживание</div><div class="v">${fmt(stayAll)}</div></div>
+    <div class="stat"><div class="k">Общие расходы</div><div class="v">${fmt(expAll)}</div></div>
+    <div class="stat"><div class="k">Дорога</div><div class="v">${fmt(roadAll)}</div></div>`;
+
+  // Балансы
+  document.getElementById("balCount").textContent = state.participants.length;
+  const balBox = document.getElementById("balTable");
+  if (!state.participants.length) balBox.innerHTML = `<div class="empty">Добавьте участников.</div>`;
+  else balBox.innerHTML = `<table class="tbl"><thead><tr>
+      <th>Участник</th><th class="num">Ночей</th><th class="num">Проживание</th><th class="num">Внесено</th><th class="num">Осталось внести</th>
+      <th class="num">Оплачено за всех</th><th class="num">Доля общих</th><th class="num">Доля дороги</th><th class="num">Передачи</th><th class="num">Баланс</th>
+    </tr></thead><tbody>` +
+    state.participants.map(p => {
+      const r = res[p.id];
+      const b = r.balance;
+      const cls = Math.abs(b) < 1 ? "zero" : (b > 0 ? "pos" : "neg");
+      const balTxt = cls === "zero" ? "≈ 0" : (b > 0 ? "+" + fmt(b) : "−" + fmt(-b));
+      return `<tr>
+        <td><b>${esc(p.name)}</b></td>
+        <td class="num">${r.nights || ""}</td>
+        <td class="num">${fmt(r.stay)}</td>
+        <td class="num">${fmt(r.paid)}</td>
+        <td class="num">${fmt(r.leftToPay)}</td>
+        <td class="num">${fmt(r.paidAll)}</td>
+        <td class="num">${fmt(r.shareC)}</td>
+        <td class="num">${fmt(r.shareT)}</td><td class="num">${(() => { const net = -((r.transfers || 0) - (r.payouts || 0)); return Math.abs(net) < 1 ? "" : (net > 0 ? "+" + fmt(net) : "−" + fmt(-net)); })()}</td><td class="num ${cls}"><b>${balTxt}</b></td>
+      </tr>`;
+    }).join("") +
+    `<tr class="total-row"><td>Итого</td><td></td><td class="num">${fmt(stayAll)}</td><td class="num">${fmt(payAll)}</td>
+      <td class="num">${fmt(state.participants.reduce((a, p) => a + res[p.id].leftToPay, 0))}</td><td class="num">${fmt(state.participants.reduce((a, p) => a + res[p.id].paidAll, 0))}</td>
+      <td class="num">${fmt(expShared)}</td><td class="num">${fmt(roadShared)}</td><td></td><td class="num">${fmt(state.participants.reduce((a, p) => a + res[p.id].balance, 0))}</td></tr>
+    </tbody></table>`;
+
+  // Кто кому должен (жадное сведение)
+  const sections = typeSettle(res);
+  const movesTotal = sections.reduce((a, s) => a + s.moves.length + s.rest.length, 0);
+  const settledSum = sections.reduce((a, s) => a + s.moves.reduce((x, m) => x + m.v, 0) + s.rest.reduce((x, m) => x + m.v, 0), 0);
+  const warn = document.getElementById("settleWarn");
+  warn.innerHTML = roadNoPayer > 0
+    ? `<div class="warn-box">Не распределено ${fmt(roadNoPayer)} расходов по дороге: у участков без плательщика доли вычтены, но никому не зачислены. Укажите, кто платил, — тогда долги перераспределятся.</div>`
+    : (settledSum > 0 ? "" : "");
+  const moveHtml = sections.map(s => {
+    const body =
+      (s.moves.length
+        ? s.moves.map(m => `<div class="transfer"><span>${esc(pname(m.from))} → ${esc(pname(m.to))}</span><span class="row" style="gap:6px"><b>${fmt(m.v)}</b><button class="small ghost" data-settle="${m.from}|${m.to}|${m.v}|${s.key}">Отметил</button></span></div>`).join("")
+        : "") +
+      (s.rest.length
+        ? `<div class="note" style="margin:0 0 6px">Долгов по «${s.title.toLowerCase()}» нет, но переплата не возвращена — выдать из кассы:</div>` +
+          s.rest.map(m => `<div class="transfer"><span>Касса → ${esc(pname(m.to))}</span><span class="row" style="gap:6px"><b>${fmt(m.v)}</b><button class="small ghost" data-payout="${m.to}|${m.v}|${s.key}">Отметил</button></span></div>`).join("")
+        : "");
+    return `<div class="muted" style="margin:12px 0 2px;font-weight:600">${s.title}</div>` +
+      (body || `<div class="empty" style="padding:2px 0">долгов нет</div>`);
+  }).join("");
+  document.getElementById("settleList").innerHTML = movesTotal
+    ? `<div class="note" style="margin:0 0 6px">Нажмите «Отметил», когда деньги реально переданы: передача запишется в учёт, балансы и этот список обновятся.</div>` + moveHtml
+    : `<div class="empty">Расчёты сведены 🎉</div>`;
+  renderTransfersList();
+
+  // Итоги по домам
+  const hBox = document.getElementById("housesTable");
+  if (!state.houses.length) hBox.innerHTML = `<div class="empty">Домов нет.</div>`;
+  else {
+    const rows = state.houses.map(h => {
+      const ss = state.stays.filter(s => s.houseId === h.id);
+      const hn = ss.reduce((a, s) => a + ((nights(s) != null && nights(s) >= 0) ? nights(s) : 0), 0);
+      const cost = NS.houseCost[h.id] || 0;
+      return { h, periods: ss.length, hn, cost };
+    });
+    hBox.innerHTML = `<table class="tbl"><thead><tr><th>Дом</th><th class="num">Периодов</th><th class="num">Человек-ночей</th><th class="num">Стоимость</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td>${esc(r.h.name)}</td><td class="num">${r.periods}</td><td class="num">${r.hn}</td><td class="num"><b>${fmt(r.cost)}</b></td></tr>`).join("") +
+      `<tr class="total-row"><td>Итого</td><td class="num">${rows.reduce((a, r) => a + r.periods, 0)}</td><td class="num">${rows.reduce((a, r) => a + r.hn, 0)}</td><td class="num">${fmt(rows.reduce((a, r) => a + r.cost, 0))}</td></tr></tbody></table>`;
+  }
+
+  // Проверки
+  const checks = [];
+  const badStays = state.stays.filter(s => nights(s) == null || nights(s) < 0).length;
+  checks.push({ ok: badStays === 0, text: `Даты заселения корректны (выезд ≥ заезда)` });
+  const ksum = state.participants.reduce((a, p) => a + (Number(p.coeff) || 0), 0);
+  if (expAll > 0)
+    checks.push({ ok: ksum > 0, text: `Сумма долей общих расходов = пулу расходов (${fmt(expShared)} из ${fmt(expAll)}) — коэффициенты заполнены` });
+  if (roadAll > 0)
+    checks.push({ ok: Math.abs(roadShared - roadAll) < 1, text: `Сумма долей по дороге = сумме участков пути (${fmt(roadShared)} из ${fmt(roadAll)})` });
+  const noCrew = state.trips.filter(t => tripTotal(t) > 0 && !tripMembers(t).length).length;
+  checks.push({ ok: noCrew === 0, text: `У каждого участка с расходами есть участники (${noCrew === 0 ? "все" : noCrew + " не имеют состава"})` });
+  // участник не в двух экипажах на одном направлении
+  let dup = 0;
+  for (const p of state.participants) {
+    for (const dir of ["there", "back"]) {
+      const cnt = state.crews.filter(c => (c[dir] || []).includes(p.id)).length;
+      if (cnt > 1) dup++;
+    }
+  }
+  checks.push({ ok: dup === 0, text: `Каждый участник приписан не более чем к одному экипажу на каждом направлении` });
+  checks.push({ ok: roadNoPayer === 0, text: `У каждого участка пути указан плательщик` });
+  const emptyHouses = state.houses.filter(h => k(h.price) > 0 && (h.share === "everyone" ? !state.participants.length : !state.stays.some(s => s.houseId === h.id))).length;
+  checks.push({ ok: emptyHouses === 0, text: `У каждого дома с ценой есть, на кого делить` });
+  document.getElementById("checksList").innerHTML = checks.map(c =>
+    `<div class="check-line"><span>${esc(c.text)}</span><span class="${c.ok ? "ok" : "bad"}">${c.ok ? "OK" : "внимание"}</span></div>`).join("");
+}
+
+/* Переводы */
+document.getElementById("btnTransfer").addEventListener("click", () => {
+  const dlg = document.getElementById("dlgTransfer");
+  const hint = () => {
+    const f = document.getElementById("trFrom").value, t = document.getElementById("trTo").value;
+    const B = computeBalances();
+    if (!f || !t || f === t || !B.res[f] || !B.res[t]) { return; }
+    const hf = B.res[f].balance, ht = B.res[t].balance;
+    document.querySelector("#dlgTransfer .dlg-body .note").textContent =
+      `Сейчас: ${pname(f)} ${hf >= 0 ? "+" + fmt(hf) : "−" + fmt(-hf)}, ${pname(t)} ${ht >= 0 ? "+" + fmt(ht) : "−" + fmt(-ht)}. Записывайте фактические передачи: тот, кто отдал, получает плюс к балансу, кто получил — минус (возврат долга, передача наличных водителю и т. п.).`;
+  };
+  document.getElementById("trFrom").onchange = hint;
+  document.getElementById("trTo").onchange = hint;
+  hint();
+  dlg.showModal();
+});
+document.getElementById("trCancel").onclick = () => document.getElementById("dlgTransfer").close();
+document.getElementById("trSave").onclick = () => {
+  const from = document.getElementById("trFrom").value, to = document.getElementById("trTo").value;
+  const amount = parseFloat(document.getElementById("trAmount").value);
+  if (!from || !to || from === to) { toast("Выберите разных участников"); return; }
+  if (!(amount > 0)) { toast("Введите сумму"); return; }
+  state.transfers.push({ id: uid(), from, to, amount, date: new Date().toISOString().slice(0, 10) });
+  render(); document.getElementById("dlgTransfer").close(); toast("Перевод записан");
+};
+
+/* Отметка передачи в «Кто кому должен» */
+document.getElementById("settleList").addEventListener("click", ev => {
+  const pb = ev.target.closest("[data-payout]");
+  if (pb) {
+    const parts = pb.dataset.payout.split("|");
+    const to = parts[0], v = parts[1];
+    const kind = parts[2] || "";
+    const kindTxt = kind && KIND_TITLES[kind] ? ` (${KIND_TITLES[kind]})` : "";
+    if (confirm(`Отметить возврат из кассы: ${pname(to)} получает ${fmt(Number(v))}${kindTxt}?`)) {
+      state.payouts.push({ id: uid(), to, amount: Number(v) / 100, date: dstr(new Date()), kind: kind || undefined });
+      render(); toast("Возврат из кассы записан");
+    }
+    return;
+  }
+  const btn = ev.target.closest("[data-settle]");
+  if (!btn) return;
+  const parts = btn.dataset.settle.split("|");
+  const from = parts[0], to = parts[1], v = parts[2];
+  const kind = parts[3] || "";
+  const kindTxt = kind && KIND_TITLES[kind] ? ` (${KIND_TITLES[kind]})` : "";
+  const amount = Number(v) / 100;
+  if (confirm(`Отметить передачу: ${pname(from)} → ${pname(to)} на ${fmt(Number(v))}${kindTxt}?`)) {
+    state.transfers.push({ id: uid(), from, to, amount, date: dstr(new Date()), kind: kind || undefined });
+    render(); toast("Передача отмечена — балансы обновлены");
+  }
+});
+document.getElementById("transfersList").addEventListener("click", ev => {
+  const del = ev.target.closest("[data-tdel]");
+  if (del && confirm("Убрать отметку о передаче? Баланс вернётся к прежнему.")) {
+    state.transfers = state.transfers.filter(t => t.id !== del.dataset.tdel);
+    render(); toast("Отметка убрана");
+  }
+  const pdel = ev.target.closest("[data-pdel]");
+  if (pdel && confirm("Убрать отметку о возврате из кассы? Баланс вернётся к прежнему.")) {
+    state.payouts = state.payouts.filter(p => p.id !== pdel.dataset.pdel);
+    render(); toast("Отметка убрана");
+  }
+});
+
+/* Экспорт / импорт / очистка */
+document.getElementById("btnExport").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "trip-expenses.json"; a.click();
+});
+document.getElementById("btnExportXlsx").addEventListener("click", exportXlsx);
+document.getElementById("btnSnapshot").addEventListener("click", exportSnapshot);
+document.getElementById("btnImport").addEventListener("click", () => document.getElementById("fileImport").click());
+document.getElementById("fileImport").addEventListener("change", ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const s = JSON.parse(r.result);
+      if (!Array.isArray(s.participants)) throw 0;
+      state = normalize(s); render(); toast("Данные загружены");
+    } catch (e) { toast("Не похоже на файл этого приложения"); }
+  };
+  r.readAsText(f); ev.target.value = "";
+});
+document.getElementById("btnClear").addEventListener("click", () => {
+  if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра"); return; }
+  if (confirm("Удалить все данные, включая чек-лист закупки? Это нельзя отменить.")) { state = normalize({}); state.shop = { secs: [], items: [] }; render(); }
+});
+
+/* Вкладки */
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+  ui.tab = b.dataset.tab;
+  render();
+  const strip = document.querySelector(".tabs");
+  const on = document.querySelector(".tabs button.on");
+  if (strip && on) {
+    const left = on.offsetLeft - strip.clientWidth / 2 + on.offsetWidth / 2;
+    try { strip.scrollTo({ left, behavior: "smooth" }); } catch (e) { strip.scrollLeft = left; }
+  }
+}));
+
+/* Название поездки */
+document.getElementById("tripName").addEventListener("change", () => {
+  state.meta = state.meta || {};
+  state.meta.name = document.getElementById("tripName").value.trim();
+  save(); render();
+});
+
+/* Архив поездок */
+document.getElementById("btnArchive").addEventListener("click", () => {
+  document.getElementById("arcName").value = (state.meta && state.meta.name) || "";
+  document.getElementById("arcCat").value = "";
+  renderArchiveList();
+  document.getElementById("dlgArchive").showModal();
+});
+document.getElementById("arcClose").onclick = () => document.getElementById("dlgArchive").close();
+document.getElementById("btnArcSave").addEventListener("click", () => {
+  archiveSaveTo(document.getElementById("arcName").value, document.getElementById("arcCat").value);
+  document.getElementById("dlgArchive").close();
+});
+document.getElementById("arcList").addEventListener("click", ev => {
+  const ld = ev.target.closest("[data-arcload]");
+  if (ld) { archiveLoad(ld.dataset.arcload); document.getElementById("dlgArchive").close(); return; }
+  const cc = ev.target.closest("[data-arccat]");
+  if (cc) {
+    const e = ARCH.list.find(x => x.id === cc.dataset.arccat);
+    const v = prompt("Категория поездки (оставьте пустым, чтобы убрать)", (e && e.cat) || "");
+    if (v !== null) archiveSetCat(cc.dataset.arccat, v);
+    return;
+  }
+  const dl = ev.target.closest("[data-arcdel]");
+  if (dl && confirm("Удалить поездку из архива? Архивную копию восстановить нельзя.")) archiveDelete(dl.dataset.arcdel);
+});
+
+/* Чек-лист закупки */
+function shopRespOptions(sel) {
+  return `<option value="">— не назначен —</option>` +
+    state.participants.map(p => `<option value="${p.id}"${sel === p.id ? " selected" : ""}>${esc(p.name)}</option>`).join("");
+}
+function shopRow(it) {
+  const person = it.resp ? personById(it.resp) : null;
+  const crossed = it.done || it.mark;
+  return `<div class="shop-item${crossed ? " shop-done" : ""}">
+    <label class="sh-lab bills" title="Зачеркнуть и добавить в затраты"><input type="checkbox" data-shchk="${it.id}"${it.done ? " checked" : ""}><span>в затраты</span></label>
+    <label class="sh-lab" title="Просто зачеркнуть в чек-листе — без затрат"><input type="checkbox" data-shmark="${it.id}"${it.mark ? " checked" : ""}><span>Куплено</span></label>
+    <div class="shop-name">${esc(it.name)}${it.qty ? ` <span class="muted">· ${esc(it.qty)}</span>` : ""}${it.resp && !person ? ` <span class="warn-mini">⚠ участника больше нет</span>` : ""}</div>
+    <select data-shresp="${it.id}">${shopRespOptions(person ? person.id : null)}</select>
+    <button class="small ghost" data-shdel="${it.id}" title="Удалить позицию">✕</button>
+  </div>`;
+}
+/* Автозаписи «Общий закуп» в разделе «Общие расходы»: купленное сводится по разделу и ответственному.
+   Запись хранит shop:{sec,resp}; desc обновляется автоматически, сумму впишете позже сами. */
+function syncShopExpenses() {
+  if (window.__TRIP_RO__) return 0;
+  const groups = new Map();
+  for (const it of state.shop.items) {
+    if (!it.done) continue;
+    const key = it.sec + "\u0001" + (it.resp || "");
+    groups.set(key, (groups.get(key) || 0) + 1);
+  }
+  let created = 0;
+  state.expenses = state.expenses.filter(e => {
+    if (!e.shop) return true;
+    if (groups.has(e.shop.sec + "\u0001" + (e.shop.resp || ""))) return true;
+    return k(e.amount) !== 0; // пустую автозапись без купленных позиций удаляем; с вписанной суммой не трогаем
+  });
+  for (const key of groups.keys()) {
+    const p = key.lastIndexOf("\u0001");
+    const sec = key.slice(0, p), resp = key.slice(p + 1);
+    if (!resp) continue;
+    const list = state.shop.items.filter(i => i.done && i.sec === sec && i.resp === resp);
+    const names = list.map(i => i.name + (i.qty ? " (" + i.qty + ")" : "")).join(", ");
+    let e = state.expenses.find(x => x.shop && x.shop.sec === sec && x.shop.resp === resp);
+    if (!e) {
+      e = { id: uid(), date: "", desc: "", amount: 0, payerId: resp, shop: { sec, resp } };
+      state.expenses.push(e);
+      created++;
+    }
+    e.desc = "Общий закуп: " + sec + " — " + names;
+  }
+  return created;
+}
+
+function renderShop() {
+  const prog = document.getElementById("shopProgress");
+  const box = document.getElementById("shopBox");
+  if (!box) return;
+  const secs = (state.shop && state.shop.secs) || [];
+  const items = (state.shop && state.shop.items) || [];
+  const dn = items.filter(i => i.done).length;
+  const dnAll = items.filter(i => i.done || i.mark).length;
+  const noResp = items.filter(i => !i.done && !i.mark && !i.resp).length;
+  if (prog) prog.innerHTML = `<div class="shop-prog"><div class="shop-bar"><i style="width:${items.length ? Math.round(dnAll / items.length * 100) : 0}%"></i></div><span>куплено <b>${dnAll}</b> из <b>${items.length}</b> · в затраты: <b>${dn}</b>${noResp ? ` · без ответственного: ${noResp}` : ""}</span></div>`;
+  const known = new Set(secs);
+  const orphans = items.filter(i => !known.has(i.sec));
+  const secHtml = sec => idx => {
+    const list = items.filter(i => i.sec === sec);
+    const d = list.filter(i => i.done || i.mark).length;
+    const foldName = sec || "(вне разделов)";
+    const folded = ui.shopFold.has(foldName);
+    return `<div class="shop-sec">
+      <div class="shop-sec-h"><span style="display:flex;align-items:center;gap:6px"><button class="small ghost" data-shfold="${idx}" data-shname="${esc(foldName)}" title="${folded ? "Развернуть раздел" : "Свернуть раздел"}" style="min-width:30px">${folded ? "▸" : "▾"}</button><span>${sec ? esc(sec) : "(без раздела)"}</span></span><span class="row" style="gap:6px"><span class="muted">${d}/${list.length}</span><button class="small ghost" data-shren="${idx}" title="Переименовать раздел">✎</button><button class="small ghost" data-shsecdel="${idx}" title="Удалить раздел">✕</button></span></div>
+      ${folded ? "" : list.map(shopRow).join("")}
+      ${folded ? "" : `<div class="shop-add" id="shopAdd_${idx}">
+        <input type="text" placeholder="новая позиция" class="shop-n">
+        <input type="text" placeholder="сколько" class="shop-q">
+        <select class="shop-r">${shopRespOptions(null)}</select>
+        <button class="small ghost" data-shadd="${idx}" data-sec="${esc(sec)}">+ добавить</button>
+      </div>`}
+    </div>`;
+  };
+  box.innerHTML = secs.map((sec, idx) => secHtml(sec)(idx)).join("") +
+    (orphans.length ? secHtml("(вне разделов)")(-1) : "") +
+    `<div class="shop-newsec"><button class="small ghost" data-shsecadd="1">+ новый раздел</button></div>`;
+}
+
+document.getElementById("shopBox").addEventListener("change", ev => {
+  if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра — изменения не сохраняются"); render(); return; }
+  const chk = ev.target.closest("[data-shchk]");
+  if (chk) {
+    const it = state.shop.items.find(i => i.id === chk.dataset.shchk);
+    if (it) {
+      it.done = chk.checked;
+      const created = syncShopExpenses();
+      render();
+      if (created > 0) toast(created === 1 ? "Запись добавлена в «Общие расходы» — впишите стоимость позже" : `Добавлено записей в «Общие расходы»: ${created} — впишите стоимости позже`);
+    }
+    return;
+  }
+  const sel = ev.target.closest("[data-shresp]");
+  if (sel) {
+    const it = state.shop.items.find(i => i.id === sel.dataset.shresp);
+    if (it) { it.resp = sel.value || null; syncShopExpenses(); render(); }
+    return;
+  }
+  const mk = ev.target.closest("[data-shmark]");
+  if (mk) {
+    const it = state.shop.items.find(i => i.id === mk.dataset.shmark);
+    if (it) { it.mark = mk.checked; render(); }
+  }
+});
+document.getElementById("shopBox").addEventListener("click", ev => {
+  const fold = ev.target.closest("[data-shfold]");
+  if (fold) {
+    const nm = fold.dataset.shname;
+    if (ui.shopFold.has(nm)) ui.shopFold.delete(nm); else ui.shopFold.add(nm);
+    if (!window.__TRIP_RO__) { try { localStorage.setItem("trip-expenses-shop-fold-v1", JSON.stringify([...ui.shopFold])); } catch (e) {} }
+    render();
+    return;
+  }
+  const secadd = ev.target.closest("[data-shsecadd]");
+  if (secadd) {
+    if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра — изменения не сохраняются"); return; }
+    const nm = prompt("Название нового раздела закупки:", "");
+    if (nm === null) return;
+    const nmT = nm.trim();
+    if (!nmT) { toast("Введите название раздела"); return; }
+    if (state.shop.secs.includes(nmT)) { toast("Такой раздел уже есть"); return; }
+    state.shop.secs.push(nmT);
+    render();
+    toast("Раздел добавлен");
+    return;
+  }
+  const ren = ev.target.closest("[data-shren]");
+  if (ren) {
+    if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра — изменения не сохраняются"); return; }
+    const idx = Number(ren.dataset.shren);
+    const cur = state.shop.secs[idx];
+    if (cur === undefined) return;
+    const nm = prompt("Новое название раздела:", cur);
+    if (nm === null) return;
+    const nmT = nm.trim();
+    if (!nmT) { toast("Название раздела не может быть пустым"); return; }
+    if (nmT === cur) return;
+    if (ui.shopFold.has(cur)) { ui.shopFold.delete(cur); ui.shopFold.add(nmT); try { localStorage.setItem("trip-expenses-shop-fold-v1", JSON.stringify([...ui.shopFold])); } catch (e) {} }
+    for (const it of state.shop.items) if (it.sec === cur) it.sec = nmT;
+    for (const e of state.expenses) if (e.shop && e.shop.sec === cur) e.shop.sec = nmT;
+    if (state.shop.secs.includes(nmT)) state.shop.secs.splice(idx, 1); // слились с существующим разделом с тем же именем
+    else state.shop.secs[idx] = nmT;
+    syncShopExpenses();
+    render();
+    toast("Раздел переименован");
+    return;
+  }
+  const secdel = ev.target.closest("[data-shsecdel]");
+  if (secdel) {
+    if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра — изменения не сохраняются"); return; }
+    const idx = Number(secdel.dataset.shsecdel);
+    const sec = state.shop.secs[idx];
+    if (sec === undefined) return;
+    const cnt = state.shop.items.filter(i => i.sec === sec).length;
+    const dn2 = state.shop.items.filter(i => i.sec === sec && i.done).length;
+    if (!confirm(`Удалить раздел «${sec}»${cnt ? ` вместе с ${cnt} поз. (куплено ${dn2})` : ""}?`)) return;
+    ui.shopFold.delete(sec);
+    try { localStorage.setItem("trip-expenses-shop-fold-v1", JSON.stringify([...ui.shopFold])); } catch (e) {}
+    state.shop.items = state.shop.items.filter(i => i.sec !== sec);
+    state.shop.secs = state.shop.secs.filter((_, k) => k !== idx);
+    syncShopExpenses();
+    render();
+    toast("Раздел удалён");
+    return;
+  }
+  const del = ev.target.closest("[data-shdel]");
+  if (del) {
+    if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра — изменения не сохраняются"); return; }
+    if (!confirm("Удалить позицию из чек-листа?")) return;
+    const was = state.shop.items.find(i => i.id === del.dataset.shdel);
+    state.shop.items = state.shop.items.filter(i => i.id !== del.dataset.shdel);
+    if (was && was.done) syncShopExpenses();
+    render();
+    return;
+  }
+  const add = ev.target.closest("[data-shadd]");
+  if (add) {
+    if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра — изменения не сохраняются"); return; }
+    const form = document.getElementById("shopAdd_" + add.dataset.shadd);
+    const nb = form && form.querySelector(".shop-n");
+    const nm = nb ? nb.value.trim() : "";
+    if (!nm) { toast("Введите название позиции"); return; }
+    const qb = form.querySelector(".shop-q");
+    const rb = form.querySelector(".shop-r");
+    state.shop.items.push({ id: uid(), sec: add.dataset.sec || "", name: nm, qty: qb ? qb.value.trim() : "", resp: (rb && rb.value) || null, done: false });
+    render();
+    toast("Позиция добавлена");
+  }
+});
+
+/* Сворачиваемые разделы */
+document.querySelectorAll(".card").forEach(card => {
+  const h = card.querySelector("h2");
+  if (!h) return;
+  const clone = h.cloneNode(true);
+  clone.querySelectorAll(".badge, .pill").forEach(x => x.remove());
+  const slug = clone.textContent.trim().replace(/\s+/g, "_").slice(0, 60);
+  const key = "tec_fold_" + slug;
+  try { if (localStorage.getItem(key) === "1") card.classList.add("folded"); } catch (e) {}
+  h.addEventListener("click", () => {
+    if (card.classList.contains("folded")) { card.classList.remove("folded"); try { localStorage.removeItem(key); } catch (e) {} }
+    else { card.classList.add("folded"); try { localStorage.setItem(key, "1"); } catch (e) {} }
+  });
+});
+
+render();
+
+/* ---------- Онлайн-синхронизация (Supabase): логика ---------- */
+const SUPA_TABLE = "trip_expenses";
+function supaEnabled() { return !!(supaCfg && supaCfg.url && supaCfg.key && supaCfg.id); }
+function supaApi() { return supaCfg.url.replace(/\/+$/, "") + "/rest/v1/" + SUPA_TABLE; }
+function supaAuthHeaders(extra) { return Object.assign({ apikey: supaCfg.key, Authorization: "Bearer " + supaCfg.key, "Content-Type": "application/json" }, extra || {}); }
+// время сервера приходит в UTC — для показа переводим в местную зону
+function supaFmtTime(iso) {
+  if (!iso) return "—";
+  try {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso).replace("T", " ").slice(0, 19);
+    const p = (n) => String(n).padStart(2, "0");
+    return p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  } catch (e) { return String(iso); }
+}
+function supaStatusText() {
+  if (!supaEnabled()) return "Не подключено — данные только в этом браузере.";
+  return "Подключено: " + supaCfg.id + " · выгрузка: " + (supaLastPush ? supaLastPush.toLocaleTimeString("ru-RU") : "—") + " · последнее изменение на сервере: " + supaFmtTime(supaLastSeen);
+}
+function updateSupaUI() {
+  const st = document.getElementById("supaStatus"); if (st) st.textContent = supaStatusText();
+  const b = document.getElementById("btnSupa");
+  if (b) b.textContent = supaEnabled() ? "Онлайн ✓" : "Онлайн";
+  if (supaCfg) {
+    const u = document.getElementById("supaUrl"), kk = document.getElementById("supaKey"), ii = document.getElementById("supaId");
+    if (u && !u.value) u.value = supaCfg.url || "";
+    if (kk && !kk.value) kk.value = supaCfg.key || "";
+    if (ii && !ii.value) ii.value = supaCfg.id || "";
+  }
+}
+async function supaPush(force) {
+  if (!supaEnabled() || window.__TRIP_RO__) return;
+  if (!force) {
+    if (mergePending) return;   // открыт диалог конфликта — ждём решения пользователя
+    try {   // фоновая выгрузка: перед заливом проверяем чужие изменения на сервере
+      const rr = await fetch(supaApi() + "?id=eq." + encodeURIComponent(supaCfg.id) + "&select=data,updated_at", { headers: supaAuthHeaders() });
+      if (rr.ok) {
+        const rows = await rr.json().catch(() => []);
+        if (rows.length && supaLastSeen && rows[0].updated_at && rows[0].updated_at !== supaLastSeen) {
+          const act = await supaAdopt(rows[0]);   // мерж или диалог конфликта
+          if (act === "dialog") return;           // выгрузим объединённое после решения пользователя
+        }
+      }
+    } catch (e) { /* сервер недоступен — выгружаем как есть */ }
+  }
+  const body = { id: supaCfg.id, data: { ver: 1, savedAt: new Date().toISOString(), current: state, archive: ARCH } };
+  const r = await fetch(supaApi() + "?on_conflict=id", { method: "POST", headers: supaAuthHeaders({ Prefer: "resolution=merge-duplicates,return=representation" }), body: JSON.stringify(body) });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const rows = await r.json().catch(() => []);
+  if (rows && rows[0] && rows[0].updated_at) { supaLastSeen = rows[0].updated_at; supaSeenSave(); }
+  supaDirty = false; supaLastPush = new Date(); supaSyncSave();
+  updateSupaUI();
+}
+function supaQueue() {
+  if (!supaEnabled() || window.__TRIP_RO__) return;
+  supaDirty = true;
+  clearTimeout(supaTimer);
+  supaTimer = setTimeout(() => { supaTimer = null;
+    if (!state.participants.length && !ARCH.list.length && supaLastSeen) {
+      supaDirty = false;
+      toast("Онлайн: локально пусто — выгрузка не выполнялась. Нажмите «Загрузить с сервера»");
+      updateSupaUI();
+      return;
+    }
+    supaPush().catch(e => toast("Онлайн: не удалось выгрузить — " + e.message));
+  }, 900);
+}
+/* ---------- Мерж состояний (онлайн-синхронизация) ----------
+   База сравнения — снимок SUPA_SYNC_KEY на момент последней синхронизации устройства.
+   Неконфликтные изменения объединяются автоматически, конфликтные (одна и та же запись
+   изменена/удалена с обеих сторон) показываются в диалоге с выбором «моё / сервер». */
+function entLabel(x) {
+  if (!x) return "— (запись удалена)";
+  const nm = x.name || x.desc || x.title || x.note || x.id || "?";
+  const amt = (x.amount != null && x.amount !== "") ? " · " + (Number(x.amount) || 0) + " ₽" : "";
+  return nm + amt;
+}
+const MERGE_LISTS = [
+  ["participants", "p", "Участник", x => (x.name || x.id) + (x.coeff != null ? " (коэф " + x.coeff + ")" : "")],
+  ["houses", "h", "Дом", entLabel],
+  ["stays", "s", "Проживание", entLabel],
+  ["payments", "pay", "Оплата", entLabel],
+  ["expenses", "e", "Расход", entLabel],
+  ["crews", "cr", "Экипаж", entLabel],
+  ["trips", "t", "Автопоездка", entLabel],
+  ["transfers", "tr", "Передача", entLabel],
+  ["payouts", "po", "Выплата", entLabel],
+];
+function supaSyncLoad() {
+  try { const raw = localStorage.getItem(SUPA_SYNC_KEY); if (!raw) return null; const o = JSON.parse(raw); return o && typeof o === "object" ? o : null; } catch (e) { return null; }
+}
+function mergeArrs(baseArr, localArr, srvArr, typeLabel, listKey, conflicts) {
+  const bi = new Map(), li = new Map(), si = new Map();
+  for (const x of (baseArr || [])) bi.set(x.id, x);
+  for (const x of (localArr || [])) li.set(x.id, x);
+  for (const x of (srvArr || [])) si.set(x.id, x);
+  const out = (localArr || []).slice();
+  const seen = new Set(out.map(x => x.id));
+  for (const x of (srvArr || [])) if (!seen.has(x.id)) { out.push(x); seen.add(x.id); }
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const res = [];
+  for (const x of out) {
+    const id = x.id;
+    const l = li.get(id) || null, s = si.get(id) || null, b = bi.get(id) || null;
+    let keep = x;
+    if (l && s) {
+      if (!b) {
+        if (!eq(l, s)) conflicts.push({ id, listKey, type: typeLabel, label: entLabel(s), localLabel: entLabel(l), serverLabel: entLabel(s), serverObj: s, choice: "local" });
+        keep = l;
+      } else {
+        const lb = eq(l, b), sb = eq(s, b);
+        if (!lb && !sb && !eq(l, s)) conflicts.push({ id, listKey, type: typeLabel, label: entLabel(b), localLabel: entLabel(l), serverLabel: entLabel(s), serverObj: s, choice: "local" });
+        keep = (lb && !sb) ? s : l;
+      }
+    } else if (l && !s) {
+      if (b) {
+        if (eq(l, b)) keep = null;   // сервер удалил запись, локально не меняли — удаляем
+        else conflicts.push({ id, listKey, type: typeLabel, label: entLabel(b), localLabel: entLabel(l), serverLabel: "— (запись удалена)", serverObj: null, choice: "local" });
+      } // иначе — локальная добавка, оставляем
+    } else if (!l && s) {
+      if (b) {
+        if (eq(s, b)) keep = null;   // локально удалено, на сервере не меняли — оставляем удаление
+        else conflicts.push({ id, listKey, type: typeLabel, label: entLabel(b), localLabel: "— (запись удалена)", serverLabel: entLabel(s), serverObj: s, choice: "local" }), keep = null;
+      } // иначе — серверная добавка, оставляем
+    } else {
+      keep = null;   // отсутствует с обеих сторон — удалено везде
+    }
+    if (keep) res.push(keep);
+  }
+  return res;
+}
+function mergeStates(srv) {
+  const snap = supaSyncLoad();
+  const base = snap || {};
+  const conflicts = [];
+  const merged = {
+    currency: state.currency || "₽",
+    participants: [], houses: [], stays: [], payments: [], expenses: [],
+    crews: [], trips: [], transfers: [], payouts: [],
+    shop: { secs: [], items: [] },
+    meta: Object.assign({}, state.meta || {}),
+  };
+  for (const [key, snapKey, typeLabel, labelFn] of MERGE_LISTS) {
+    merged[key] = mergeArrs((base[snapKey] || []), (state[key] || []), (srv[key] || []), typeLabel, key, conflicts);
+  }
+  const secsOut = ((state.shop && state.shop.secs) || []).slice();
+  for (const s of ((srv.shop && srv.shop.secs) || [])) if (!secsOut.includes(s)) secsOut.push(s);
+  merged.shop.secs = secsOut;
+  merged.shop.items = mergeArrs((base.sh && base.sh.items) || [], (state.shop && state.shop.items) || [], (srv.shop && srv.shop.items) || [], "Позиция закупки", "shopItems", conflicts);
+  // скаляры: валюта и название поездки
+  if ((state.currency || "") !== (srv.currency || "")) {
+    const bc = base.c;
+    if (bc == null) conflicts.push({ id: "currency", scalar: "currency", type: "Общее", label: "Валюта", localLabel: state.currency, serverLabel: srv.currency, serverObj: srv.currency, choice: "local" });
+    else if (bc === state.currency) merged.currency = srv.currency;   // менял только сервер
+  }
+  const ln = (state.meta && state.meta.name) || "", sn = (srv.meta && srv.meta.name) || "", bn = (base.m && base.m.name) || "";
+  if (ln !== sn) {
+    if (!bn || (bn === ln && bn !== sn)) merged.meta.name = sn;   // менял только сервер (или база пуста — считаем серверную)
+    else if (bn !== ln) conflicts.push({ id: "metaName", scalar: "name", type: "Общее", label: "Название поездки", localLabel: ln || "—", serverLabel: sn || "—", serverObj: sn, choice: "local" });
+  }
+  return { merged, conflicts };
+}
+function applyMergeChoices(res) {
+  const m = res.merged;
+  for (const c of res.conflicts) {
+    if (c.choice !== "server") continue;
+    if (c.scalar === "currency") m.currency = c.serverObj;
+    else if (c.scalar === "name") { m.meta = m.meta || {}; m.meta.name = c.serverObj; }
+    else {
+      const arr = m[c.listKey] || [];
+      const idx = arr.findIndex(x => x.id === c.id);
+      if (idx >= 0) { if (c.serverObj) arr[idx] = c.serverObj; else arr.splice(idx, 1); }
+    }
+  }
+  return m;
+}
+let mergePending = null;   // { row, res } — открытый диалог конфликта
+function supaApplyMerge(res, row) {
+  state = normalize(applyMergeChoices(res));
+  render();
+  supaDirty = false; clearTimeout(supaTimer); supaTimer = null;
+  supaLastSeen = row.updated_at || supaLastSeen;
+  supaSeenSave(); supaSyncSave();
+}
+function showMergeDialog(res, row) {
+  mergePending = { res, row };
+  const box = document.getElementById("mergeList");
+  box.innerHTML = res.conflicts.map((c, i) => `
+    <div class="mrg-row">
+      <div style="flex:1 1 auto;min-width:150px"><b>${esc(c.type)}</b> · ${esc(c.label || c.id)}
+        <div class="muted" style="font-size:12px">моё: ${esc(c.localLabel || "—")} · сервер: ${esc(c.serverLabel || "—")}</div></div>
+      <label style="white-space:nowrap"><input type="radio" name="mc${i}" value="local" ${c.choice === "local" ? "checked" : ""}> моё</label>
+      <label style="white-space:nowrap"><input type="radio" name="mc${i}" value="server" ${c.choice === "server" ? "checked" : ""}> сервер</label>
+    </div>`).join("");
+  document.getElementById("dlgMerge").showModal();
+}
+function mergeApplyAll(which) {
+  if (!mergePending) return;
+  for (const c of mergePending.res.conflicts) c.choice = which;
+  const dlg = document.getElementById("dlgMerge");
+  mergePending.res.conflicts.forEach((c, i) => {
+    const r = dlg.querySelector(`input[name="mc${i}"][value="${which}"]`);
+    if (r) r.checked = true;
+  });
+}
+async function supaAdopt(row) {
+  const b = row.data || {};
+  const cur = b.current || (Array.isArray(b.participants) ? b : null);
+  if (!cur || !Array.isArray(cur.participants)) throw new Error("пустые или неизвестные данные");
+  if (!supaDirty) {   // локальных офлайн-правок нет — принимаем серверную копию целиком
+    supaAdopting = true;
+    try {
+      state = normalize(cur);
+      ARCH = archMerge(b.archive || null);   // архив не заменяется пришедшей копией, а сливается: записи не исчезают при ошибке синхронизации
+      render();
+      supaDirty = false; clearTimeout(supaTimer); supaTimer = null;   // принятые данные уже на сервере
+      supaLastSeen = row.updated_at || supaLastSeen;
+      supaSeenSave(); supaSyncSave();
+    } finally { supaAdopting = false; }
+    toast("Загружено с сервера" + (row.updated_at ? " (изменено " + supaFmtTime(row.updated_at) + ")" : ""));
+    return "raw";
+  }
+  if (mergePending) return "dialog";
+  const res = mergeStates(normalize(cur));
+  ARCH = archMerge(b.archive || null);   // архив всё равно сливается: записи не исчезают
+  if (!res.conflicts.length) {
+    state = normalize(res.merged);
+    render();
+    supaDirty = false; clearTimeout(supaTimer); supaTimer = null;
+    supaLastSeen = row.updated_at || supaLastSeen;
+    supaSeenSave(); supaSyncSave();
+    supaDirty = true; supaQueue();   // объединённое состояние нужно выгрузить обратно
+    toast("Онлайн: изменения объединены автоматически");
+    return "merged";
+  }
+  showMergeDialog(res, row);
+  return "dialog";
+}
+async function supaPull(force) {
+  if (!supaEnabled() || window.__TRIP_RO__) return;
+  const r = await fetch(supaApi() + "?id=eq." + encodeURIComponent(supaCfg.id) + "&select=data,updated_at", { headers: supaAuthHeaders() });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const rows = await r.json().catch(() => []);
+  const prev = supaLastSeen;
+  if (!rows.length) { if (force) await supaPush(true); return; }
+  const row = rows[0];
+  if (force) { await supaAdopt(row); return; }   // seen выставит supaAdopt после применения
+  if (supaDirty) return;                       // локальные правки сейчас уйдут на сервер
+  if (prev === null) {                         // первый отклик после восстановления конфига при перезагрузке
+    if (!state.participants.length) await supaAdopt(row);   // локально пусто — берём данные с сервера
+    return;
+  }
+  if (row.updated_at && row.updated_at > prev) await supaAdopt(row);
+}
+async function supaBoot() {
+  if (!supaEnabled() || window.__TRIP_RO__) return;
+  const seenBefore = supaLastSeen;
+  const r = await fetch(supaApi() + "?id=eq." + encodeURIComponent(supaCfg.id) + "&select=data,updated_at", { headers: supaAuthHeaders() });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const rows = await r.json().catch(() => []);
+  if (!rows.length) { supaLastSeen = null; supaSeenSave(); if (state.participants.length) { supaDirty = true; supaQueue(); } return; }
+  const row = rows[0];
+  // если с последней синхронизации этого устройства сервер не менялся — локальные данные и есть актуальные
+  if (seenBefore && row.updated_at && seenBefore === row.updated_at) return;
+  // важно: supaLastSeen выставляет supaAdopt ПОСЛЕ применения мержа,
+  // иначе последующая выгрузка не заметит чужие серверные изменения и перезапишет их
+  await supaAdopt(row);
+}
+async function supaConnect() {
+  if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра"); return; }
+  const url = (document.getElementById("supaUrl").value || "").trim().replace(/\/+$/, "");
+  const key = (document.getElementById("supaKey").value || "").trim();
+  const id = (document.getElementById("supaId").value || "").trim().replace(/\s+/g, "-");
+  if (!/^https:\/\/.+/.test(url) || !key || !id) { toast("Нужны адрес проекта, ключ и код поездки"); return; }
+  supaCfg = { url, key, id };
+  try {
+    const r = await fetch(supaApi() + "?id=eq." + encodeURIComponent(id) + "&select=id,updated_at", { headers: supaAuthHeaders() });
+    if (r.status === 401 || r.status === 404) throw new Error("проверьте адрес и ключ");
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const rows = await r.json().catch(() => []);
+    if (rows.length) { supaLastSeen = rows[0].updated_at || null; supaDirty = false; await supaPull(true); toast("Подключено: данные с сервера загружены"); }
+    else { supaLastSeen = null;
+      if (state.participants.length) { await supaPush(true); toast("Подключено: поездка выгружена на сервер"); }
+      else toast("Подключено. На сервере пока нет данных для этого кода"); }
+  } catch (e) {
+    supaCfg = null; supaDirty = false;
+    toast("Не удалось подключиться: " + e.message);
+    updateSupaUI();
+    return;
+  }
+  try { localStorage.setItem(SUPA_CFG_KEY, JSON.stringify(supaCfg)); } catch (e) {}
+  supaStartLoop(); updateSupaUI();
+}
+function supaDisconnect() {
+  supaCfg = null; supaDirty = false;
+  clearTimeout(supaTimer); clearInterval(supaPullTimer);
+  try { localStorage.removeItem(SUPA_CFG_KEY); localStorage.removeItem(SUPA_SYNC_KEY); } catch (e) {}
+  supaLastSeen = null; supaSeenSave();
+  updateSupaUI();
+  toast("Синхронизация отключена — данные остаются в этом браузере");
+}
+function supaStartLoop() {
+  clearInterval(supaPullTimer);
+  if (!supaEnabled()) return;
+  supaPullTimer = setInterval(() => { if (supaEnabled() && !document.hidden) supaPull().catch(() => {}); }, 30000);
+}
+document.getElementById("btnSupa").addEventListener("click", () => { updateSupaUI(); document.getElementById("dlgSupa").showModal(); });
+document.getElementById("supaClose").addEventListener("click", () => document.getElementById("dlgSupa").close());
+document.getElementById("btnSupaOn").addEventListener("click", supaConnect);
+document.getElementById("btnSupaOff").addEventListener("click", () => { if (confirm("Отключить синхронизацию? Локальные данные остаются.")) supaDisconnect(); });
+document.getElementById("btnSupaPush").addEventListener("click", async () => {
+  if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра"); return; }
+  if (!supaEnabled()) { toast("Сначала подключитесь"); return; }
+  try { await supaPush(true); toast("Выгружено на сервер"); } catch (e) { toast("Ошибка: " + e.message); }
+});
+document.getElementById("btnSupaPull").addEventListener("click", async () => {
+  if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра"); return; }
+  if (!supaEnabled()) { toast("Сначала подключитесь"); return; }
+  if (supaDirty && !confirm("Есть несохранённые изменения — при загрузке с сервера они пропадут. Продолжить?")) return;
+  try { await supaPull(true); updateSupaUI(); } catch (e) { toast("Ошибка: " + e.message); }
+});
+supaStartLoop();
+updateSupaUI();
+if (supaEnabled()) supaBoot().catch(e => toast("Онлайн: не удалось загрузить данные — " + e.message));
+
+/* Подключение файлового хранилища при старте, если папка уже выбрана */
+storeInit();
+</script>
+<script>
+// Снапшот: плашка режима просмотра поверх приложения.
+(function () {
+  if (!window.__TRIP_RO__) return;
+  const d = document.createElement("div");
+  d.style.cssText = "position:sticky;top:0;z-index:99;background:#fff8e1;border-bottom:1px solid #f0d47a;padding:7px 16px;font:13px/1.5 system-ui,sans-serif;color:#7a5b16";
+  d.textContent = "Режим просмотра: снапшот поездки от " + (window.__TRIP_SNAPSHOT_DATE__ || "") + ". Изменения не сохраняются — учётом ведёт оригинальная копия файла.";
+  document.body.insertBefore(d, document.body.firstChild);
+})();
+</script>
+<script>
+/* Установка на главный экран (PWA): манифест и иконки генерируются на месте */
+(function installManifest() {
+  try {
+    if (window.__TRIP_RO__) return;
+    const mkIcon = (size) => {
+      const cv = document.createElement("canvas");
+      cv.width = size; cv.height = size;
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = "#4f6ef7";
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(0, 0, size, size, size / 5); else ctx.rect(0, 0, size, size);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold " + Math.round(size * 0.52) + "px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("₽", size / 2, size / 2 + size * 0.02);
+      return cv.toDataURL("image/png");
+    };
+    const man = {
+      name: "Учёт затрат на выезд",
+      short_name: "Затраты",
+      start_url: location.href.split("#")[0],
+      display: "standalone",
+      background_color: "#f4f5f7",
+      theme_color: "#4f6ef7",
+      icons: [
+        { src: mkIcon(192), sizes: "192x192", type: "image/png" },
+        { src: mkIcon(512), sizes: "512x512", type: "image/png" }
+      ]
+    };
+    const link = document.createElement("link");
+    link.rel = "manifest";
+    link.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(man));
+    document.head.appendChild(link);
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
