@@ -3399,11 +3399,12 @@ function mergeApplyAll(which) {
     if (r) r.checked = true;
   });
 }
-async function supaAdopt(row) {
+async function supaAdopt(row, forceRaw) {
   const b = row.data || {};
   const cur = b.current || (Array.isArray(b.participants) ? b : null);
   if (!cur || !Array.isArray(cur.participants)) throw new Error("пустые или неизвестные данные");
-  if (!supaDirty) {   // локальных офлайн-правок нет — принимаем серверную копию целиком
+  if (!supaDirty || forceRaw) {   // локальных офлайн-правок нет (или принудительная загрузка — она заменяет всё) — принимаем серверную копию целиком
+    if (forceRaw && mergePending) { document.getElementById("dlgMerge").close(); mergePending = null; }   // незавершённый диалог слияния отменяется: решение пользователя — полная замена
     supaAdopting = true;
     try {
       state = normalize(cur);
@@ -3442,7 +3443,7 @@ async function supaPull(force) {
   const prev = supaLastSeen;
   if (!rows.length) { if (force) await supaPush(true); return; }
   const row = rows[0];
-  if (force) { await supaAdopt(row); return; }   // seen выставит supaAdopt после применения
+  if (force) { await supaAdopt(row, true); return; }   // «Загрузить с сервера» — полная замена локальных данных (об этом и предупреждали); seen выставит supaAdopt
   if (supaDirty) return;                       // локальные правки сейчас уйдут на сервер
   if (prev === null) {                         // первый отклик после восстановления конфига при перезагрузке
     if (!state.participants.length) await supaAdopt(row);   // локально пусто — берём данные с сервера
@@ -3609,6 +3610,7 @@ document.getElementById("btnSupaPull").addEventListener("click", async () => {
   if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра"); return; }
   if (!supaEnabled()) { toast("Сначала подключитесь"); return; }
   if (supaDirty && !confirm("Загрузка с сервера заменит локальные правки, ещё не выгруженные на сервер. Продолжить?")) return;
+  if (wipePending) wipeResolve("cancel");   // если открыт вопрос о затирании — выбор сделан, выгрузка отменяется
   try { await supaPull(true); updateSupaUI(); } catch (e) { toast("Ошибка: " + e.message); }
 });
 supaStartLoop();
