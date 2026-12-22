@@ -489,6 +489,21 @@
   </div>
 </dialog>
 
+<dialog class="dlg" id="dlgWipe">
+  <div class="dlg-head">На сервере есть данные, которых нет локально</div>
+  <div class="dlg-body">
+    <div id="wipeInfo" style="font-size:13px;line-height:1.5"></div>
+    <div class="note" style="margin-top:8px">Выгрузка заменит поездку на сервере локальной копией. Если нужны данные с сервера — выберите «Загрузить с сервера».</div>
+  </div>
+  <div class="dlg-foot" style="justify-content:space-between">
+    <button class="ghost" id="btnWipeCancel">Отмена</button>
+    <div style="display:flex;gap:8px">
+      <button class="ghost" id="btnWipePull">Загрузить с сервера</button>
+      <button id="btnWipePush">Выгрузить и затереть</button>
+    </div>
+  </div>
+</dialog>
+
 <script>
 "use strict";
 
@@ -3102,7 +3117,7 @@ function updateSupaUI() {
 async function supaPush(force) {
   if (!supaEnabled() || window.__TRIP_RO__) return;
   if (!force) {
-    if (mergePending) return;   // открыт диалог конфликта — ждём решения пользователя
+    if (mergePending || wipePending) return;   // открыт диалог конфликта/затирания — ждём решения пользователя
     try {   // фоновая выгрузка: перед заливом проверяем чужие изменения на сервере
       const rr = await fetch(supaApi() + "?id=eq." + encodeURIComponent(supaCfg.id) + "&select=data,updated_at", { headers: supaAuthHeaders() });
       if (rr.ok) {
@@ -3134,10 +3149,16 @@ async function supaPush(force) {
         const srv = (rows2[0].data || {}).current || {};
         const has = (a) => !!(a && a.length);
         if ((has(srv.participants) || has(srv.expenses) || has(srv.stays) || has(srv.payments) ||
-             has(srv.trips) || has(srv.crews) || has(srv.transfers) || has(srv.payouts)) && supaLooksEmpty() &&
-            !confirm("Локально нет участников, расходов и проживания, а на сервере они есть.\nВыгрузка затрёт серверные данные. Продолжить?")) {
-          toast("Выгрузка отменена: на сервере есть данные, которых нет локально");
-          return;
+             has(srv.trips) || has(srv.crews) || has(srv.transfers) || has(srv.payouts)) && supaLooksEmpty()) {
+          const act = await wipeAsk(srv);
+          if (act === "pull") {   // серверные данные нужны локально — загружаем вместо выгрузки
+            try { await supaPull(true); updateSupaUI(); } catch (e) { toast("Ошибка загрузки: " + e.message); }
+            return;
+          }
+          if (act !== "push") {
+            toast("Выгрузка отменена: на сервере есть данные, которых нет локально");
+            return;
+          }
         }
       }
     }
@@ -3156,6 +3177,30 @@ function supaLooksEmpty() {
   return !state.participants.length && !state.expenses.length && !state.stays.length &&
     !state.payments.length && !state.crews.length && !state.trips.length &&
     !state.transfers.length && !state.payouts.length;
+}
+function supaCountsOf(o) {   // перечень «N участников, M расходов, …» для диалога затирания
+  const defs = [["participants", "участников"], ["houses", "домов"], ["stays", "заселений"], ["payments", "оплат"],
+    ["expenses", "расходов"], ["crews", "экипажей"], ["trips", "поездок"], ["transfers", "передач"], ["payouts", "выплат"]];
+  const rows = [];
+  for (const [k2, lbl] of defs) if (o && Array.isArray(o[k2]) && o[k2].length) rows.push(o[k2].length + " " + lbl);
+  if (o && o.shop && Array.isArray(o.shop.items) && o.shop.items.length) rows.push(o.shop.items.length + " поз. закупки");
+  return rows.join(", ") || "пусто";
+}
+let wipePending = null;   // активный вопрос «затереть сервер?»
+function wipeAsk(srv) {   // показывает диалог и ждёт выбора: "push" / "pull" / "cancel"
+  return new Promise(resolve => {
+    wipePending = { resolve };
+    document.getElementById("wipeInfo").innerHTML =
+      "<div><b>На сервере:</b> " + esc(supaCountsOf(srv)) + "</div>" +
+      "<div><b>Локально:</b> " + esc(supaCountsOf(state)) + "</div>";
+    document.getElementById("dlgWipe").showModal();
+  });
+}
+function wipeResolve(act) {
+  if (!wipePending) return;
+  document.getElementById("dlgWipe").close();
+  const r = wipePending.resolve; wipePending = null;
+  r(act);
 }
 // Двусторонняя синхронизация архива с таблицей-бэкапом trip_expenses_archive:
 // недостающие записи подтягиваются (в т.ч. когда локальный архив потерян),
@@ -3563,7 +3608,7 @@ document.getElementById("btnSupaPush").addEventListener("click", async () => {
 document.getElementById("btnSupaPull").addEventListener("click", async () => {
   if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра"); return; }
   if (!supaEnabled()) { toast("Сначала подключитесь"); return; }
-  if (supaDirty && !confirm("Есть несохранённые изменения — при загрузке с сервера они пропадут. Продолжить?")) return;
+  if (supaDirty && !confirm("Загрузка с сервера заменит локальные правки, ещё не выгруженные на сервер. Продолжить?")) return;
   try { await supaPull(true); updateSupaUI(); } catch (e) { toast("Ошибка: " + e.message); }
 });
 supaStartLoop();
@@ -3571,7 +3616,7 @@ updateSupaUI();
 document.getElementById("btnSupaNewYes").addEventListener("click", async () => {
   if (window.__TRIP_RO__) return;
   if (supaLooksEmpty() && !ARCH.list.length &&
-      !confirm("Локальные данные пусты — на сервере будет создана пустая поездка. Создать?")) return;
+      !confirm("Локальные данные пусты — на сервере будет создана пустая поездка без участников и расходов. Продолжить?")) return;
   document.getElementById("dlgSupaNew").close();
   if (!supaCfg) return;
   try {
@@ -3588,6 +3633,10 @@ document.getElementById("btnSupaNewNo").addEventListener("click", () => {
   toast("Подключение отменено");
 });
 document.getElementById("dlgSupaNew").addEventListener("cancel", (ev) => { ev.preventDefault(); document.getElementById("btnSupaNewNo").click(); });
+document.getElementById("btnWipePush").addEventListener("click", () => wipeResolve("push"));
+document.getElementById("btnWipePull").addEventListener("click", () => wipeResolve("pull"));
+document.getElementById("btnWipeCancel").addEventListener("click", () => wipeResolve("cancel"));
+document.getElementById("dlgWipe").addEventListener("cancel", () => wipeResolve("cancel"));
 if (supaEnabled()) supaBoot().catch(e => toast("Онлайн: не удалось загрузить данные — " + e.message));
 
 /* Подключение файлового хранилища при старте, если папка уже выбрана */
