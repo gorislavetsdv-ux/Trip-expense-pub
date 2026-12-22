@@ -55,6 +55,10 @@
   .dd-mi:hover .hint { color: var(--accent); }
   .dd-label { font-size: 10.5px; color: var(--muted); padding: 7px 10px 2px; text-transform: uppercase; letter-spacing: .04em; }
   .dd-sep { border-top: 1px solid var(--border); margin: 5px 8px; }
+  .dd-dot { width: 8px; height: 8px; border-radius: 50%; background: #c7cbd4; display: inline-block; margin-right: 2px; flex: none; }
+  .dd-dot.ok { background: var(--green); }
+  .dd-mi .hint.ok { color: var(--green); }
+  .dd-mi .hint.off { color: var(--muted); }
   .tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .tabs::-webkit-scrollbar { display: none; }
   .tabs button { background: transparent; color: var(--muted); font-weight: 600; white-space: nowrap; flex: none; border-radius: 999px; }
@@ -187,8 +191,13 @@
           <button class="dd-mi" id="btnImpXTpl" title="Скачать шаблон Excel для импорта — шаблон вшит в приложение, скачивается офлайн"><span class="ic">▦</span>Шаблон Excel<span class="hint">скачать</span></button>
         </div>
       </div>
-      <button class="ghost small" id="btnStore" title="Хранить данные и архив в файле trip-expenses-data.json рядом с приложением">Хранить в папке</button>
-      <button class="ghost small" id="btnSupa" title="Онлайн-синхронизация через Supabase: одна база для всех участников">Онлайн</button>
+      <div class="dd" id="ddSync">
+        <button class="ghost small dd-btn" id="btnSyncMenu" aria-haspopup="true" aria-expanded="false"><span class="dd-dot" id="syncDot"></span>Синхронизация <span class="dd-caret">▾</span></button>
+        <div class="dd-menu" id="ddSyncMenu" role="menu">
+          <button class="dd-mi" id="btnStore" title="Хранить данные и архив в файле trip-expenses-data.json рядом с приложением"><span class="ic">📁</span>Хранить в папке<span class="hint" id="storeHint">не подключена</span></button>
+          <button class="dd-mi" id="btnSupa" title="Онлайн-синхронизация через Supabase: одна база для всех участников"><span class="ic">☁</span>Онлайн<span class="hint" id="supaHint">не подключено</span></button>
+        </div>
+      </div>
       <button class="ghost small" id="btnClear">Очистить</button>
     </div>
   </header>
@@ -2632,8 +2641,13 @@ async function storeDisable() {
 }
 
 function updateStoreBtn() {
-  const b = document.getElementById("btnStore");
-  if (b) b.textContent = store.on ? "Папка: подключена ✓" : "Хранить в папке";
+  const h = document.getElementById("storeHint");
+  if (h) {
+    h.textContent = store.on ? "подключена ✓" : "не подключена";
+    h.classList.toggle("ok", !!store.on);
+    h.classList.toggle("off", !store.on);
+  }
+  updateSyncDot();
 }
 
 async function storeInit() {
@@ -2643,8 +2657,8 @@ async function storeInit() {
   try {
     if (await h.queryPermission({ mode: "readwrite" }) === "granted") { await storeEnable(h); return; }
   } catch (e) {}
-  const b = document.getElementById("btnStore");
-  if (b) b.textContent = "Хранить в папке: продолжить";
+  const hst = document.getElementById("storeHint");
+  if (hst) { hst.textContent = "требует подтверждения"; hst.classList.add("off"); }
 }
 document.getElementById("btnStore").addEventListener("click", async () => {
   if (store.on) {
@@ -2919,24 +2933,30 @@ document.getElementById("tripName").addEventListener("change", () => {
   save(); render();
 });
 
-/* Меню «Данные» в шапке: открытие/закрытие */
-const ddData = document.getElementById("ddData");
-function closeDataMenu() {
-  if (ddData && ddData.classList.contains("open")) {
-    ddData.classList.remove("open");
-    const b = document.getElementById("btnDataMenu");
-    if (b) b.setAttribute("aria-expanded", "false");
+/* Меню шапки («Данные», «Синхронизация»): открытие/закрытие */
+function ddClose(dd, btn) {
+  if (dd && dd.classList.contains("open")) {
+    dd.classList.remove("open");
+    if (btn) btn.setAttribute("aria-expanded", "false");
   }
 }
-const btnDataMenu = document.getElementById("btnDataMenu");
-if (btnDataMenu) btnDataMenu.addEventListener("click", e => {
-  e.stopPropagation();
-  const open = ddData.classList.toggle("open");
-  btnDataMenu.setAttribute("aria-expanded", open ? "true" : "false");
+function ddBind(ddId, btnId) {
+  const dd = document.getElementById(ddId), btn = document.getElementById(btnId);
+  if (!dd || !btn) return;
+  btn.addEventListener("click", e => {
+    e.stopPropagation();
+    const open = dd.classList.toggle("open");
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    document.querySelectorAll(".dd.open").forEach(x => { if (x !== dd) ddClose(x, x.querySelector(".dd-btn")); });
+  });
+  dd.addEventListener("click", e => { if (e.target.closest(".dd-mi")) ddClose(dd, btn); });
+}
+ddBind("ddData", "btnDataMenu");
+ddBind("ddSync", "btnSyncMenu");
+document.addEventListener("click", e => {
+  document.querySelectorAll(".dd.open").forEach(x => { if (!x.contains(e.target)) ddClose(x, x.querySelector(".dd-btn")); });
 });
-if (ddData) ddData.addEventListener("click", e => { if (e.target.closest(".dd-mi")) closeDataMenu(); });
-document.addEventListener("click", e => { if (ddData && !ddData.contains(e.target)) closeDataMenu(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeDataMenu(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".dd.open").forEach(x => ddClose(x, x.querySelector(".dd-btn"))); });
 
 /* Архив поездок */
 document.getElementById("btnArchive").addEventListener("click", () => {
@@ -3222,10 +3242,23 @@ function supaStatusText() {
   if (!supaEnabled()) return "Не подключено — данные только в этом браузере.";
   return "Подключено: " + supaCfg.id + (supaCfg.user ? " · вход: " + supaCfg.user : "") + " · выгрузка: " + (supaLastPush ? supaLastPush.toLocaleTimeString("ru-RU") : "—") + " · последнее изменение на сервере: " + supaFmtTime(supaLastSeen);
 }
+function updateSyncDot() {
+  const d = document.getElementById("syncDot");
+  if (!d) return;
+  let on = false;
+  try { on = !!(store && store.on); } catch (e) {}
+  try { if (typeof supaCfg !== "undefined") on = on || !!supaCfg; } catch (e) {}
+  d.classList.toggle("ok", on);
+}
 function updateSupaUI() {
   const st = document.getElementById("supaStatus"); if (st) st.textContent = supaStatusText();
-  const b = document.getElementById("btnSupa");
-  if (b) b.textContent = supaEnabled() ? "Онлайн ✓" : "Онлайн";
+  const h2 = document.getElementById("supaHint");
+  if (h2) {
+    h2.textContent = supaEnabled() ? "подключено ✓" : "не подключено";
+    h2.classList.toggle("ok", supaEnabled());
+    h2.classList.toggle("off", !supaEnabled());
+  }
+  updateSyncDot();
   if (supaCfg) {
     const u = document.getElementById("supaUrl"), kk = document.getElementById("supaKey"), ii = document.getElementById("supaId");
     if (u && !u.value) u.value = supaCfg.url || "";
