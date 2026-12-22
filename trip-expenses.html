@@ -445,6 +445,17 @@
   </div>
 </dialog>
 
+<dialog class="dlg" id="dlgSupaNew">
+  <div class="dlg-head">Поездки с таким кодом нет</div>
+  <div class="dlg-body">
+    <div class="note" style="margin-top:0">На сервере нет поездки с кодом «<b id="supaNewCode"></b>». Возможно, код введён с опечаткой. Создать новую поездку на сервере или отменить подключение?</div>
+  </div>
+  <div class="dlg-foot">
+    <button class="ghost" id="btnSupaNewNo">Отмена</button>
+    <button id="btnSupaNewYes">Создать на сервере</button>
+  </div>
+</dialog>
+
 <script>
 "use strict";
 
@@ -2285,6 +2296,18 @@ function archMigrate() {          // старые записи архива из
     try { const raw = localStorage.getItem("trip-expenses-arch-" + e.id); if (raw) ARCH.records[e.id] = JSON.parse(raw); } catch (err) {}
   }
 }
+function persistArchive() {   // ARCH менялся синхронизацией — сохраняем, иначе после перезагрузки страницы он пропадёт
+  if (store.on) return;       // при файл-хранилище архив живёт в bundle-файле данных
+  try {
+    localStorage.setItem(ARCH_KEY, JSON.stringify(ARCH.list || []));
+    for (const id of Object.keys(ARCH.records || {})) {
+      if (!ARCH.records[id]) continue;
+      const s = JSON.stringify(ARCH.records[id]);
+      if (localStorage.getItem("trip-expenses-arch-" + id) !== s) localStorage.setItem("trip-expenses-arch-" + id, s);
+    }
+    localStorage.setItem("trip-expenses-arch-tomb-v1", JSON.stringify(ARCH.tomb || {}));
+  } catch (e) { /* переполнение хранилища — архив останется в памяти и на сервере */ }
+}
 archMigrate();
 
 function archMerge(src) {
@@ -2937,6 +2960,16 @@ async function supaPush(force) {
       }
     } catch (e) { /* сервер недоступен — выгружаем как есть */ }
   }
+  if (!ARCH.list.length) {   // локальный архив пуст — НЕ затирать им серверный, подтянем перед выгрузкой
+    try {
+      const rr = await fetch(supaApi() + "?id=eq." + encodeURIComponent(supaCfg.id) + "&select=data,updated_at", { headers: supaAuthHeaders() });
+      if (rr.ok) {
+        const rrRows = await rr.json().catch(() => []);
+        const a = rrRows.length && rrRows[0].data && rrRows[0].data.archive;
+        if (a && (a.list || []).length) { ARCH = archMerge(a); persistArchive(); }
+      }
+    } catch (e) {}
+  }
   const body = { id: supaCfg.id, data: { ver: 1, savedAt: new Date().toISOString(), current: state, archive: ARCH } };
   const r = await fetch(supaApi() + "?on_conflict=id", { method: "POST", headers: supaAuthHeaders({ Prefer: "resolution=merge-duplicates,return=representation" }), body: JSON.stringify(body) });
   if (!r.ok) throw new Error("HTTP " + r.status);
@@ -3109,7 +3142,7 @@ async function supaAdopt(row) {
       render();
       supaDirty = false; clearTimeout(supaTimer); supaTimer = null;   // принятые данные уже на сервере
       supaLastSeen = row.updated_at || supaLastSeen;
-      supaSeenSave(); supaSyncSave();
+      supaSeenSave(); supaSyncSave(); persistArchive();
     } finally { supaAdopting = false; }
     toast("Загружено с сервера" + (row.updated_at ? " (изменено " + supaFmtTime(row.updated_at) + ")" : ""));
     return "raw";
@@ -3124,6 +3157,7 @@ async function supaAdopt(row) {
     supaLastSeen = row.updated_at || supaLastSeen;
     supaSeenSave(); supaSyncSave();
     supaDirty = true; supaQueue();   // объединённое состояние нужно выгрузить обратно
+    persistArchive();
     toast("Онлайн: изменения объединены автоматически");
     return "merged";
   }
@@ -3155,7 +3189,14 @@ async function supaBoot() {
   if (!rows.length) { supaLastSeen = null; supaSeenSave(); if (state.participants.length) { supaDirty = true; supaQueue(); } return; }
   const row = rows[0];
   // если с последней синхронизации этого устройства сервер не менялся — локальные данные и есть актуальные
-  if (seenBefore && row.updated_at && seenBefore === row.updated_at) return;
+  if (seenBefore && row.updated_at && seenBefore === row.updated_at) {
+    // сервер не менялся, но локальный архив пуст (потерялся при перезагрузке до этого фикса) — подтянем только архив
+    try {
+      const a = (row.data || {}).archive;
+      if (a && (a.list || []).length && !ARCH.list.length) { ARCH = archMerge(a); persistArchive(); render(); }
+    } catch (e) {}
+    return;
+  }
   // важно: supaLastSeen выставляет supaAdopt ПОСЛЕ применения мержа,
   // иначе последующая выгрузка не заметит чужие серверные изменения и перезапишет их
   await supaAdopt(row);
@@ -3173,9 +3214,10 @@ async function supaConnect() {
     if (!r.ok) throw new Error("HTTP " + r.status);
     const rows = await r.json().catch(() => []);
     if (rows.length) { supaLastSeen = rows[0].updated_at || null; supaDirty = false; await supaPull(true); toast("Подключено: данные с сервера загружены"); }
-    else { supaLastSeen = null;
-      if (state.participants.length) { await supaPush(true); toast("Подключено: поездка выгружена на сервер"); }
-      else toast("Подключено. На сервере пока нет данных для этого кода"); }
+    else { supaLastSeen = null;   // записи с таким кодом нет — не создаём её молча, спрашиваем пользователя
+      const codeEl = document.getElementById("supaNewCode"); if (codeEl) codeEl.textContent = id;
+      document.getElementById("dlgSupaNew").showModal();
+      return;   // «Создать» продолжит подключение, «Отмена» его откатит }
   } catch (e) {
     supaCfg = null; supaDirty = false;
     toast("Не удалось подключиться: " + e.message);
@@ -3215,6 +3257,24 @@ document.getElementById("btnSupaPull").addEventListener("click", async () => {
 });
 supaStartLoop();
 updateSupaUI();
+document.getElementById("btnSupaNewYes").addEventListener("click", async () => {
+  if (window.__TRIP_RO__) return;
+  document.getElementById("dlgSupaNew").close();
+  if (!supaCfg) return;
+  try {
+    try { localStorage.setItem(SUPA_CFG_KEY, JSON.stringify(supaCfg)); } catch (e) {}
+    supaStartLoop();
+    await supaPush(true);
+    toast("Поездка создана на сервере");
+  } catch (e) { toast("Не удалось создать: " + e.message); }
+  updateSupaUI();
+});
+document.getElementById("btnSupaNewNo").addEventListener("click", () => {
+  document.getElementById("dlgSupaNew").close();
+  supaDisconnect();
+  toast("Подключение отменено");
+});
+document.getElementById("dlgSupaNew").addEventListener("cancel", (ev) => { ev.preventDefault(); document.getElementById("btnSupaNewNo").click(); });
 if (supaEnabled()) supaBoot().catch(e => toast("Онлайн: не удалось загрузить данные — " + e.message));
 
 /* Подключение файлового хранилища при старте, если папка уже выбрана */
