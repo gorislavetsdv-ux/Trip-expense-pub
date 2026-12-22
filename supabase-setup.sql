@@ -8,6 +8,8 @@
 -- 4. В приложении: кнопка «Онлайн» → введите адрес, ключ и придумайте
 --    «код поездки» (произвольное слово, например valday-2026-x7k2).
 --    Этот же код вводят остальные участники, чтобы видеть ту же базу.
+--    Вход: логин и пароль. Пользователей (без регистрации) добавляет владелец
+--    проекта в SQL Editor:  select trip_add_user('имя', 'пароль');
 
 create table if not exists trip_expenses (
   id         text primary key,           -- код поездки
@@ -61,3 +63,56 @@ create policy "trip_expenses_archive_full" on trip_expenses_archive
   for all to anon, authenticated
   using (true)
   with check (true);
+
+-- ---------------------------------------------------------------------------
+-- Пользователи: без регистрации. Учётные записи добавляет владелец проекта.
+create extension if not exists pgcrypto;
+
+create table if not exists trip_users (
+  login      text primary key,          -- логин (хранится в нижнем регистре)
+  pass_hash  text not null,             -- sha256(логин + ':' + пароль) в hex
+  note       text,
+  updated_at timestamptz not null default now()
+);
+
+alter table trip_users enable row level security;
+-- Политик нет: таблицу пользователей нельзя читать и менять через REST напрямую —
+-- ни приложению, ни кому-либо ещё. Всё только через функции ниже.
+
+-- Добавить или сменить пароль пользователя (выполнять в SQL Editor под владельцем).
+create or replace function trip_add_user(p_login text, p_password text)
+returns void
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+begin
+  if p_login is null or length(trim(p_login)) < 2 then
+    raise exception 'Логин слишком короткий (минимум 2 символа)';
+  end if;
+  if p_password is null or length(p_password) < 4 then
+    raise exception 'Пароль слишком короткий (минимум 4 символа)';
+  end if;
+  insert into trip_users (login, pass_hash)
+  values (lower(trim(p_login)), encode(digest(lower(trim(p_login)) || ':' || p_password, 'sha256'), 'hex'))
+  on conflict (login) do update set pass_hash = excluded.pass_hash, updated_at = now();
+end;
+$$;
+
+-- Проверка входа для приложения: пароль приходит уже хешем (sha256(логин:пароль)),
+-- в открытом виде не хранится и не передаётся.
+create or replace function trip_check_user(p_login text, p_hash text)
+returns boolean
+language sql
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from trip_users
+    where login = lower(coalesce(trim(p_login), ''))
+      and pass_hash = p_hash
+  );
+$$;
+
+grant execute on function trip_check_user(text, text) to anon, authenticated;
+
