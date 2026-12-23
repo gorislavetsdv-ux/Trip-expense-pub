@@ -10,10 +10,57 @@
   :root {
     --bg: #f4f5f7; --card: #fff; --ink: #1f2430; --muted: #6b7280;
     --accent: #4f6ef7; --accent-soft: #e8ecfe; --green: #1e9e6a; --red: #d94848;
-    --border: #e4e6ec; --radius: 14px;
+    --border: #e4e6ec; --radius: 14px; --font: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --soft: #eef0f4; --soft2: #f1f2f6; --soft3: #f0f1f6; --red-soft: #f1c9c9;
+    --dot: #c7cbd4; --toast-bg: #2c3040; --warn-ink: #b7791f; --warn-bg: #fdf6e3; --warn-line: #f2e2b5;
   }
+
+  /* ===== Темы оформления (выбор: меню «Тема ▾» в шапке, запоминается) ===== */
+  body.t-rock { --bg:#141114; --card:#1d1820; --ink:#f2ead9; --muted:#a89b8c; --accent:#e63946; --accent-soft:#352227; --green:#57cc99; --red:#e63946; --border:#3a3140; --radius:8px; --font:Georgia,"Times New Roman",serif; --soft:#26202b; --soft2:#262028; --soft3:#241e26; --red-soft:#4a2028; --dot:#4a4152; --toast-bg:#2a232e; --warn-ink:#d9a24a; --warn-bg:#33281c; --warn-line:#54402a; }
+  body.t-punk { --bg:#f1ede4; --card:#fff; --ink:#141414; --muted:#5c5c5c; --accent:#d1001e; --accent-soft:#f6dbde; --green:#0a7d24; --red:#d1001e; --border:#141414; --radius:0px; --font:Impact,"Arial Black",Arial,sans-serif; --soft:#e6e2d8; --soft2:#e4e0d6; --soft3:#e6e2d8; --red-soft:#f1c9c9; --dot:#a8a49a; --toast-bg:#141414; --warn-ink:#8a6a10; --warn-bg:#faf0d0; --warn-line:#e8d8a8; }
+  body.t-punk button, body.t-punk input, body.t-punk .dd-menu, body.t-punk dialog { border-radius:0; }
+  body.t-punk button { box-shadow:3px 3px 0 rgba(0,0,0,.75); text-transform:uppercase; letter-spacing:.04em; }
+  body.t-rockabilly { --bg:#f7eeda; --card:#fffaf0; --ink:#2b1d12; --muted:#8a7a63; --accent:#c1121f; --accent-soft:#ffe9d9; --green:#0a7d24; --red:#c1121f; --border:#e2d4b8; --radius:14px; --font:Georgia,"Palatino Linotype",serif; --soft:#f3e8d2; --soft2:#f0e4cc; --soft3:#f3e8d2; --red-soft:#f2d2d4; --dot:#c9bda4; --toast-bg:#2b1d12; --warn-ink:#8a6a20; --warn-bg:#fdf3d8; --warn-line:#eadfb2; }
+  body.t-metal { --bg:#0b0709; --card:#17100f; --ink:#f4e6d4; --muted:#9aa0ad; --accent:#ff5a1f; --accent-soft:#2e1a14; --green:#6fd38b; --red:#c81e2e; --border:#3a2b24; --radius:4px; --font:"Arial Black",Impact,Arial,sans-serif; --soft:#241a17; --soft2:#221915; --soft3:#241a17; --red-soft:#43201f; --dot:#4a4048; --toast-bg:#241a17; --warn-ink:#e0a34c; --warn-bg:#33281c; --warn-line:#54402a; }
+  body.t-metal button { text-transform:uppercase; letter-spacing:.06em; }
+  body.t-anime { --bg:#fdeef4; --card:#fff; --ink:#3d2c44; --muted:#9a8aa0; --accent:#ff7eb6; --accent-soft:#fff0f6; --green:#2fa77c; --red:#ff6b81; --border:#ffd9e8; --radius:20px; --font:"Segoe UI",Arial,sans-serif; --soft:#fff4f8; --soft2:#fdf1f5; --soft3:#fff4f8; --red-soft:#ffd9e8; --dot:#d8b6c6; --toast-bg:#3d2c44; --warn-ink:#b3742a; --warn-bg:#fff6e0; --warn-line:#f0dcb4; }
+  body.t-cyber { --bg:#0a0a10; --card:#12121c; --ink:#e8e6f0; --muted:#8a86a0; --accent:#f9f871; --accent-soft:#13202b; --green:#00f0ff; --red:#ff2a6d; --border:#2a2a3c; --radius:0px; --font:"Cascadia Code",Consolas,"Courier New",monospace; --soft:#14141f; --soft2:#14141f; --soft3:#131319; --red-soft:#3a1c2a; --dot:#565065; --toast-bg:#14141f; --warn-ink:#f0d47a; --warn-bg:#221f12; --warn-line:#4a4028; }
+  body.t-cyber button, body.t-cyber input, body.t-cyber .dd-menu, body.t-cyber dialog, body.t-cyber .tbl { border-radius:0; }
+  body.t-cyber button { text-transform:uppercase; letter-spacing:.08em; }
+  body.t-min { --bg:#fff; --card:#fff; --ink:#111; --muted:#8a8a8a; --accent:#2456f0; --accent-soft:#f6f7f9; --green:#0a7d4f; --red:#c23434; --border:#e8e8e8; --radius:12px; --font:Inter,-apple-system,"Segoe UI",Arial,sans-serif; --soft:#f6f7f9; --soft2:#f2f2f2; --soft3:#f6f7f9; --red-soft:#f5d8d8; --dot:#c8c8c8; --toast-bg:#111; --warn-ink:#8a6a1e; --warn-bg:#faf4e4; --warn-line:#ead9ae; }
+  body.t-mac { --bg:#efe7d5; --card:#f7f0e0; --ink:#17130e; --muted:#7d715c; --accent:#1c1712; --accent-soft:#f3ead9; --green:#3f6b3a; --red:#9c3d2e; --border:#cfc3a8; --radius:8px; --font:Georgia,"Palatino Linotype",serif; --soft:#ece2cc; --soft2:#e8decb; --soft3:#ece2cc; --red-soft:#e5c9bd; --dot:#b3a68c; --toast-bg:#17130e; --warn-ink:#8a6a2a; --warn-bg:#f6efda; --warn-line:#e8dcb8; }
+  body.t-mac button { background:#1c1712; color:#f7f0e0; }
+  body.t-mac button.danger-ghost { background:transparent; color:var(--red); border:1px solid var(--red-soft); }
+  body.t-mac .tab.on { background:#1c1712; color:#f7f0e0; }
+  body.t-mac .dd-mi:hover { background:#e7dcbd; color:#17130e; }
+  body.t-mac .bm-name { font-family:"Segoe Script","Brush Script MT","Comic Sans MS",cursive; font-size:19px; letter-spacing:.02em; color:#17130e; }
+  body.t-mac .bm-sub { font-family:Arial,sans-serif; font-style:normal; font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:#7d715c; }
+  body.t-war { --bg:#1b1f24; --card:#232930; --ink:#e8e6df; --muted:#8b929c; --accent:#f2994a; --accent-soft:#2b241a; --green:#7fb069; --red:#d94f4f; --border:#3a4148; --radius:3px; --font:"Segoe UI",Arial,sans-serif; --soft:#262c33; --soft2:#242a30; --soft3:#262c33; --red-soft:#4a2a26; --dot:#565e68; --toast-bg:#232930; --warn-ink:#d9a24a; --warn-bg:#2e2817; --warn-line:#4a3f22; }
+  body.t-war button { text-transform:uppercase; letter-spacing:.06em; }
+
+  /* лого-полосы тем Fleetwood Mac и War Thunder */
+  .brand { display: none; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: calc(var(--radius) / 1.5); margin-bottom: 12px; }
+  body.t-mac .band-mac, body.t-war .band-war { display: flex; }
+  .vinyl45 { width: 34px; height: 34px; border-radius: 50%; flex: none; position: relative;
+    background: radial-gradient(circle at 50% 50%, #d9a24a 0 6px, #17130e 6px 8px, repeating-radial-gradient(circle at 50% 50%, #0c0906 0 2px, #221a12 2px 3px));
+    border: 1px solid #4a3a2a; animation: spin8 8s linear infinite; }
+  .vinyl45::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #17130e; }
+  @keyframes spin8 { to { transform: rotate(360deg); } }
+  .bm-name { display: block; font-size: 15px; font-weight: bold; letter-spacing: .3em; text-transform: uppercase; color: var(--accent); }
+  .bm-sub { display: block; font-size: 11.5px; font-style: italic; color: var(--muted); margin-top: 2px; }
+  .reticle { width: 34px; height: 34px; border-radius: 50%; flex: none; position: relative; border: 2px solid var(--accent); box-shadow: 0 0 8px rgba(242,153,74,.35); }
+  .reticle::before, .reticle::after { content: ""; position: absolute; background: var(--accent); }
+  .reticle::before { left: 50%; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; }
+  .reticle::after { top: 50%; left: -4px; right: -4px; height: 2px; margin-top: -1px; }
+  .reticle .ctr { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--accent); }
+  .bw-name { display: block; font-size: 15px; font-weight: bold; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); }
+  .bw-sub { display: block; font-size: 11px; letter-spacing: .14em; color: var(--muted); margin-top: 2px; text-transform: uppercase; }
+
+  /* выбор темы */
+  .theme-swatch { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.25); display: inline-block; vertical-align: -2px; margin-right: 2px; }
+  .tm-item .theme-swatch { width: 16px; height: 16px; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); padding: 16px; padding-bottom: 40px; }
+  body { font-family: var(--font); background: var(--bg); color: var(--ink); padding: 16px; padding-bottom: 40px; }
   .wrap { max-width: 1080px; margin: 0 auto; }
   header.app { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
   header.app h1 { font-size: 22px; font-weight: 700; }
@@ -24,19 +71,19 @@
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   input[type="text"], input[type="number"], input[type="date"], select {
     border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 14px;
-    background: #fff; color: var(--ink); outline: none; min-width: 0;
+    background: var(--card); color: var(--ink); outline: none; min-width: 0;
   }
   input:focus, select:focus { border-color: var(--accent); }
   button { border: none; border-radius: 10px; padding: 9px 15px; font-size: 14px; font-weight: 600; cursor: pointer; background: var(--accent); color: #fff; transition: filter .15s ease; }
   button:hover { filter: brightness(1.08); }
-  button.ghost { background: #eef0f4; color: var(--ink); }
-  button.danger-ghost { background: transparent; color: var(--red); border: 1px solid #f1c9c9; }
+  button.ghost { background: var(--soft); color: var(--ink); }
+  button.danger-ghost { background: transparent; color: var(--red); border: 1px solid var(--red-soft); }
   button.small { padding: 5px 10px; font-size: 12px; font-weight: 500; }
   .muted { color: var(--muted); font-size: 13px; }
   .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
   .tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 4px; }
   .tbl th { text-align: left; color: var(--muted); font-weight: 600; padding: 6px 6px; border-bottom: 1px solid var(--border); white-space: normal; vertical-align: bottom; }
-  .tbl td { padding: 7px 6px; border-bottom: 1px solid #f1f2f6; vertical-align: top; }
+  .tbl td { padding: 7px 6px; border-bottom: 1px solid var(--soft2); vertical-align: top; }
   .tbl tr:last-child td { border-bottom: none; }
   .tbl .num { text-align: right; white-space: nowrap; }
   .tbl th.num { white-space: normal; }
@@ -55,7 +102,7 @@
   .dd-mi:hover .hint { color: var(--accent); }
   .dd-label { font-size: 10.5px; color: var(--muted); padding: 7px 10px 2px; text-transform: uppercase; letter-spacing: .04em; }
   .dd-sep { border-top: 1px solid var(--border); margin: 5px 8px; }
-  .dd-dot { width: 8px; height: 8px; border-radius: 50%; background: #c7cbd4; display: inline-block; margin-right: 2px; flex: none; }
+  .dd-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dot); display: inline-block; margin-right: 2px; flex: none; }
   .dd-dot.ok { background: var(--green); }
   .dd-mi .hint.ok { color: var(--green); }
   .dd-mi .hint.off { color: var(--muted); }
@@ -111,7 +158,7 @@
   .crew-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; }
   .crew-box .head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
   .crew-box .head input { font-weight: 700; }
-  .check-line { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid #f1f2f6; font-size: 14px; }
+  .check-line { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--soft2); font-size: 14px; }
   .check-line:first-child { border-top: none; }
   .ok { color: var(--green); font-weight: 700; }
   .bad { color: var(--red); font-weight: 700; }
@@ -125,9 +172,9 @@
   .dlg-head { padding: 16px 16px 0; font-size: 17px; font-weight: 700; }
   .dlg-body { padding: 12px 16px 16px; display: grid; gap: 10px; }
   .dlg-foot { padding: 0 16px 16px; display: flex; justify-content: flex-end; gap: 8px; }
-  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #2c3040; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 50; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--toast-bg); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 50; }
   .toast.show { opacity: 1; }
-  .warn-box { color: #b7791f; background: #fdf6e3; border: 1px solid #f2e2b5; border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-top: 8px; }
+  .warn-box { color: var(--warn-ink); background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-top: 8px; }
   .pill { font-size: 12px; border-radius: 999px; padding: 2px 9px; background: #f1f2f6; color: var(--muted); }
   .card h2 { cursor: pointer; user-select: none; }
   .card h2::before { content: "▾"; color: var(--muted); font-size: 12px; }
@@ -143,7 +190,7 @@
   .shop-bar i { display: block; height: 100%; background: var(--green); }
   .shop-sec { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
   .shop-sec-h { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; margin-bottom: 4px; }
-  .shop-item { display: flex; gap: 8px; align-items: center; padding: 4px 0; flex-wrap: wrap; border-bottom: 1px solid #f0f1f6; }
+  .shop-item { display: flex; gap: 8px; align-items: center; padding: 4px 0; flex-wrap: wrap; border-bottom: 1px solid var(--soft3); }
   .shop-item:nth-last-of-type(2) { border-bottom: none; }
   .shop-sec-h { padding-bottom: 4px; border-bottom: 1px solid var(--border); }
   .shop-item input[type=checkbox] { width: 15px; height: 15px; flex: none; margin: 0; }
@@ -169,6 +216,14 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="brand band-mac">
+    <span class="vinyl45"></span>
+    <div><span class="bm-name">Fleetwood Mac</span><span class="bm-sub">Rumours · 1977 · on tour</span></div>
+  </div>
+  <div class="brand band-war">
+    <span class="reticle"><span class="ctr"></span></span>
+    <div><span class="bw-name">War Thunder</span><span class="bw-sub">ground forces · air forces · fleet</span></div>
+  </div>
   <header class="app">
     <div>
       <h1>Учёт затрат на выезд</h1>
@@ -176,6 +231,28 @@
     </div>
     <div class="row">
       <input id="tripName" type="text" placeholder="Название поездки" style="max-width:220px">
+      <div class="dd" id="ddTheme">
+        <button class="ghost small dd-btn" id="btnThemeMenu" aria-haspopup="true" aria-expanded="false"><span class="theme-swatch" id="themeSwatch"></span><span id="themeName">Стандартная</span> <span class="dd-caret">▾</span></button>
+        <div class="dd-menu" id="themeMenu" role="menu">
+          <div class="dd-label">Основное</div>
+          <button class="dd-mi tm-item" data-theme="" data-name="Стандартная"><span class="theme-swatch" style="background:linear-gradient(135deg,#fff,#4f6ef7)"></span>Стандартная<span class="hint">как было</span></button>
+          <div class="dd-sep"></div>
+          <div class="dd-label">Рок</div>
+          <button class="dd-mi tm-item" data-theme="t-rock" data-name="Рок-н-ролл"><span class="theme-swatch" style="background:linear-gradient(135deg,#141114,#e63946)"></span>Рок-н-ролл<span class="hint">винил и афиши</span></button>
+          <button class="dd-mi tm-item" data-theme="t-punk" data-name="Панк"><span class="theme-swatch" style="background:linear-gradient(135deg,#f1ede4,#d1001e)"></span>Панк<span class="hint">DIY-зин</span></button>
+          <button class="dd-mi tm-item" data-theme="t-rockabilly" data-name="Рокабилли"><span class="theme-swatch" style="background:linear-gradient(135deg,#f7eeda,#c1121f)"></span>Рокабилли<span class="hint">50-е, джукбокс</span></button>
+          <button class="dd-mi tm-item" data-theme="t-metal" data-name="Хеви-метал"><span class="theme-swatch" style="background:linear-gradient(135deg,#0b0709,#ff5a1f)"></span>Хеви-метал<span class="hint">пламя и сталь</span></button>
+          <div class="dd-sep"></div>
+          <div class="dd-label">Другое</div>
+          <button class="dd-mi tm-item" data-theme="t-anime" data-name="Аниме"><span class="theme-swatch" style="background:linear-gradient(135deg,#fdeef4,#6ec6ff)"></span>Аниме<span class="hint">сакура</span></button>
+          <button class="dd-mi tm-item" data-theme="t-cyber" data-name="Киберпанк 2077"><span class="theme-swatch" style="background:linear-gradient(135deg,#0a0a10,#f9f871)"></span>Киберпанк 2077<span class="hint">неон</span></button>
+          <button class="dd-mi tm-item" data-theme="t-min" data-name="Минимализм"><span class="theme-swatch" style="background:linear-gradient(135deg,#fff,#2456f0)"></span>Минимализм<span class="hint">тишина</span></button>
+          <div class="dd-sep"></div>
+          <div class="dd-label">По мотивам</div>
+          <button class="dd-mi tm-item" data-theme="t-mac" data-name="Fleetwood Mac"><span class="theme-swatch" style="background:linear-gradient(135deg,#efe7d5,#17130e)"></span>Fleetwood Mac<span class="hint">Rumours</span></button>
+          <button class="dd-mi tm-item" data-theme="t-war" data-name="War Thunder"><span class="theme-swatch" style="background:linear-gradient(135deg,#1b1f24,#f2994a)"></span>War Thunder<span class="hint">сталь и олива</span></button>
+        </div>
+      </div>
       <button class="ghost small" id="btnArchive">Архив поездок</button>
       <div class="dd" id="ddData">
         <button class="ghost small" id="btnDataMenu" aria-haspopup="true" aria-expanded="false">Данные <span class="dd-caret">▾</span></button>
@@ -2953,10 +3030,47 @@ function ddBind(ddId, btnId) {
 }
 ddBind("ddData", "btnDataMenu");
 ddBind("ddSync", "btnSyncMenu");
+ddBind("ddTheme", "btnThemeMenu");
 document.addEventListener("click", e => {
   document.querySelectorAll(".dd.open").forEach(x => { if (!x.contains(e.target)) ddClose(x, x.querySelector(".dd-btn")); });
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".dd.open").forEach(x => ddClose(x, x.querySelector(".dd-btn"))); });
+
+/* ===== Выбор темы оформления ===== */
+const THEME_KEY = "trip-expenses-theme-v1";
+const THEMES = {
+  "": ["Стандартная", "linear-gradient(135deg,#fff,#4f6ef7)"],
+  "t-rock": ["Рок-н-ролл", "linear-gradient(135deg,#141114,#e63946)"],
+  "t-punk": ["Панк", "linear-gradient(135deg,#f1ede4,#d1001e)"],
+  "t-rockabilly": ["Рокабилли", "linear-gradient(135deg,#f7eeda,#c1121f)"],
+  "t-metal": ["Хеви-метал", "linear-gradient(135deg,#0b0709,#ff5a1f)"],
+  "t-anime": ["Аниме", "linear-gradient(135deg,#fdeef4,#6ec6ff)"],
+  "t-cyber": ["Киберпанк 2077", "linear-gradient(135deg,#0a0a10,#f9f871)"],
+  "t-min": ["Минимализм", "linear-gradient(135deg,#fff,#2456f0)"],
+  "t-mac": ["Fleetwood Mac", "linear-gradient(135deg,#efe7d5,#17130e)"],
+  "t-war": ["War Thunder", "linear-gradient(135deg,#1b1f24,#f2994a)"]
+};
+function themeApply(id) {
+  const t = THEMES[id] ? id : "";
+  Array.from(document.body.classList).filter(c => c.startsWith("t-")).forEach(c => document.body.classList.remove(c));
+  if (t) document.body.classList.add(t);
+  const info = THEMES[t];
+  const nm = document.getElementById("themeName");
+  const sw = document.getElementById("themeSwatch");
+  if (nm) nm.textContent = info[0];
+  if (sw) sw.style.background = info[1];
+  document.querySelectorAll(".tm-item").forEach(x => x.classList.toggle("on", x.dataset.theme === t));
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+}
+(function themeBoot() {
+  let saved = "";
+  try { saved = localStorage.getItem(THEME_KEY) || ""; } catch (e) {}
+  themeApply(saved);
+})();
+document.getElementById("themeMenu").addEventListener("click", e => {
+  const it = e.target.closest(".tm-item");
+  if (it) themeApply(it.dataset.theme);
+});
 
 /* Архив поездок */
 document.getElementById("btnArchive").addEventListener("click", () => {
