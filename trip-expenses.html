@@ -38,12 +38,94 @@
   body.t-war { --bg:#1b1f24; --card:#232930; --ink:#e8e6df; --muted:#8b929c; --accent:#f2994a; --accent-soft:#2b241a; --green:#7fb069; --red:#d94f4f; --border:#3a4148; --radius:3px; --font:"Segoe UI",Arial,sans-serif; --soft:#262c33; --soft2:#242a30; --soft3:#262c33; --red-soft:#4a2a26; --dot:#565e68; --toast-bg:#232930; --warn-ink:#d9a24a; --warn-bg:#2e2817; --warn-line:#4a3f22; }
   body.t-war button { text-transform:uppercase; letter-spacing:.06em; }
 
+  /* ===== Декор тем — узнаваемые детали из макетов ===== */
+  /* Рок: свет софита и красная подсветка плашек */
+  body.t-rock { background: radial-gradient(1100px 420px at 78% -120px, rgba(230,57,70,.16), transparent 65%), #141114; }
+  body.t-rock header.app h1 { letter-spacing: .04em; }
+  body.t-rock .tab.on { box-shadow: 0 0 14px rgba(230,57,70,.35); }
+  body.t-rock .stat { border-top: 2px solid var(--accent); }
+
+  /* Панк: жёсткие рамки, ксерокс-тени, рваные акценты */
+  body.t-punk .card, body.t-punk .stat, body.t-punk dialog { border: 2.5px solid var(--ink); box-shadow: 4px 4px 0 rgba(0,0,0,.7); }
+  body.t-punk .dd-menu { border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+  body.t-punk .dd-sep { border-top: 2px dashed var(--ink); }
+  body.t-punk .dd-label { color: var(--accent); letter-spacing: .3em; }
+  body.t-punk header.app h1 { text-transform: uppercase; letter-spacing: .02em; }
+  body.t-punk .tabs .tab { transform: rotate(-.5deg); }
+  body.t-punk .tabs .tab:nth-child(2n) { transform: rotate(.7deg); }
+  body.t-punk .tab.on { box-shadow: 3px 3px 0 var(--ink); }
+  body.t-punk .tbl td { border-bottom: 1.5px solid rgba(20,20,20,.25); }
+  body.t-punk .card h2, body.t-punk .dd-mi { letter-spacing: .03em; }
+
+  /* Рокабилли: надпись «сосисочной» вывески и шахматная лента под шапкой */
+  body.t-rockabilly header.app h1 { font-family: "Brush Script MT", "Segoe Script", cursive; font-size: 32px; font-weight: 400; color: var(--accent); }
+  body.t-rockabilly header.app .sub { font-style: italic; }
+  body.t-rockabilly header.app::after { content: ""; display: block; width: 100%; height: 14px; margin-top: 12px;
+    border: 2px solid var(--ink); border-radius: 4px;
+    background: conic-gradient(#1a1a1a 90deg, #f7eeda 90deg 180deg, #1a1a1a 180deg 270deg, #f7eeda 270deg) 0 0/28px 28px; }
+  body.t-rockabilly .tab.on { background: #166e6b; color: #fff; }
+  body.t-rockabilly .tab.on::before { content: "♪ "; }
+  body.t-rockabilly .dd-sep { border-top: 2px dashed var(--border); }
+  body.t-rockabilly .stat, body.t-rockabilly .card { border: 2.5px solid var(--ink); }
+
+  /* Хеви-метал: свечение, огонь, металл без мягкости */
+  body.t-metal header.app h1 { color: var(--accent); text-transform: uppercase; letter-spacing: .08em; text-shadow: 0 0 18px rgba(255,90,31,.55), 3px 3px 0 #000; }
+  body.t-metal .tabs .tab.on { border-bottom: 2px solid var(--accent); }
+  body.t-metal .tabs .tab.on::before { content: "⚡ "; font-size: 11px; }
+  body.t-metal .stat { background: linear-gradient(180deg, #1d1310, #140d0c); border: 2px solid var(--border); border-top: 3px solid var(--accent); }
+  body.t-metal .stat .v { text-shadow: 0 0 14px rgba(255,90,31,.35); }
+  body.t-metal .stat.pos .v { text-shadow: 0 0 14px rgba(111,211,139,.45); }
+  body.t-metal .stat.neg .v { text-shadow: 0 0 14px rgba(200,30,46,.5); }
+  body.t-metal .dd-menu { border: 1.5px solid var(--accent); box-shadow: 0 0 26px rgba(255,90,31,.25); }
+  body.t-metal .card h2 { letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+
+  /* Киберпанк: сканлайны, срезанные углы, глитч заголовка */
+  body.t-cyber::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 999;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; }
+  body.t-cyber .card, body.t-cyber .stat, body.t-cyber .dd-menu, body.t-cyber dialog {
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
+  body.t-cyber header.app h1 { color: var(--accent); text-transform: uppercase; letter-spacing: .06em; position: relative; display: inline-block; }
+  body.t-cyber header.app h1::before, body.t-cyber header.app h1::after { content: attr(data-t); position: absolute; inset: 0; overflow: hidden; }
+  body.t-cyber header.app h1::before { color: #ff2a6d; transform: translate(-2px,-1px); clip-path: polygon(0 20%, 100% 20%, 100% 45%, 0 45%); opacity: .8; animation: gl1 3.2s infinite steps(1); }
+  body.t-cyber header.app h1::after { color: #00f0ff; transform: translate(2px,1px); clip-path: polygon(0 60%, 100% 60%, 100% 82%, 0 82%); opacity: .8; animation: gl2 2.7s infinite steps(1); }
+  @keyframes gl1 { 0%,92% { transform: translate(-2px,-1px); } 94% { transform: translate(4px,2px); } 96% { transform: translate(-6px,0); } 98% { transform: translate(2px,-2px); } }
+  @keyframes gl2 { 0%,90% { transform: translate(2px,1px); } 93% { transform: translate(-4px,-2px); } 97% { transform: translate(5px,2px); } }
+  body.t-cyber .tab.on { background: var(--accent); color: #111; border-color: var(--accent); }
+  body.t-cyber .tab.on::before { content: ">_ "; font-size: 11px; }
+  body.t-cyber .card h2 { font-size: 12px; letter-spacing: .25em; text-transform: uppercase; color: var(--red); }
+  body.t-cyber .card h2::before { content: "// "; color: var(--muted); }
+
+  /* Аниме: лепестки сакуры и мягкие тени */
+  body.t-anime::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(255,126,182,.35) 0 3px, transparent 4px),
+      radial-gradient(circle at 78% 8%, rgba(255,126,182,.28) 0 2.5px, transparent 3.5px),
+      radial-gradient(circle at 88% 42%, rgba(255,126,182,.3) 0 3px, transparent 4px),
+      radial-gradient(circle at 22% 62%, rgba(255,126,182,.25) 0 2.5px, transparent 3.5px),
+      radial-gradient(circle at 62% 84%, rgba(255,126,182,.3) 0 3px, transparent 4px),
+      radial-gradient(circle at 40% 32%, rgba(255,126,182,.2) 0 2px, transparent 3px),
+      radial-gradient(circle at 6% 86%, rgba(255,126,182,.28) 0 3px, transparent 4px),
+      radial-gradient(circle at 95% 78%, rgba(255,126,182,.24) 0 2.5px, transparent 3.5px); }
+  body.t-anime .stat { box-shadow: 0 6px 18px rgba(255,126,182,.14); }
+
+  /* War Thunder: оперение углов, приборная чёткость */
+  body.t-war .card, body.t-war .stat, body.t-war .dd-menu, body.t-war dialog {
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+  body.t-war header.app h1 { letter-spacing: .12em; text-transform: uppercase; font-size: 20px; }
+  body.t-war .tabs .tab.on { background: var(--accent); color: #111; }
+  body.t-war .stat .k { letter-spacing: .2em; text-transform: uppercase; font-size: 10.5px; }
+
+  /* Fleetwood Mac: тонкие чёрные линейки как на развороте пластинки */
+  body.t-mac .card, body.t-mac .stat { border: 1px solid #17130e; }
+  body.t-mac .card h2 { font-weight: normal; letter-spacing: .2em; text-transform: uppercase; font-size: 13px; }
+  body.t-mac .dd-sep { border-top: 1px solid #17130e; }
+
   /* лого-полосы тем Fleetwood Mac и War Thunder */
   .brand { display: none; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: calc(var(--radius) / 1.5); margin-bottom: 12px; }
   body.t-mac .band-mac, body.t-war .band-war { display: flex; }
-  .vinyl45 { width: 34px; height: 34px; border-radius: 50%; flex: none; position: relative;
-    background: radial-gradient(circle at 50% 50%, #d9a24a 0 6px, #17130e 6px 8px, repeating-radial-gradient(circle at 50% 50%, #0c0906 0 2px, #221a12 2px 3px));
-    border: 1px solid #4a3a2a; animation: spin8 8s linear infinite; }
+  .vinyl45 { width: 38px; height: 38px; border-radius: 50%; flex: none; position: relative;
+    background: radial-gradient(circle at 50% 50%, #f0c36a 0 9px, #d9a24a 9px 10px, #17130e 10px 12px, repeating-radial-gradient(circle at 50% 50%, #0c0906 0 2px, #2e241b 2px 3.5px));
+    border: 1px solid #6b5238; box-shadow: inset 0 0 8px rgba(0,0,0,.65), 0 1px 2px rgba(23,19,14,.35); animation: spin8 8s linear infinite; }
   .vinyl45::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #17130e; }
   @keyframes spin8 { to { transform: rotate(360deg); } }
   .bm-name { display: block; font-size: 15px; font-weight: bold; letter-spacing: .3em; text-transform: uppercase; color: var(--accent); }
@@ -226,7 +308,7 @@
   </div>
   <header class="app">
     <div>
-      <h1>Учёт затрат на выезд</h1>
+      <h1 data-t="Учёт затрат на выезд">Учёт затрат на выезд</h1>
       <div class="sub">Проживание, общий котёл и дорога — в одном месте</div>
     </div>
     <div class="row">
