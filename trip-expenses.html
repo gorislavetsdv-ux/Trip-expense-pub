@@ -31,19 +31,150 @@
   body.t-mac { --bg:#efe7d5; --card:#f7f0e0; --ink:#17130e; --muted:#7d715c; --accent:#1c1712; --accent-soft:#f3ead9; --green:#3f6b3a; --red:#9c3d2e; --border:#cfc3a8; --radius:8px; --font:Georgia,"Palatino Linotype",serif; --soft:#ece2cc; --soft2:#e8decb; --soft3:#ece2cc; --red-soft:#e5c9bd; --dot:#b3a68c; --toast-bg:#17130e; --warn-ink:#8a6a2a; --warn-bg:#f6efda; --warn-line:#e8dcb8; }
   body.t-mac button { background:#1c1712; color:#f7f0e0; }
   body.t-mac button.danger-ghost { background:transparent; color:var(--red); border:1px solid var(--red-soft); }
-  body.t-mac .tab.on { background:#1c1712; color:#f7f0e0; }
+  body.t-mac .tabs button.on { background:#1c1712; color:#f7f0e0; }
   body.t-mac .dd-mi:hover { background:#e7dcbd; color:#17130e; }
   body.t-mac .bm-name { font-family:"Segoe Script","Brush Script MT","Comic Sans MS",cursive; font-size:19px; letter-spacing:.02em; color:#17130e; }
   body.t-mac .bm-sub { font-family:Arial,sans-serif; font-style:normal; font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:#7d715c; }
   body.t-war { --bg:#1b1f24; --card:#232930; --ink:#e8e6df; --muted:#8b929c; --accent:#f2994a; --accent-soft:#2b241a; --green:#7fb069; --red:#d94f4f; --border:#3a4148; --radius:3px; --font:"Segoe UI",Arial,sans-serif; --soft:#262c33; --soft2:#242a30; --soft3:#262c33; --red-soft:#4a2a26; --dot:#565e68; --toast-bg:#232930; --warn-ink:#d9a24a; --warn-bg:#2e2817; --warn-line:#4a3f22; }
   body.t-war button { text-transform:uppercase; letter-spacing:.06em; }
 
+  /* ===== Темы оформления (выбор: меню «Тема ▾» в шапке, запоминается) ===== */
+  body.t-rock { --bg:#141114; --card:#1d1820; --ink:#f2ead9; --muted:#a89b8c; --accent:#e63946; --accent-soft:#352227; --green:#57cc99; --red:#e63946; --border:#3a3140; --radius:8px; --font:Georgia,"Times New Roman",serif; --soft:#26202b; --soft2:#262028; --soft3:#241e26; --red-soft:#4a2028; --dot:#4a4152; --toast-bg:#2a232e; --warn-ink:#d9a24a; --warn-bg:#33281c; --warn-line:#54402a; }
+
+  /* ===== Декор тем: детали из макетов (восстановлено) ===== */
+  
+
+  /* ===== Декор тем — узнаваемые детали из макетов ===== */
+  /* Рок: свет софита и красная подсветка плашек */
+  body.t-rock { background: radial-gradient(1100px 420px at 78% -120px, rgba(230,57,70,.16), transparent 65%), #141114; }
+  body.t-rock header.app h1 { letter-spacing: .04em; }
+  
+  body.t-punk header.app h1 { text-transform: uppercase; letter-spacing: .02em; }
+  body.t-punk .tabs button { transform: rotate(-.5deg); }
+  
+
+  /* Рокабилли: надпись «сосисочной» вывески и шахматная лента под шапкой */
+  body.t-rockabilly header.app h1 { font-family: "Brush Script MT", "Segoe Script", cursive; font-size: 32px; font-weight: 400; color: var(--accent); }
+  body.t-rockabilly header.app .sub { font-style: italic; }
+  
+
+  /* Хеви-метал: свечение, огонь, металл без мягкости */
+  body.t-metal header.app h1 { color: var(--accent); text-transform: uppercase; letter-spacing: .08em; text-shadow: 0 0 18px rgba(255,90,31,.55), 3px 3px 0 #000; }
+  body.t-metal .tabs button.on { border-bottom: 2px solid var(--accent); }
+  
+  body.t-cyber header.app h1 { color: var(--accent); text-transform: uppercase; letter-spacing: .06em; position: relative; display: inline-block; }
+  body.t-cyber header.app h1::before, body.t-cyber header.app h1::after { content: attr(data-t); position: absolute; inset: 0; overflow: hidden; }
+  
+  body.t-war header.app h1 { letter-spacing: .12em; text-transform: uppercase; font-size: 20px; }
+  body.t-war .tabs button.on { background: var(--accent); color: #111; }
+  body.t-rock header.app h1 { letter-spacing: .04em; }
+
+  /* ===== Шрифты заголовков: рок-группа и по мотивам ===== */
+  body.t-rock header.app h1 { font-family: "RocknRoll One", Georgia, serif; letter-spacing: .02em; }
+  body.t-rock .tabs button.on { box-shadow: 0 0 14px rgba(230,57,70,.35); }
+  body.t-rock .stat { border-top: 2px solid var(--accent); }
+
+  /* Панк: жёсткие рамки, ксерокс-тени, рваные акценты */
+  body.t-punk .card, body.t-punk .stat, body.t-punk dialog { border: 2.5px solid var(--ink); box-shadow: 4px 4px 0 rgba(0,0,0,.7); }
+  body.t-punk .dd-menu { border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+  body.t-punk .dd-sep { border-top: 2px dashed var(--ink); }
+  body.t-punk .dd-label { color: var(--accent); letter-spacing: .3em; }
+  body.t-punk header.app h1 { font-family: "RussianPunk", Georgia, serif; }
+  body.t-punk .tabs button { transform: rotate(-.5deg); }
+  body.t-punk .tabs button:nth-child(2n) { transform: rotate(.7deg); }
+  body.t-punk .tabs button.on { box-shadow: 3px 3px 0 var(--ink); }
+  body.t-punk .tbl td { border-bottom: 1.5px solid rgba(20,20,20,.25); }
+  body.t-punk .card h2, body.t-punk .dd-mi { letter-spacing: .03em; }
+  body.t-rockabilly header.app h1 { font-family: "Pacifico", Georgia, serif; }
+  body.t-rockabilly header.app .sub { font-style: italic; }
+  body.t-rockabilly header.app::after { content: ""; display: block; width: 100%; height: 14px; margin-top: 12px;
+    border: 2px solid var(--ink); border-radius: 4px;
+    background: conic-gradient(#1a1a1a 90deg, #f7eeda 90deg 180deg, #1a1a1a 180deg 270deg, #f7eeda 270deg) 0 0/28px 28px; }
+  body.t-rockabilly .tabs button.on { background: #166e6b; color: #fff; }
+  body.t-rockabilly .tabs button.on::before { content: "♪ "; }
+  body.t-rockabilly .dd-sep { border-top: 2px dashed var(--border); }
+  body.t-rockabilly .stat, body.t-rockabilly .card { border: 2.5px solid var(--ink); }
+  body.t-metal header.app h1 { font-family: "Metal Lord", "Arial Black", sans-serif; letter-spacing: .04em; }
+  body.t-metal .tabs button.on { border-bottom: 2px solid var(--accent); }
+  body.t-metal .tabs button.on::before { content: "⚡ "; font-size: 11px; }
+  body.t-metal .stat { background: linear-gradient(180deg, #1d1310, #140d0c); border: 2px solid var(--border); border-top: 3px solid var(--accent); }
+  body.t-metal .stat .v { text-shadow: 0 0 14px rgba(255,90,31,.35); }
+  body.t-metal .stat.pos .v { text-shadow: 0 0 14px rgba(111,211,139,.45); }
+  body.t-metal .stat.neg .v { text-shadow: 0 0 14px rgba(200,30,46,.5); }
+  body.t-metal .dd-menu { border: 1.5px solid var(--accent); box-shadow: 0 0 26px rgba(255,90,31,.25); }
+  body.t-metal .card h2 { letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+
+  /* Киберпанк: сканлайны, срезанные углы, глитч заголовка */
+  body.t-cyber::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 999;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; }
+  body.t-cyber .card, body.t-cyber .stat, body.t-cyber .dd-menu, body.t-cyber dialog {
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
+  body.t-cyber header.app h1 { font-family: "Cyberpunk","Cascadia Code",Consolas,monospace; letter-spacing: .08em; }
+  body.t-cyber header.app h1::before, body.t-cyber header.app h1::after { content: attr(data-t); position: absolute; inset: 0; overflow: hidden; }
+  body.t-cyber header.app h1::before { color: #ff2a6d; transform: translate(-2px,-1px); clip-path: polygon(0 20%, 100% 20%, 100% 45%, 0 45%); opacity: .8; animation: gl1 3.2s infinite steps(1); }
+  body.t-cyber header.app h1::after { color: #00f0ff; transform: translate(2px,1px); clip-path: polygon(0 60%, 100% 60%, 100% 82%, 0 82%); opacity: .8; animation: gl2 2.7s infinite steps(1); }
+  @keyframes gl1 { 0%,92% { transform: translate(-2px,-1px); } 94% { transform: translate(4px,2px); } 96% { transform: translate(-6px,0); } 98% { transform: translate(2px,-2px); } }
+  @keyframes gl2 { 0%,90% { transform: translate(2px,1px); } 93% { transform: translate(-4px,-2px); } 97% { transform: translate(5px,2px); } }
+  body.t-cyber .tabs button.on { background: var(--card); color: var(--green); text-shadow: 0 0 8px rgba(0,240,255,.45); box-shadow: inset 0 0 0 1px var(--green), 0 0 14px rgba(0,240,255,.22); }
+  body.t-cyber .tabs button.on::before { content: ">_ "; font-size: 11px; }
+  /* Киберпанк: обычные кнопки в стиле активной вкладки — тёмный фон, бирюзовый текст, свечение */
+  body.t-cyber button:not(.tabs button):not(.dd-mi):not(.ghost):not(.danger-ghost) { background: var(--card); color: var(--green); text-shadow: 0 0 6px rgba(0,240,255,.35); box-shadow: inset 0 0 0 1px var(--green), 0 0 14px rgba(0,240,255,.22); }
+  body.t-cyber .tabs { padding: 10px; margin: -10px -10px 4px; }
+  body.t-cyber .card h2 { font-size: 12px; letter-spacing: .25em; text-transform: uppercase; color: var(--red); }
+  body.t-cyber .card h2::before { content: "// "; color: var(--muted); }
+
+  /* Аниме: лепестки сакуры и мягкие тени */
+  body.t-anime::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(255,126,182,.35) 0 3px, transparent 4px),
+      radial-gradient(circle at 78% 8%, rgba(255,126,182,.28) 0 2.5px, transparent 3.5px),
+      radial-gradient(circle at 88% 42%, rgba(255,126,182,.3) 0 3px, transparent 4px),
+      radial-gradient(circle at 22% 62%, rgba(255,126,182,.25) 0 2.5px, transparent 3.5px),
+      radial-gradient(circle at 62% 84%, rgba(255,126,182,.3) 0 3px, transparent 4px),
+      radial-gradient(circle at 40% 32%, rgba(255,126,182,.2) 0 2px, transparent 3px),
+      radial-gradient(circle at 6% 86%, rgba(255,126,182,.28) 0 3px, transparent 4px),
+      radial-gradient(circle at 95% 78%, rgba(255,126,182,.24) 0 2.5px, transparent 3.5px);
+    background-repeat: repeat-y; background-size: 100% 1400px; animation: sakuraFall 26s linear infinite; }
+  body.t-anime .stat { box-shadow: 0 6px 18px rgba(255,126,182,.14); }
+
+  /* War Thunder: оперение углов, приборная чёткость */
+  body.t-war .card, body.t-war .stat, body.t-war .dd-menu, body.t-war dialog {
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+  body.t-war header.app h1 { font-family: "AmarilloUSAF", "Arial Narrow", Arial, sans-serif; }
+  body.t-war .tabs button.on { background: var(--accent); color: #111; }
+  body.t-war .stat .k { letter-spacing: .2em; text-transform: uppercase; font-size: 10.5px; }
+
+  /* Fleetwood Mac: тонкие чёрные линейки как на развороте пластинки */
+  body.t-mac .card, body.t-mac .stat { border: 1px solid #17130e; }
+  body.t-mac .card h2 { font-weight: normal; letter-spacing: .2em; text-transform: uppercase; font-size: 13px; }
+  body.t-mac .dd-sep { border-top: 1px solid #17130e; }
+
+  
+
+  /* ===== ФИТ: кнопки и меню не ломают шапку ни в одной теме ===== */
+  body.t-punk .tabs button, body.t-cyber .tabs button { border-radius: 0; }
+  @media (max-width: 860px) {
+    body.t-punk header.app button, body.t-metal header.app button,
+    body.t-cyber header.app button, body.t-war header.app button { letter-spacing: .02em; text-transform: none; }
+    body.t-punk .row > button, body.t-metal .row > button,
+    body.t-cyber .row > button, body.t-war .row > button { padding: 7px 9px; font-size: 11.5px; }
+    .dd-menu { max-width: calc(100vw - 28px); }
+    .dd-menu .hint { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+  }
+  @media (max-width: 480px) {
+    header.app .row input[type="text"] { flex: 1 1 100%; max-width: none; }
+    #btnThemeMenu #themeName { display: none; }
+    body.t-metal .row > button, body.t-cyber .row > button,
+    body.t-punk .row > button, body.t-war .row > button { font-size: 11px; letter-spacing: 0; }
+    .tabs button { padding: 8px 11px; font-size: 12.5px; }
+  }
+
   /* лого-полосы тем Fleetwood Mac и War Thunder */
   .brand { display: none; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: calc(var(--radius) / 1.5); margin-bottom: 12px; }
   body.t-mac .band-mac, body.t-war .band-war { display: flex; }
-  .vinyl45 { width: 34px; height: 34px; border-radius: 50%; flex: none; position: relative;
-    background: radial-gradient(circle at 50% 50%, #d9a24a 0 6px, #17130e 6px 8px, repeating-radial-gradient(circle at 50% 50%, #0c0906 0 2px, #221a12 2px 3px));
-    border: 1px solid #4a3a2a; animation: spin8 8s linear infinite; }
+  .vinyl45 { width: 38px; height: 38px; border-radius: 50%; flex: none; position: relative;
+    background: radial-gradient(circle at 50% 50%, #f0c36a 0 9px, #d9a24a 9px 10px, #17130e 10px 12px, repeating-radial-gradient(circle at 50% 50%, #0c0906 0 2px, #2e241b 2px 3.5px));
+    border: 1px solid #6b5238; box-shadow: inset 0 0 8px rgba(0,0,0,.65), 0 1px 2px rgba(23,19,14,.35); animation: spin8 8s linear infinite; }
   .vinyl45::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #17130e; }
   @keyframes spin8 { to { transform: rotate(360deg); } }
   .bm-name { display: block; font-size: 15px; font-weight: bold; letter-spacing: .3em; text-transform: uppercase; color: var(--accent); }
@@ -67,6 +198,7 @@
   header.app .sub { color: var(--muted); font-size: 13px; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; overflow-x: auto; }
   .card h2 { font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .card h2 { cursor: pointer; user-select: none; }
   .card h2 .badge { font-size: 12px; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 10px; font-weight: 600; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   input[type="text"], input[type="number"], input[type="date"], select {
@@ -176,7 +308,7 @@
   .toast.show { opacity: 1; }
   .warn-box { color: var(--warn-ink); background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-top: 8px; }
   .pill { font-size: 12px; border-radius: 999px; padding: 2px 9px; background: #f1f2f6; color: var(--muted); }
-  .card h2 { cursor: pointer; user-select: none; }
+  .card h2 { font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
   .card h2::before { content: "▾"; color: var(--muted); font-size: 12px; }
   .card.folded h2::before { content: "▸"; }
   .card.folded > *:not(h2) { display: none; }
@@ -190,9 +322,10 @@
   .shop-bar i { display: block; height: 100%; background: var(--green); }
   .shop-sec { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
   .shop-sec-h { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; margin-bottom: 4px; }
+  .shop-sec-h { padding-bottom: 4px; border-bottom: 1px solid var(--border); }
   .shop-item { display: flex; gap: 8px; align-items: center; padding: 4px 0; flex-wrap: wrap; border-bottom: 1px solid var(--soft3); }
   .shop-item:nth-last-of-type(2) { border-bottom: none; }
-  .shop-sec-h { padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+  .shop-sec-h { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; margin-bottom: 4px; }
   .shop-item input[type=checkbox] { width: 15px; height: 15px; flex: none; margin: 0; }
   .sh-lab { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); flex: none; white-space: nowrap; cursor: pointer; }
   .sh-lab.bills { color: var(--ink); }
@@ -212,6 +345,424 @@
   #shopBox { display: grid; grid-template-columns: minmax(0, 1024px); justify-content: center; gap: 10px; align-items: start; }
   #shopBox > .shop-sec { margin-bottom: 0; }
   #shopBox > .shop-newsec { grid-column: 1 / -1; margin-top: 0; }
+
+/* ==== ТЕМЫ v2 (23.12.2026): палитры wow/mlp/winx, SVG-декор-слои, шрифтовые заголовки.
+   Шрифты и растровые декоры приходят из онлайн-БД (таблица trip_theme_assets),
+   кеш — localStorage. Без БД темы работают на системных фолбэках. ==== */
+
+  @keyframes sakuraFall { from { background-position: 0 0; } to { background-position: 0 -1400px; } }
+
+  body.t-anime header.app h1 {
+    font-family: "M PLUS Rounded 1c", "Segoe UI", sans-serif; font-weight: 800;
+    background: linear-gradient(90deg,#ff7eb6,#8f7ef7,#5cc9ff,#ff7eb6);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    animation: animePop 3.2s ease-in-out infinite;
+  }
+
+  @keyframes animePop {
+    0%,100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 0 rgba(255,126,182,0)); }
+    12% { transform: translateY(-3px) scale(1.07); filter: drop-shadow(0 0 10px rgba(255,126,182,.55)); }
+    28% { transform: translateY(0) scale(.97); filter: drop-shadow(0 0 0 rgba(255,126,182,0)); }
+    40% { transform: translateY(0) scale(1); }
+  }
+
+  body.t-anime::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image:
+      radial-gradient(circle at 18% 24%, rgba(140,200,255,.85) 0 2px, transparent 3.5px),
+      radial-gradient(circle at 64% 14%, rgba(255,190,225,.9) 0 2.5px, transparent 4px),
+      radial-gradient(circle at 84% 52%, rgba(160,230,255,.8) 0 2px, transparent 3.5px),
+      radial-gradient(circle at 34% 68%, rgba(255,170,210,.85) 0 2.5px, transparent 4px),
+      radial-gradient(circle at 52% 88%, rgba(140,215,255,.8) 0 2px, transparent 3.5px);
+    background-repeat: repeat-y; background-size: 100% 820px;
+    animation: animeTwinkle 5.4s ease-in-out infinite;
+  }
+
+  @keyframes animeTwinkle { 0%,100% { opacity: .12; } 50% { opacity: .85; } }
+
+  body.t-anime .card, body.t-anime .stat { transition: transform .18s ease, box-shadow .18s ease; }
+
+  body.t-anime .card:hover, body.t-anime .stat:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(255,126,182,.24); }
+
+  body.t-anime button { transition: transform .15s ease; }
+
+  body.t-anime button:hover { transform: translateY(-1px); }
+
+  body.t-anime .tabs button.on { background: linear-gradient(180deg,#ffa1cd,#ff7eb6); color: #fff;
+    box-shadow: 0 3px 12px rgba(255,126,182,.45); }
+
+  body.t-anime .dd-mi:hover { background: #ffeef6; }
+
+  @media (max-width: 860px) {
+    body.t-punk header.app button, body.t-metal header.app button,
+    body.t-cyber header.app button, body.t-war header.app button, body.t-wow header.app button { letter-spacing: .02em; text-transform: none; }
+    body.t-punk .row > button, body.t-metal .row > button,
+    body.t-cyber .row > button, body.t-war .row > button, body.t-wow .row > button { padding: 7px 9px; font-size: 11.5px; }
+    .dd-menu { max-width: calc(100vw - 28px); }
+    .dd-menu .hint { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+  }
+
+  @media (max-width: 480px) {
+    header.app .row input[type="text"] { flex: 1 1 100%; max-width: none; }
+    #btnThemeMenu #themeName { display: none; }
+    body.t-metal .row > button, body.t-cyber .row > button,
+    body.t-punk .row > button, body.t-war .row > button, body.t-wow .row > button { font-size: 11px; letter-spacing: 0; }
+    .tabs button { padding: 8px 11px; font-size: 12.5px; }
+  }
+
+
+  /* ===== World of Warcraft ===== */
+  body.t-wow {
+    --bg:#0b0d10; --card:#171a20; --ink:#e8d9b5; --muted:#9a8f74;
+    --accent:#e0a63a; --accent-soft:rgba(224,166,58,.14); --green:#1eff00; --red:#ff3b3b;
+    --border:#4a3b21; --radius:3px;
+    --soft:#1d212a; --soft2:#242935; --soft3:#2c3240;
+    --red-soft:rgba(255,59,59,.16); --dot:#e0a63a; --toast-bg:#20242e;
+    --warn-ink:#ffd987; --warn-bg:rgba(224,166,58,.1); --warn-line:#5a4726;
+    --font:Georgia,"Times New Roman",serif;
+  }
+
+  /* золотой заголовок с пульсирующим свечением, как лого WoW */
+  body.t-wow header.app h1 {
+    font-family: "LifeCraft","Cinzel",Georgia,serif; font-weight:700; letter-spacing:.04em;
+    background: linear-gradient(180deg,#ffefb0 0%,#ffd76a 38%,#e0a63a 62%,#9c6b1e 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    animation: wowGlow 3.4s ease-in-out infinite;
+  }
+
+  @keyframes wowGlow { 0%,100% { filter: drop-shadow(0 0 5px rgba(224,166,58,.3)); } 50% { filter: drop-shadow(0 0 13px rgba(255,205,100,.55)); } }
+
+  body.t-wow header.app .sub { font-style: italic; }
+
+  /* парящие угли — два слоя с разной скоростью */
+  body.t-wow::before, body.t-wow::after { content:""; position:fixed; left:0; right:0; top:0; bottom:0; z-index:-1; pointer-events:none; background-repeat: repeat-y; }
+
+  body.t-wow::before {
+    background-image:
+      radial-gradient(circle at 6% 88%, rgba(255,190,80,.55) 0 1.6px, transparent 3px),
+      radial-gradient(circle at 22% 55%, rgba(255,150,50,.4) 0 1.2px, transparent 2.4px),
+      radial-gradient(circle at 38% 92%, rgba(255,210,110,.5) 0 1.8px, transparent 3.2px),
+      radial-gradient(circle at 54% 70%, rgba(255,160,60,.35) 0 1.2px, transparent 2.4px),
+      radial-gradient(circle at 70% 96%, rgba(255,190,80,.45) 0 1.6px, transparent 3px),
+      radial-gradient(circle at 86% 62%, rgba(255,170,60,.4) 0 1.4px, transparent 2.6px),
+      radial-gradient(circle at 96% 90%, rgba(255,210,110,.45) 0 1.6px, transparent 3px);
+    background-size: 100% 1400px; animation: wowRise 22s linear infinite;
+  }
+
+  body.t-wow::after {
+    background-image:
+      radial-gradient(circle at 14% 80%, rgba(255,140,40,.3) 0 1px, transparent 2.2px),
+      radial-gradient(circle at 44% 88%, rgba(255,180,70,.3) 0 1.2px, transparent 2.4px),
+      radial-gradient(circle at 64% 74%, rgba(255,140,40,.25) 0 1px, transparent 2.2px),
+      radial-gradient(circle at 90% 84%, rgba(255,200,90,.3) 0 1.2px, transparent 2.4px);
+    background-size: 100% 2100px; animation: wowRise2 34s linear infinite;
+  }
+
+  @keyframes wowRise { from { background-position: 0 0; } to { background-position: 0 -1400px; } }
+
+  @keyframes wowRise2 { from { background-position: 0 0; } to { background-position: 0 -2100px; } }
+
+  /* панели в духе интерфейса WoW: тёмный камень + двойная золотая окантовка */
+  body.t-wow .card, body.t-wow .stat, body.t-wow dialog { position: relative; border: 1px solid var(--border);
+    box-shadow: 0 0 0 1px rgba(224,166,58,.07), 0 2px 10px rgba(0,0,0,.5); }
+
+  body.t-wow .card::before, body.t-wow .stat::before { content:""; position:absolute; inset:4px; border:1px solid rgba(224,166,58,.16); border-radius:2px; pointer-events:none; }
+
+  body.t-wow .card h2 { font-family:"Cinzel",Georgia,serif; font-weight:700; color:var(--accent); letter-spacing:.04em; }
+
+  body.t-wow .stat .k { text-transform:uppercase; letter-spacing:.14em; font-size:11px; }
+
+  body.t-wow .stat .v { text-shadow: 0 0 10px rgba(224,166,58,.18); }
+
+  /* кнопки: золото с тёмной надписью и легендарным свечением при наведении */
+  body.t-wow button { border-radius:3px; }
+
+  body.t-wow button:not(.tabs button):not(.dd-mi):not(.ghost):not(.danger-ghost) {
+    color:#241503; font-family:"Cinzel",Georgia,serif; font-weight:700; letter-spacing:.05em; text-transform:uppercase; font-size:13px; }
+
+  body.t-wow button:not(.tabs button):not(.dd-mi):not(.ghost):not(.danger-ghost):hover { box-shadow: 0 0 14px rgba(224,166,58,.55); }
+
+  body.t-wow .ghost { border:1px solid var(--border); }
+
+  body.t-wow .danger-ghost { color:#ff7a7a; }
+
+  body.t-wow .tabs button { border-radius:2px; }
+
+  body.t-wow .tabs button.on { background: linear-gradient(180deg,#33260f,#1d1508); color: var(--accent);
+    text-shadow: 0 0 8px rgba(224,166,58,.5); box-shadow: inset 0 0 0 1px rgba(224,166,58,.55), 0 0 12px rgba(224,166,58,.18); }
+
+  body.t-wow .dd-menu { border:1px solid var(--border); box-shadow: 0 8px 24px rgba(0,0,0,.6); }
+
+  body.t-wow .dd-label { color:var(--accent); }
+
+  body.t-wow .dd-mi:hover { background: rgba(224,166,58,.12); color: var(--accent); }
+
+  body.t-wow .tbl th { color:var(--accent); font-family:"Cinzel",Georgia,serif; font-weight:600; }
+
+  body.t-wow .badge { background: rgba(224,166,58,.14); color: var(--accent); }
+
+
+  /* ===== My Little Pony ===== */
+  body.t-mlp {
+    --bg:#f7effa; --card:#ffffff; --ink:#5b3a63; --muted:#9a7fae;
+    --accent:#ff5ca8; --accent-soft:#ffe3f1; --green:#2fa66a; --red:#e2506d;
+    --border:#f2cfe6; --radius:20px;
+    --soft:#fdeef5; --soft2:#f6e9ff; --soft3:#fff3fa;
+    --red-soft:#ffe3ea; --dot:#ff5ca8; --toast-bg:#ffffff;
+    --warn-ink:#a9631f; --warn-bg:#fff4dc; --warn-line:#f2d5a0;
+    --font:"Comic Sans MS","Comic Neue","Segoe UI",system-ui,sans-serif;
+  }
+
+  body.t-mlp header.app h1 {
+    font-family:"Celestia Redux","Comic Sans MS",sans-serif;
+    background: linear-gradient(90deg,#ff4fa3,#ff8a3d,#ffd83d,#5fd06f,#4fb3f7,#a86ff7,#ff4fa3);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    animation: mlpHue 9s linear infinite, mlpHop 3.4s ease-in-out infinite;
+  }
+
+  @keyframes mlpHue { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+
+  @keyframes mlpHop { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+  body.t-mlp button { border-radius: 16px; }
+
+  body.t-mlp button:not(.tabs button):not(.dd-mi):not(.ghost):not(.danger-ghost) {
+    background: linear-gradient(180deg,#ff7fbf,#ff4fa3); color:#fff; text-shadow: 0 1px 2px rgba(0,0,0,.15); }
+
+  body.t-mlp button:not(.tabs button):not(.dd-mi):not(.ghost):not(.danger-ghost):hover { box-shadow: 0 4px 16px rgba(255,92,168,.45); }
+
+  body.t-mlp .card, body.t-mlp .stat { box-shadow: 0 4px 18px rgba(160,110,190,.18); }
+
+  body.t-mlp .card h2 { color:#c2418f; }
+
+  body.t-mlp .tabs button.on { background: linear-gradient(180deg,#ff7fbf,#ff4fa3); color:#fff; box-shadow: 0 3px 10px rgba(255,92,168,.4); }
+
+  body.t-mlp .dd-label { color:#c2418f; }
+
+  body.t-mlp .tbl th { color:#c2418f; }
+
+
+  /* ===== Феи Винкс ===== */
+  body.t-winx {
+    --bg:#241040; --card:#331a56; --ink:#fde9f7; --muted:#c39ad8;
+    --accent:#ff6fb5; --accent-soft:rgba(255,111,181,.16); --green:#6ff0d0; --red:#ff5d8f;
+    --border:#7a4fae; --radius:16px;
+    --soft:#3d2266; --soft2:#462a72; --soft3:#52307f;
+    --red-soft:rgba(255,93,143,.2); --dot:#ff6fb5; --toast-bg:#331a56;
+    --warn-ink:#ffd987; --warn-bg:rgba(255,184,107,.12); --warn-line:#8a5a6e;
+    --font:"Trebuchet MS","Segoe UI",Verdana,sans-serif;
+  }
+
+  body.t-winx header.app h1 {
+    font-family:"Magic Wix Script","Trebuchet MS",sans-serif; font-weight:700;
+    background: linear-gradient(90deg,#ff7ab8,#ffb86b,#9be7ff,#ff7ab8);
+    background-size: 250% 100%;
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    animation: winxSheen 6s linear infinite, winxGlow 3.5s ease-in-out infinite;
+  }
+
+  @keyframes winxSheen { from { background-position: 0 0; } to { background-position: 166.67% 0; } }
+
+  @keyframes winxGlow { 0%,100% { filter: drop-shadow(0 0 4px rgba(255,122,184,.35)); } 50% { filter: drop-shadow(0 0 12px rgba(155,231,255,.5)); } }
+
+  body.t-winx::before, body.t-winx::after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background-repeat: repeat-y; }
+
+  body.t-winx::before {
+    background-image:
+      radial-gradient(circle at 10% 18%, rgba(255,255,255,.9) 0 1.2px, transparent 2.2px),
+      radial-gradient(circle at 30% 55%, rgba(255,220,250,.7) 0 1.4px, transparent 2.4px),
+      radial-gradient(circle at 52% 12%, rgba(255,255,255,.8) 0 1px, transparent 2px),
+      radial-gradient(circle at 72% 40%, rgba(200,240,255,.75) 0 1.4px, transparent 2.4px),
+      radial-gradient(circle at 88% 70%, rgba(255,255,255,.85) 0 1.2px, transparent 2.2px),
+      radial-gradient(circle at 42% 82%, rgba(255,200,240,.7) 0 1.2px, transparent 2.2px);
+    background-size: 100% 900px; animation: winxTwinkle 4.2s ease-in-out infinite;
+  }
+
+  body.t-winx::after {
+    background-image:
+      radial-gradient(circle at 20% 35%, rgba(255,240,180,.8) 0 1px, transparent 2px),
+      radial-gradient(circle at 62% 65%, rgba(255,255,255,.7) 0 1.2px, transparent 2.2px),
+      radial-gradient(circle at 80% 15%, rgba(255,220,250,.7) 0 1px, transparent 2px),
+      radial-gradient(circle at 46% 48%, rgba(180,240,255,.7) 0 1.2px, transparent 2.2px);
+    background-size: 100% 1200px; animation: winxTwinkle 6.4s ease-in-out infinite reverse;
+  }
+
+  @keyframes winxTwinkle { 0%,100% { opacity:.12; } 50% { opacity:.9; } }
+
+  body.t-winx .card, body.t-winx .stat, body.t-winx dialog { border:1px solid var(--border);
+    box-shadow: 0 0 18px rgba(122,79,174,.25), inset 0 0 24px rgba(0,0,0,.25); }
+
+  body.t-winx button { border-radius: 14px; }
+
+  body.t-winx button:not(.tabs button):not(.dd-mi):not(.ghost):not(.danger-ghost) {
+    background: linear-gradient(180deg,#ff9ecb,#ff6fb5); color:#fff; text-shadow: 0 1px 3px rgba(0,0,0,.25); }
+
+  body.t-winx button:not(.tabs button):not(.dd-mi):not(.ghost):not(.danger-ghost):hover { box-shadow: 0 0 16px rgba(255,111,181,.6); }
+
+  body.t-winx .tabs button.on { background: linear-gradient(180deg,#ff9ecb,#ff6fb5); color:#fff;
+    box-shadow: 0 0 14px rgba(255,111,181,.5), inset 0 0 0 1px rgba(255,255,255,.25); }
+
+  body.t-winx .card h2 { color:#ffb3d9; }
+
+  body.t-winx .tbl th { color:#ffb3d9; }
+
+  body.t-winx .dd-label { color:#ffb3d9; }
+
+  body.t-winx .dd-mi:hover { background: rgba(255,111,181,.14); }
+
+  body.t-mac header.app h1 { font-family: "Cormorant Garamond", Georgia, serif; letter-spacing: .14em; text-transform: uppercase; }
+
+
+  /* ===== Тематические картинки тем ===== */
+
+
+  html.t-wow::before {
+ content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: var(--ta-img-wow-logo, none);
+    background-position: 90% 10%;
+    background-size: 400px auto;
+    background-repeat: no-repeat;
+    opacity: .95;
+  }
+
+  
+  html.t-winx::before {
+ content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: var(--ta-img-winx-tecna, none),
+      var(--ta-img-winx-stella, none),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2060%22%3E%0A%3Cg%20fill%3D%22%23ff9ecb%22%3E%0A%20%20%3Cpath%20d%3D%22M40%2C28%20C20%2C4%202%2C10%208%2C26%20C4%2C32%2018%2C36%2040%2C30%20Z%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M40%2C28%20C60%2C4%2078%2C10%2072%2C26%20C76%2C32%2062%2C36%2040%2C30%20Z%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M40%2C32%20C26%2C52%2012%2C50%2018%2C40%20Z%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M40%2C32%20C54%2C52%2068%2C50%2062%2C40%20Z%22%2F%3E%0A%20%20%3Cellipse%20cx%3D%2240%22%20cy%3D%2230%22%20rx%3D%223%22%20ry%3D%2212%22%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2060%22%3E%0A%3Cg%20fill%3D%22%23ff9ecb%22%3E%0A%20%20%3Cpath%20d%3D%22M40%2C28%20C20%2C4%202%2C10%208%2C26%20C4%2C32%2018%2C36%2040%2C30%20Z%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M40%2C28%20C60%2C4%2078%2C10%2072%2C26%20C76%2C32%2062%2C36%2040%2C30%20Z%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M40%2C32%20C26%2C52%2012%2C50%2018%2C40%20Z%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M40%2C32%20C54%2C52%2068%2C50%2062%2C40%20Z%22%2F%3E%0A%20%20%3Cellipse%20cx%3D%2240%22%20cy%3D%2230%22%20rx%3D%223%22%20ry%3D%2212%22%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%2C0%20L15%2C9%20L24%2C12%20L15%2C15%20L12%2C24%20L9%2C15%20L0%2C12%20L9%2C9%20Z%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%2C0%20L15%2C9%20L24%2C12%20L15%2C15%20L12%2C24%20L9%2C15%20L0%2C12%20L9%2C9%20Z%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E");
+    background-position: 3% 68%, 90% 8%, 76% 46%, 16% 14%, 55% 6%, 30% 62%;
+    background-size: auto 420px, auto 250px, 90px auto, 70px auto, 24px 24px, 20px 20px;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+    opacity: .95;
+  }
+
+  
+  body.t-mlp::after {
+ content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: var(--ta-img-mlp-twilight, none),
+      var(--ta-img-mlp-rainbow, none),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%2C0%20L15%2C9%20L24%2C12%20L15%2C15%20L12%2C24%20L9%2C15%20L0%2C12%20L9%2C9%20Z%22%20fill%3D%22%23ff5ca8%22%2F%3E%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%2C0%20L15%2C9%20L24%2C12%20L15%2C15%20L12%2C24%20L9%2C15%20L0%2C12%20L9%2C9%20Z%22%20fill%3D%22%23ff5ca8%22%2F%3E%3C%2Fsvg%3E");
+    background-position: 2% 84%, 88% 10%, 70% 34%, 30% 8%;
+    background-size: 340px auto, auto 270px, 26px 26px, 22px 22px;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+    opacity: .96;
+  }
+
+  
+  body.t-war::before {
+ content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: var(--ta-img-wt-logo, none),
+      var(--ta-img-wt-plane, none),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20220%2020%22%3E%3Cline%20x1%3D%224%22%20y1%3D%2210%22%20x2%3D%22216%22%20y2%3D%2210%22%20stroke%3D%22%23f2994a%22%20stroke-opacity%3D%22.3%22%20stroke-width%3D%223%22%20stroke-dasharray%3D%2210%2012%22%2F%3E%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20220%2020%22%3E%3Cline%20x1%3D%224%22%20y1%3D%2210%22%20x2%3D%22216%22%20y2%3D%2210%22%20stroke%3D%22%23f2994a%22%20stroke-opacity%3D%22.3%22%20stroke-width%3D%223%22%20stroke-dasharray%3D%2210%2012%22%2F%3E%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20220%2020%22%3E%3Cline%20x1%3D%224%22%20y1%3D%2210%22%20x2%3D%22216%22%20y2%3D%2210%22%20stroke%3D%22%23f2994a%22%20stroke-opacity%3D%22.3%22%20stroke-width%3D%223%22%20stroke-dasharray%3D%2210%2012%22%2F%3E%3C%2Fsvg%3E");
+    background-position: 5% 82%, 88% 12%, 14% 16%, 74% 30%, 36% 66%;
+    background-size: 300px auto, auto 190px, 230px 21px, 170px 15px, 140px 13px;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  }
+
+  body.t-mlp::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20220%20122%22%3E%3Cpath%20d%3D%22M10%2C116%20A100%2C100%200%200%201%20210%2C116%22%20fill%3D%22none%22%20stroke%3D%22%23ff4fa3%22%20stroke-width%3D%2211%22%2F%3E%3Cpath%20d%3D%22M22%2C116%20A88%2C88%200%200%201%20198%2C116%22%20fill%3D%22none%22%20stroke%3D%22%23ff8a3d%22%20stroke-width%3D%2211%22%2F%3E%3Cpath%20d%3D%22M34%2C116%20A76%2C76%200%200%201%20186%2C116%22%20fill%3D%22none%22%20stroke%3D%22%23ffd83d%22%20stroke-width%3D%2211%22%2F%3E%3Cpath%20d%3D%22M46%2C116%20A64%2C64%200%200%201%20174%2C116%22%20fill%3D%22none%22%20stroke%3D%22%235fd06f%22%20stroke-width%3D%2211%22%2F%3E%3Cpath%20d%3D%22M58%2C116%20A52%2C52%200%200%201%20162%2C116%22%20fill%3D%22none%22%20stroke%3D%22%234fb3f7%22%20stroke-width%3D%2211%22%2F%3E%3Cpath%20d%3D%22M70%2C116%20A40%2C40%200%200%201%20150%2C116%22%20fill%3D%22none%22%20stroke%3D%22%23a86ff7%22%20stroke-width%3D%2211%22%2F%3E%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20140%2070%22%3E%3Cg%20fill%3D%22%23ffffff%22%20fill-opacity%3D%22.92%22%3E%3Cellipse%20cx%3D%2240%22%20cy%3D%2248%22%20rx%3D%2230%22%20ry%3D%2218%22%2F%3E%3Cellipse%20cx%3D%2275%22%20cy%3D%2240%22%20rx%3D%2234%22%20ry%3D%2222%22%2F%3E%3Cellipse%20cx%3D%22108%22%20cy%3D%2250%22%20rx%3D%2226%22%20ry%3D%2216%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2244%22%20width%3D%22118%22%20height%3D%2220%22%20rx%3D%2210%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20140%2070%22%3E%3Cg%20fill%3D%22%23ffffff%22%20fill-opacity%3D%22.92%22%3E%3Cellipse%20cx%3D%2240%22%20cy%3D%2248%22%20rx%3D%2230%22%20ry%3D%2218%22%2F%3E%3Cellipse%20cx%3D%2275%22%20cy%3D%2240%22%20rx%3D%2234%22%20ry%3D%2222%22%2F%3E%3Cellipse%20cx%3D%22108%22%20cy%3D%2250%22%20rx%3D%2226%22%20ry%3D%2216%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2244%22%20width%3D%22118%22%20height%3D%2220%22%20rx%3D%2210%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20140%2070%22%3E%3Cg%20fill%3D%22%23ffffff%22%20fill-opacity%3D%22.92%22%3E%3Cellipse%20cx%3D%2240%22%20cy%3D%2248%22%20rx%3D%2230%22%20ry%3D%2218%22%2F%3E%3Cellipse%20cx%3D%2275%22%20cy%3D%2240%22%20rx%3D%2234%22%20ry%3D%2222%22%2F%3E%3Cellipse%20cx%3D%22108%22%20cy%3D%2250%22%20rx%3D%2226%22%20ry%3D%2216%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2244%22%20width%3D%22118%22%20height%3D%2220%22%20rx%3D%2210%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+    background-position: 92% 8%, 8% 26%, 80% 48%, 14% 74%;
+    background-size: 300px auto, 180px auto, 140px auto, 110px auto;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+  }
+
+  body.t-mac::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2256%22%20fill%3D%22%2317130e%22%2F%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.10%22%20stroke-width%3D%221.4%22%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2251%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2246%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2241%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2236%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2231%22%2F%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M20%2C28%20A54%2C54%200%200%201%20100%2C28%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.14%22%20stroke-width%3D%226%22%2F%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2219%22%20fill%3D%22%23efe7d5%22%2F%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%223%22%20fill%3D%22%2317130e%22%2F%3E%0A%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2256%22%20fill%3D%22%2317130e%22%2F%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.10%22%20stroke-width%3D%221.4%22%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2251%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2246%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2241%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2236%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2231%22%2F%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M20%2C28%20A54%2C54%200%200%201%20100%2C28%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.14%22%20stroke-width%3D%226%22%2F%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2219%22%20fill%3D%22%23efe7d5%22%2F%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%223%22%20fill%3D%22%2317130e%22%2F%3E%0A%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2256%22%20fill%3D%22%2317130e%22%2F%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.10%22%20stroke-width%3D%221.4%22%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2251%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2246%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2241%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2236%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2231%22%2F%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M20%2C28%20A54%2C54%200%200%201%20100%2C28%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.14%22%20stroke-width%3D%226%22%2F%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2219%22%20fill%3D%22%23efe7d5%22%2F%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%223%22%20fill%3D%22%2317130e%22%2F%3E%0A%3C%2Fsvg%3E");
+    background-position: 4% 78%, 88% 12%, 68% 52%;
+    background-size: 230px auto, 110px auto, 150px auto;
+    background-repeat: no-repeat, no-repeat, no-repeat;
+    opacity: .6;
+  }
+
+  body.t-mac::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%0A%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%22116%22%20height%3D%22116%22%20rx%3D%228%22%20fill%3D%22%23f7f0e0%22%20stroke%3D%22%2317130e%22%20stroke-width%3D%223%22%2F%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2262%22%20r%3D%2230%22%20fill%3D%22none%22%20stroke%3D%22%2317130e%22%20stroke-width%3D%223%22%2F%3E%0A%3Crect%20x%3D%2214%22%20y%3D%2216%22%20width%3D%2244%22%20height%3D%227%22%20fill%3D%22%2317130e%22%2F%3E%0A%3Crect%20x%3D%2214%22%20y%3D%2228%22%20width%3D%2230%22%20height%3D%224%22%20fill%3D%22%2317130e%22%20opacity%3D%22.55%22%2F%3E%0A%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%0A%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%22116%22%20height%3D%22116%22%20rx%3D%228%22%20fill%3D%22%23f7f0e0%22%20stroke%3D%22%2317130e%22%20stroke-width%3D%223%22%2F%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2262%22%20r%3D%2230%22%20fill%3D%22none%22%20stroke%3D%22%2317130e%22%20stroke-width%3D%223%22%2F%3E%0A%3Crect%20x%3D%2214%22%20y%3D%2216%22%20width%3D%2244%22%20height%3D%227%22%20fill%3D%22%2317130e%22%2F%3E%0A%3Crect%20x%3D%2214%22%20y%3D%2228%22%20width%3D%2230%22%20height%3D%224%22%20fill%3D%22%2317130e%22%20opacity%3D%22.55%22%2F%3E%0A%3C%2Fsvg%3E");
+    background-position: 12% 14%, 78% 78%;
+    background-size: 150px auto, 120px auto;
+    background-repeat: no-repeat, no-repeat;
+    opacity: .55;
+  }
+
+  body.t-rock::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2256%22%20fill%3D%22%231f1a1e%22%2F%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.10%22%20stroke-width%3D%221.4%22%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2251%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2246%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2241%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2236%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2231%22%2F%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M20%2C28%20A54%2C54%200%200%201%20100%2C28%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.14%22%20stroke-width%3D%226%22%2F%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2219%22%20fill%3D%22%23e63946%22%2F%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%223%22%20fill%3D%22%231f1a1e%22%2F%3E%0A%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2256%22%20fill%3D%22%231f1a1e%22%2F%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.10%22%20stroke-width%3D%221.4%22%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2251%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2246%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2241%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2236%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2231%22%2F%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M20%2C28%20A54%2C54%200%200%201%20100%2C28%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.14%22%20stroke-width%3D%226%22%2F%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2219%22%20fill%3D%22%23e63946%22%2F%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%223%22%20fill%3D%22%231f1a1e%22%2F%3E%0A%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%20170%22%3E%0A%3Cg%20fill%3D%22%23e63946%22%20fill-opacity%3D%22.4%22%3E%0A%20%20%3Ccircle%20cx%3D%2230%22%20cy%3D%22120%22%20r%3D%2225%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2226%22%20cy%3D%2299%22%20r%3D%2217%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M24%2C104%20L40%2C104%20L38%2C110%20L24%2C110%20Z%22%2F%3E%0A%20%20%3Crect%20x%3D%2227%22%20y%3D%228%22%20width%3D%228%22%20height%3D%2294%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M23%2C0%20L41%2C0%20L44%2C20%20L20%2C20%20Z%22%2F%3E%0A%3C%2Fg%3E%0A%3Cline%20x1%3D%2231%22%20y1%3D%224%22%20x2%3D%2231%22%20y2%3D%22140%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.35%22%20stroke-width%3D%221.6%22%2F%3E%0A%3Crect%20x%3D%2224%22%20y%3D%22108%22%20width%3D%2214%22%20height%3D%225%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%22.3%22%2F%3E%0A%3Crect%20x%3D%2224%22%20y%3D%22120%22%20width%3D%2214%22%20height%3D%225%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%22.3%22%2F%3E%0A%3Cg%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.3%22%20stroke-width%3D%221.2%22%3E%0A%20%20%3Cline%20x1%3D%2226%22%20y1%3D%2228%22%20x2%3D%2236%22%20y2%3D%2228%22%2F%3E%3Cline%20x1%3D%2226%22%20y1%3D%2246%22%20x2%3D%2236%22%20y2%3D%2246%22%2F%3E%3Cline%20x1%3D%2226%22%20y1%3D%2264%22%20x2%3D%2236%22%20y2%3D%2264%22%2F%3E%3Cline%20x1%3D%2226%22%20y1%3D%2282%22%20x2%3D%2236%22%20y2%3D%2282%22%2F%3E%0A%3C%2Fg%3E%0A%3Ccircle%20cx%3D%2221%22%20cy%3D%225%22%20r%3D%221.8%22%20fill%3D%22%23e63946%22%20fill-opacity%3D%22.4%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2211%22%20r%3D%221.8%22%20fill%3D%22%23e63946%22%20fill-opacity%3D%22.4%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2217%22%20r%3D%221.8%22%20fill%3D%22%23e63946%22%20fill-opacity%3D%22.4%22%2F%3E%0A%3Ccircle%20cx%3D%2243%22%20cy%3D%225%22%20r%3D%221.8%22%20fill%3D%22%23e63946%22%20fill-opacity%3D%22.4%22%2F%3E%3Ccircle%20cx%3D%2243%22%20cy%3D%2211%22%20r%3D%221.8%22%20fill%3D%22%23e63946%22%20fill-opacity%3D%22.4%22%2F%3E%3Ccircle%20cx%3D%2243%22%20cy%3D%2217%22%20r%3D%221.8%22%20fill%3D%22%23e63946%22%20fill-opacity%3D%22.4%22%2F%3E%0A%3C%2Fsvg%3E");
+    background-position: 4% 78%, 88% 12%, 90% 82%;
+    background-size: 220px auto, 120px auto, 58px 155px;
+    background-repeat: no-repeat, no-repeat, no-repeat;
+  }
+
+  /* Панк: фон — стена с рваными постерами, по углам флаеры-обрывки (активы из БД trip_theme_assets) */
+  body.t-punk::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: var(--ta-img-punk-bg-wall, none) center / cover no-repeat;
+  }
+  body.t-punk::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: var(--ta-img-punk-f-blackflag, none) no-repeat, var(--ta-img-punk-f-ignition, none) no-repeat, var(--ta-img-punk-f-bigblack, none) no-repeat, var(--ta-img-punk-strip, none) no-repeat;
+    background-size: 247px 331px, 264px 217px, 213px 215px, 527px 158px;
+    background-position: -15px -10px, right -10px top -8px, right -5px bottom -5px, -30px bottom -4px;
+  }
+  @media (max-width: 900px) { body.t-punk::after { background-size: 150px 201px, 170px 140px, 140px 141px, 320px 96px; background-position: -40px -20px, right -25px top -15px, right -15px bottom -10px, -40px bottom -6px; } }
+
+  body.t-rockabilly::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2256%22%20fill%3D%22%232a2020%22%2F%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.10%22%20stroke-width%3D%221.4%22%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2251%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2246%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2241%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2236%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2231%22%2F%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M20%2C28%20A54%2C54%200%200%201%20100%2C28%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.14%22%20stroke-width%3D%226%22%2F%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2219%22%20fill%3D%22%23c1121f%22%2F%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%223%22%20fill%3D%22%232a2020%22%2F%3E%0A%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2256%22%20fill%3D%22%232a2020%22%2F%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.10%22%20stroke-width%3D%221.4%22%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2251%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2246%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2241%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2236%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2231%22%2F%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M20%2C28%20A54%2C54%200%200%201%20100%2C28%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.14%22%20stroke-width%3D%226%22%2F%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2219%22%20fill%3D%22%23c1121f%22%2F%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%223%22%20fill%3D%22%232a2020%22%2F%3E%0A%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2044%2046%22%3E%3Cg%20fill%3D%22%23c1121f%22%20fill-opacity%3D%22.65%22%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%2238%22%20rx%3D%229%22%20ry%3D%227%22%2F%3E%3Crect%20x%3D%2221%22%20y%3D%224%22%20width%3D%224%22%20height%3D%2236%22%2F%3E%3Cpath%20d%3D%22M25%2C4%20C34%2C8%2036%2C16%2032%2C24%20C34%2C16%2030%2C12%2025%2C12%20Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2044%2046%22%3E%3Cg%20fill%3D%22%23c1121f%22%20fill-opacity%3D%22.65%22%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%2238%22%20rx%3D%229%22%20ry%3D%227%22%2F%3E%3Crect%20x%3D%2221%22%20y%3D%224%22%20width%3D%224%22%20height%3D%2236%22%2F%3E%3Cpath%20d%3D%22M25%2C4%20C34%2C8%2036%2C16%2032%2C24%20C34%2C16%2030%2C12%2025%2C12%20Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2044%2046%22%3E%3Cg%20fill%3D%22%23c1121f%22%20fill-opacity%3D%22.65%22%3E%3Cellipse%20cx%3D%2216%22%20cy%3D%2238%22%20rx%3D%229%22%20ry%3D%227%22%2F%3E%3Crect%20x%3D%2221%22%20y%3D%224%22%20width%3D%224%22%20height%3D%2236%22%2F%3E%3Cpath%20d%3D%22M25%2C4%20C34%2C8%2036%2C16%2032%2C24%20C34%2C16%2030%2C12%2025%2C12%20Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+    background-position: 5% 76%, 86% 14%, 58% 18%, 30% 28%, 72% 58%;
+    background-size: 210px auto, 120px auto, 54px auto, 44px auto, 60px auto;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  }
+
+  body.t-metal::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%20100%22%3E%0A%3Cpath%20d%3D%22M30%2C2%20C36%2C22%2050%2C28%2046%2C50%20C44%2C68%2034%2C74%2030%2C96%20C20%2C74%2010%2C66%2014%2C46%20C16%2C28%2024%2C20%2030%2C2%20Z%22%20fill%3D%22%23ff5a1f%22%20fill-opacity%3D%22.55%22%2F%3E%0A%3Cpath%20d%3D%22M30%2C34%20C33%2C44%2039%2C48%2038%2C60%20C37%2C70%2032%2C74%2030%2C84%20C25%2C72%2020%2C68%2022%2C58%20C23%2C48%2028%2C44%2030%2C34%20Z%22%20fill%3D%22%23ffd24a%22%20fill-opacity%3D%22.8%22%2F%3E%0A%3Ccircle%20cx%3D%2248%22%20cy%3D%2222%22%20r%3D%222%22%20fill%3D%22%23ff5a1f%22%20fill-opacity%3D%22.5%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2230%22%20r%3D%222%22%20fill%3D%22%23ff5a1f%22%20fill-opacity%3D%22.45%22%2F%3E%0A%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%20100%22%3E%0A%3Cpath%20d%3D%22M30%2C2%20C36%2C22%2050%2C28%2046%2C50%20C44%2C68%2034%2C74%2030%2C96%20C20%2C74%2010%2C66%2014%2C46%20C16%2C28%2024%2C20%2030%2C2%20Z%22%20fill%3D%22%23ff5a1f%22%20fill-opacity%3D%22.55%22%2F%3E%0A%3Cpath%20d%3D%22M30%2C34%20C33%2C44%2039%2C48%2038%2C60%20C37%2C70%2032%2C74%2030%2C84%20C25%2C72%2020%2C68%2022%2C58%20C23%2C48%2028%2C44%2030%2C34%20Z%22%20fill%3D%22%23ffd24a%22%20fill-opacity%3D%22.8%22%2F%3E%0A%3Ccircle%20cx%3D%2248%22%20cy%3D%2222%22%20r%3D%222%22%20fill%3D%22%23ff5a1f%22%20fill-opacity%3D%22.5%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2230%22%20r%3D%222%22%20fill%3D%22%23ff5a1f%22%20fill-opacity%3D%22.45%22%2F%3E%0A%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2052%2096%22%3E%3Cpolygon%20points%3D%2226%2C0%206%2C52%2022%2C52%208%2C96%2046%2C40%2028%2C40%2044%2C0%22%20fill%3D%22%23ff5a1f%22%20fill-opacity%3D%22.55%22%2F%3E%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2052%2096%22%3E%3Cpolygon%20points%3D%2226%2C0%206%2C52%2022%2C52%208%2C96%2046%2C40%2028%2C40%2044%2C0%22%20fill%3D%22%23ff5a1f%22%20fill-opacity%3D%22.55%22%2F%3E%3C%2Fsvg%3E");
+    background-position: 6% 68%, 88% 16%, 28% 14%, 70% 60%;
+    background-size: 140px auto, 115px auto, 72px auto, 95px auto;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+  }
+
+  body.t-anime::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Cg%20stroke%3D%27%23ff7eb6%27%20stroke-opacity%3D%27.6%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%3E%3Cline%20x1%3D%2794.0%27%20y1%3D%2760.0%27%20x2%3D%27118.0%27%20y2%3D%2760.0%27%2F%3E%3Cline%20x1%3D%27102.5%27%20y1%3D%2771.4%27%20x2%3D%27116.0%27%20y2%3D%2775.0%27%2F%3E%3Cline%20x1%3D%2789.4%27%20y1%3D%2777.0%27%20x2%3D%27110.2%27%20y2%3D%2789.0%27%2F%3E%3Cline%20x1%3D%2791.1%27%20y1%3D%2791.1%27%20x2%3D%27101.0%27%20y2%3D%27101.0%27%2F%3E%3Cline%20x1%3D%2777.0%27%20y1%3D%2789.4%27%20x2%3D%2789.0%27%20y2%3D%27110.2%27%2F%3E%3Cline%20x1%3D%2771.4%27%20y1%3D%27102.5%27%20x2%3D%2775.0%27%20y2%3D%27116.0%27%2F%3E%3Cline%20x1%3D%2760.0%27%20y1%3D%2794.0%27%20x2%3D%2760.0%27%20y2%3D%27118.0%27%2F%3E%3Cline%20x1%3D%2748.6%27%20y1%3D%27102.5%27%20x2%3D%2745.0%27%20y2%3D%27116.0%27%2F%3E%3Cline%20x1%3D%2743.0%27%20y1%3D%2789.4%27%20x2%3D%2731.0%27%20y2%3D%27110.2%27%2F%3E%3Cline%20x1%3D%2728.9%27%20y1%3D%2791.1%27%20x2%3D%2719.0%27%20y2%3D%27101.0%27%2F%3E%3Cline%20x1%3D%2730.6%27%20y1%3D%2777.0%27%20x2%3D%279.8%27%20y2%3D%2789.0%27%2F%3E%3Cline%20x1%3D%2717.5%27%20y1%3D%2771.4%27%20x2%3D%274.0%27%20y2%3D%2775.0%27%2F%3E%3Cline%20x1%3D%2726.0%27%20y1%3D%2760.0%27%20x2%3D%272.0%27%20y2%3D%2760.0%27%2F%3E%3Cline%20x1%3D%2717.5%27%20y1%3D%2748.6%27%20x2%3D%274.0%27%20y2%3D%2745.0%27%2F%3E%3Cline%20x1%3D%2730.6%27%20y1%3D%2743.0%27%20x2%3D%279.8%27%20y2%3D%2731.0%27%2F%3E%3Cline%20x1%3D%2728.9%27%20y1%3D%2728.9%27%20x2%3D%2719.0%27%20y2%3D%2719.0%27%2F%3E%3Cline%20x1%3D%2743.0%27%20y1%3D%2730.6%27%20x2%3D%2731.0%27%20y2%3D%279.8%27%2F%3E%3Cline%20x1%3D%2748.6%27%20y1%3D%2717.5%27%20x2%3D%2745.0%27%20y2%3D%274.0%27%2F%3E%3Cline%20x1%3D%2760.0%27%20y1%3D%2726.0%27%20x2%3D%2760.0%27%20y2%3D%272.0%27%2F%3E%3Cline%20x1%3D%2771.4%27%20y1%3D%2717.5%27%20x2%3D%2775.0%27%20y2%3D%274.0%27%2F%3E%3Cline%20x1%3D%2777.0%27%20y1%3D%2730.6%27%20x2%3D%2789.0%27%20y2%3D%279.8%27%2F%3E%3Cline%20x1%3D%2791.1%27%20y1%3D%2728.9%27%20x2%3D%27101.0%27%20y2%3D%2719.0%27%2F%3E%3Cline%20x1%3D%2789.4%27%20y1%3D%2743.0%27%20x2%3D%27110.2%27%20y2%3D%2731.0%27%2F%3E%3Cline%20x1%3D%27102.5%27%20y1%3D%2748.6%27%20x2%3D%27116.0%27%20y2%3D%2745.0%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%2C0%20L15%2C9%20L24%2C12%20L15%2C15%20L12%2C24%20L9%2C15%20L0%2C12%20L9%2C9%20Z%22%20fill%3D%22%23ff7eb6%22%2F%3E%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%2C0%20L15%2C9%20L24%2C12%20L15%2C15%20L12%2C24%20L9%2C15%20L0%2C12%20L9%2C9%20Z%22%20fill%3D%22%23ff7eb6%22%2F%3E%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%2C0%20L15%2C9%20L24%2C12%20L15%2C15%20L12%2C24%20L9%2C15%20L0%2C12%20L9%2C9%20Z%22%20fill%3D%22%23ff7eb6%22%2F%3E%3C%2Fsvg%3E");
+    background-position: 86% 12%, 70% 26%, 10% 8%, 44% 84%;
+    background-size: 175px auto, 30px 30px, 26px 26px, 22px 22px;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+    animation: animeShimmer 5s ease-in-out infinite;
+  }
+
+  @keyframes animeShimmer { 0%,100% { opacity: .25; } 50% { opacity: .7; } }
+
+  body.t-cyber::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20236%2084%22%3E%0A%3Cg%20fill%3D%22%2314141f%22%20stroke%3D%22%232a2a3c%22%20stroke-width%3D%221%22%3E%0A%20%20%3Cpath%20d%3D%22M0%2C80%20L0%2C44%20L16%2C44%20L16%2C30%20L30%2C30%20L30%2C54%20L44%2C54%20L44%2C20%20L56%2C20%20L56%2C10%20L66%2C10%20L66%2C20%20L78%2C20%20L78%2C60%20L92%2C60%20L92%2C32%20L106%2C32%20L106%2C24%20L118%2C24%20L118%2C46%20L134%2C46%20L134%2C14%20L146%2C14%20L146%2C28%20L160%2C28%20L160%2C52%20L176%2C52%20L176%2C36%20L190%2C36%20L190%2C60%20L204%2C60%20L204%2C42%20L218%2C42%20L218%2C64%20L232%2C64%20L232%2C80%20Z%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20fill%3D%22%2300f0ff%22%20fill-opacity%3D%22.8%22%3E%0A%20%20%3Crect%20x%3D%2248%22%20y%3D%2226%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2258%22%20y%3D%2234%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2298%22%20y%3D%2238%22%20width%3D%224%22%20height%3D%224%22%2F%3E%0A%20%20%3Crect%20x%3D%22138%22%20y%3D%2220%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%2234%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%22182%22%20y%3D%2242%22%20width%3D%224%22%20height%3D%224%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20fill%3D%22%23ff2a6d%22%20fill-opacity%3D%22.8%22%3E%3Crect%20x%3D%2264%22%20y%3D%2226%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%22110%22%20y%3D%2230%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%22140%22%20y%3D%2244%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%22196%22%20y%3D%2248%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3C%2Fg%3E%0A%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2052%2096%22%3E%3Cpolygon%20points%3D%2226%2C0%206%2C52%2022%2C52%208%2C96%2046%2C40%2028%2C40%2044%2C0%22%20fill%3D%22%23f9f871%22%20fill-opacity%3D%22.55%22%2F%3E%3C%2Fsvg%3E"),
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2052%2096%22%3E%3Cpolygon%20points%3D%2226%2C0%206%2C52%2022%2C52%208%2C96%2046%2C40%2028%2C40%2044%2C0%22%20fill%3D%22%23f9f871%22%20fill-opacity%3D%22.55%22%2F%3E%3C%2Fsvg%3E");
+    background-position: bottom left, 12% 16%, 85% 58%;
+    background-size: 520px 185px, 72px auto, 95px auto;
+    background-repeat: repeat-x, no-repeat, no-repeat;
+  }
+
+  body.t-min::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2244%22%20fill%3D%22none%22%20stroke%3D%22%232456f0%22%20stroke-opacity%3D%22.08%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2230%22%20fill%3D%22none%22%20stroke%3D%22%232456f0%22%20stroke-opacity%3D%22.06%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E");
+    background-position: 88% 8%;
+    background-size: 130px auto;
+    background-repeat: no-repeat;
+  }
 </style>
 </head>
 <body>
@@ -226,7 +777,7 @@
   </div>
   <header class="app">
     <div>
-      <h1>Учёт затрат на выезд</h1>
+      <h1 data-t="Учёт затрат на выезд">Учёт затрат на выезд</h1>
       <div class="sub">Проживание, общий котёл и дорога — в одном месте</div>
     </div>
     <div class="row">
@@ -251,6 +802,9 @@
           <div class="dd-label">По мотивам</div>
           <button class="dd-mi tm-item" data-theme="t-mac" data-name="Fleetwood Mac"><span class="theme-swatch" style="background:linear-gradient(135deg,#efe7d5,#17130e)"></span>Fleetwood Mac<span class="hint">Rumours</span></button>
           <button class="dd-mi tm-item" data-theme="t-war" data-name="War Thunder"><span class="theme-swatch" style="background:linear-gradient(135deg,#1b1f24,#f2994a)"></span>War Thunder<span class="hint">сталь и олива</span></button>
+          <button class="dd-mi tm-item" data-theme="t-wow" data-name="World of Warcraft"><span class="theme-swatch" style="background:linear-gradient(135deg,#0b0d10,#e0a63a)"></span>World of Warcraft<span class="hint">Азерот</span></button>
+          <button class="dd-mi tm-item" data-theme="t-mlp" data-name="My Little Pony"><span class="theme-swatch" style="background:linear-gradient(135deg,#f6effb,#ff5ca8,#5fd06f)"></span>My Little Pony<span class="hint">пони и радуга</span></button>
+          <button class="dd-mi tm-item" data-theme="t-winx" data-name="Феи Винкс"><span class="theme-swatch" style="background:linear-gradient(135deg,#2a1145,#ff6fb5)"></span>Феи Винкс<span class="hint">магия Алфеи</span></button>
         </div>
       </div>
       <button class="ghost small" id="btnArchive">Архив поездок</button>
@@ -3038,6 +3592,15 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.que
 
 /* ===== Выбор темы оформления ===== */
 const THEME_KEY = "trip-expenses-theme-v1";
+const HEADER_TITLES = {
+  "": "Учёт затрат на выезд",
+  "t-wow": "World of Zatraty",
+  "t-mlp": "Учёт затрат на выезд",
+  "t-winx": "Zatraty Winx club",
+  "t-cyber": "CyberZatraty 2077",
+  "t-war": "Zatraty Thunder",
+  "t-metal": "Metal Zatraty"
+};
 const THEMES = {
   "": ["Стандартная", "linear-gradient(135deg,#fff,#4f6ef7)"],
   "t-rock": ["Рок-н-ролл", "linear-gradient(135deg,#141114,#e63946)"],
@@ -3049,6 +3612,10 @@ const THEMES = {
   "t-min": ["Минимализм", "linear-gradient(135deg,#fff,#2456f0)"],
   "t-mac": ["Fleetwood Mac", "linear-gradient(135deg,#efe7d5,#17130e)"],
   "t-war": ["War Thunder", "linear-gradient(135deg,#1b1f24,#f2994a)"]
+,
+  "t-wow": ["World of Warcraft", "linear-gradient(135deg,#0b0d10,#e0a63a)"],
+  "t-mlp": ["My Little Pony", "linear-gradient(135deg,#f6effb,#ff5ca8,#5fd06f)"],
+  "t-winx": ["Феи Винкс", "linear-gradient(135deg,#2a1145,#ff6fb5)"]
 };
 function themeApply(id) {
   const t = THEMES[id] ? id : "";
@@ -3061,6 +3628,10 @@ function themeApply(id) {
   if (sw) sw.style.background = info[1];
   document.querySelectorAll(".tm-item").forEach(x => x.classList.toggle("on", x.dataset.theme === t));
   try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+  Array.from(document.documentElement.classList).filter(c => c.startsWith("t-")).forEach(c => document.documentElement.classList.remove(c));
+  if (t) document.documentElement.classList.add(t);
+  const h1 = document.querySelector("header.app h1");
+  if (h1) { const title = HEADER_TITLES[t] || "Учёт затрат на выезд"; h1.textContent = title; h1.dataset.t = title; }
 }
 (function themeBoot() {
   let saved = "";
@@ -3736,6 +4307,7 @@ async function supaBoot() {
       // нет сети или функции ещё нет — не блокируем работу, перепроверим при следующем запуске
     } catch (e) {}
   }
+  supaAssetsSync().catch(() => {});
   const seenBefore = supaLastSeen;
   const r = await fetch(supaApi() + "?id=eq." + encodeURIComponent(supaCfg.id) + "&select=data,updated_at", { headers: supaAuthHeaders() });
   if (!r.ok) throw new Error("HTTP " + r.status);
@@ -3860,6 +4432,7 @@ async function supaConnect() {
   try { localStorage.setItem(SUPA_CFG_KEY, JSON.stringify(supaCfg)); } catch (e) {}
   supaPrevCfg = null;
   supaStartLoop(); updateSupaUI();
+  supaAssetsSync().catch(() => {});
 }
 function supaDisconnect() {
   supaCfg = null; supaDirty = false;
@@ -3926,6 +4499,83 @@ document.getElementById("dlgWipe").addEventListener("cancel", () => wipeResolve(
 if (supaEnabled()) supaBoot().catch(e => toast("Онлайн: не удалось загрузить данные — " + e.message));
 
 /* Подключение файлового хранилища при старте, если папка уже выбрана */
+
+/* ==== THEME-ASSETS-BEGIN: шрифты заголовков и растровый декор тем приходят из онлайн-БД
+   (таблица trip_theme_assets, сырые файлы в base64). Кеш — localStorage. Ассеты неизменяемые:
+   обновление только по росту ver. Нет БД/сети — темы работают на инлайн-CSS и системных фолбэках. ==== */
+const THEME_ASSETS_KEY = "trip-expenses-theme-assets-v1";
+const THEME_FONT_META = {
+  "font-lifecraft": ["LifeCraft", "truetype"],
+  "font-celestia": ["Celestia Redux", "woff2"],
+  "font-winx": ["Magic Wix Script", "woff2"],
+  "font-cyberpunk": ["Cyberpunk", "woff2"],
+  "font-mplus": ["M PLUS Rounded 1c", "woff2"],
+  "font-rocknroll": ["RocknRoll One", "woff2"],
+  "font-punk": ["RussianPunk", "woff2"],
+  "font-metal": ["Metal Lord", "woff2"],
+  "font-rockabilly": ["Pacifico", "woff2"],
+  "font-war": ["AmarilloUSAF", "woff2"],
+  "font-cormorant": ["Cormorant Garamond", "woff2"]
+};
+let themeAssetsStyleEl = null;
+function themeAssetsLoad() {
+  if (themeAssetsStyleEl) return;
+  themeAssetsStyleEl = document.createElement("style");
+  themeAssetsStyleEl.id = "remoteThemeAssets";
+  document.head.appendChild(themeAssetsStyleEl);
+  themeAssetsInject(themeAssetsCacheGet());
+}
+function themeAssetsCacheGet() {
+  try { return JSON.parse(localStorage.getItem(THEME_ASSETS_KEY) || "null"); } catch (e) { return null; }
+}
+function themeAssetsCacheSet(map) {
+  try { localStorage.setItem(THEME_ASSETS_KEY, JSON.stringify(map)); } catch (e) {}
+}
+function themeAssetsInject(map) {
+  if (!themeAssetsStyleEl || !map) return;
+  let css = "";
+  const vars = [];
+  for (const id of Object.keys(map)) {
+    const a = map[id];
+    if (!a || typeof a.b64 !== "string" || !a.b64) continue;
+    if (a.kind === "font" && THEME_FONT_META[id]) {
+      const meta = THEME_FONT_META[id];
+      css += '@font-face { font-family: "' + meta[0] + '"; src: url("data:' + (a.mime || "font/woff2") + ';base64,' + a.b64 + '") format("' + meta[1] + '"); font-display: swap; }\n';
+    } else if (a.kind === "img") {
+      vars.push("--ta-" + id.replace(/_/g, "-") + ': url("data:' + (a.mime || "image/webp") + ';base64,' + a.b64 + '")');
+    }
+  }
+  if (vars.length) css += ":root { " + vars.join("; ") + "; }\n";
+  themeAssetsStyleEl.textContent = css;
+}
+function themeAssetsApi() {
+  return (supaCfg.url || "").replace(/\/+$/, "") + "/rest/v1/trip_theme_assets";
+}
+async function supaAssetsSync() {
+  if (!supaEnabled() || window.__TRIP_RO__) return;
+  const cached = themeAssetsCacheGet() || {};
+  let r = null;
+  try { r = await fetch(themeAssetsApi() + "?select=id,ver", { headers: supaAuthHeaders() }); } catch (e) { return; }
+  if (!r.ok) return;
+  const light = await r.json().catch(() => []);
+  if (!Array.isArray(light) || !light.length) { themeAssetsInject(cached); return; }
+  const have = {};
+  for (const row of light) have[row.id] = row;
+  const need = light.filter(row => !cached[row.id] || (cached[row.id].ver || 0) !== (row.ver || 0)).map(row => row.id);
+  if (need.length) {
+    const r2 = await fetch(themeAssetsApi() + "?select=id,kind,mime,ver,bytes_b64&id=in." + encodeURIComponent("(" + need.join(",") + ")"), { headers: supaAuthHeaders() }).catch(() => null);
+    if (!r2 || !r2.ok) return;
+    const full = await r2.json().catch(() => []);
+    for (const row of full) cached[row.id] = { kind: row.kind, mime: row.mime, ver: row.ver || 1, b64: row.bytes_b64 };
+  }
+  let changed = false;
+  for (const id of Object.keys(cached)) if (!have[id]) { delete cached[id]; changed = true; }
+  if (need.length || changed) themeAssetsCacheSet(cached);
+  themeAssetsInject(cached);
+}
+themeAssetsLoad();
+/* ==== THEME-ASSETS-END ==== */
+
 storeInit();
 </script>
 <script>
