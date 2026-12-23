@@ -1,0 +1,8 @@
+# локальные данные поездки (меняются постоянно, не для git)
+trip-expenses-data.json
+trip-expenses-snapshot.html
+trip-expenses-data*.bak.json
+*.tmp
+Thumbs.db
+.DS_Store
+
