@@ -10,10 +10,57 @@
   :root {
     --bg: #f4f5f7; --card: #fff; --ink: #1f2430; --muted: #6b7280;
     --accent: #4f6ef7; --accent-soft: #e8ecfe; --green: #1e9e6a; --red: #d94848;
-    --border: #e4e6ec; --radius: 14px;
+    --border: #e4e6ec; --radius: 14px; --font: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --soft: #eef0f4; --soft2: #f1f2f6; --soft3: #f0f1f6; --red-soft: #f1c9c9;
+    --dot: #c7cbd4; --toast-bg: #2c3040; --warn-ink: #b7791f; --warn-bg: #fdf6e3; --warn-line: #f2e2b5;
   }
+
+  /* ===== Темы оформления (выбор: меню «Тема ▾» в шапке, запоминается) ===== */
+  body.t-rock { --bg:#141114; --card:#1d1820; --ink:#f2ead9; --muted:#a89b8c; --accent:#e63946; --accent-soft:#352227; --green:#57cc99; --red:#e63946; --border:#3a3140; --radius:8px; --font:Georgia,"Times New Roman",serif; --soft:#26202b; --soft2:#262028; --soft3:#241e26; --red-soft:#4a2028; --dot:#4a4152; --toast-bg:#2a232e; --warn-ink:#d9a24a; --warn-bg:#33281c; --warn-line:#54402a; }
+  body.t-punk { --bg:#f1ede4; --card:#fff; --ink:#141414; --muted:#5c5c5c; --accent:#d1001e; --accent-soft:#f6dbde; --green:#0a7d24; --red:#d1001e; --border:#141414; --radius:0px; --font:Impact,"Arial Black",Arial,sans-serif; --soft:#e6e2d8; --soft2:#e4e0d6; --soft3:#e6e2d8; --red-soft:#f1c9c9; --dot:#a8a49a; --toast-bg:#141414; --warn-ink:#8a6a10; --warn-bg:#faf0d0; --warn-line:#e8d8a8; }
+  body.t-punk button, body.t-punk input, body.t-punk .dd-menu, body.t-punk dialog { border-radius:0; }
+  body.t-punk button { box-shadow:3px 3px 0 rgba(0,0,0,.75); text-transform:uppercase; letter-spacing:.04em; }
+  body.t-rockabilly { --bg:#f7eeda; --card:#fffaf0; --ink:#2b1d12; --muted:#8a7a63; --accent:#c1121f; --accent-soft:#ffe9d9; --green:#0a7d24; --red:#c1121f; --border:#e2d4b8; --radius:14px; --font:Georgia,"Palatino Linotype",serif; --soft:#f3e8d2; --soft2:#f0e4cc; --soft3:#f3e8d2; --red-soft:#f2d2d4; --dot:#c9bda4; --toast-bg:#2b1d12; --warn-ink:#8a6a20; --warn-bg:#fdf3d8; --warn-line:#eadfb2; }
+  body.t-metal { --bg:#0b0709; --card:#17100f; --ink:#f4e6d4; --muted:#9aa0ad; --accent:#ff5a1f; --accent-soft:#2e1a14; --green:#6fd38b; --red:#c81e2e; --border:#3a2b24; --radius:4px; --font:"Arial Black",Impact,Arial,sans-serif; --soft:#241a17; --soft2:#221915; --soft3:#241a17; --red-soft:#43201f; --dot:#4a4048; --toast-bg:#241a17; --warn-ink:#e0a34c; --warn-bg:#33281c; --warn-line:#54402a; }
+  body.t-metal button { text-transform:uppercase; letter-spacing:.06em; }
+  body.t-anime { --bg:#fdeef4; --card:#fff; --ink:#3d2c44; --muted:#9a8aa0; --accent:#ff7eb6; --accent-soft:#fff0f6; --green:#2fa77c; --red:#ff6b81; --border:#ffd9e8; --radius:20px; --font:"Segoe UI",Arial,sans-serif; --soft:#fff4f8; --soft2:#fdf1f5; --soft3:#fff4f8; --red-soft:#ffd9e8; --dot:#d8b6c6; --toast-bg:#3d2c44; --warn-ink:#b3742a; --warn-bg:#fff6e0; --warn-line:#f0dcb4; }
+  body.t-cyber { --bg:#0a0a10; --card:#12121c; --ink:#e8e6f0; --muted:#8a86a0; --accent:#f9f871; --accent-soft:#13202b; --green:#00f0ff; --red:#ff2a6d; --border:#2a2a3c; --radius:0px; --font:"Cascadia Code",Consolas,"Courier New",monospace; --soft:#14141f; --soft2:#14141f; --soft3:#131319; --red-soft:#3a1c2a; --dot:#565065; --toast-bg:#14141f; --warn-ink:#f0d47a; --warn-bg:#221f12; --warn-line:#4a4028; }
+  body.t-cyber button, body.t-cyber input, body.t-cyber .dd-menu, body.t-cyber dialog, body.t-cyber .tbl { border-radius:0; }
+  body.t-cyber button { text-transform:uppercase; letter-spacing:.08em; }
+  body.t-min { --bg:#fff; --card:#fff; --ink:#111; --muted:#8a8a8a; --accent:#2456f0; --accent-soft:#f6f7f9; --green:#0a7d4f; --red:#c23434; --border:#e8e8e8; --radius:12px; --font:Inter,-apple-system,"Segoe UI",Arial,sans-serif; --soft:#f6f7f9; --soft2:#f2f2f2; --soft3:#f6f7f9; --red-soft:#f5d8d8; --dot:#c8c8c8; --toast-bg:#111; --warn-ink:#8a6a1e; --warn-bg:#faf4e4; --warn-line:#ead9ae; }
+  body.t-mac { --bg:#efe7d5; --card:#f7f0e0; --ink:#17130e; --muted:#7d715c; --accent:#1c1712; --accent-soft:#f3ead9; --green:#3f6b3a; --red:#9c3d2e; --border:#cfc3a8; --radius:8px; --font:Georgia,"Palatino Linotype",serif; --soft:#ece2cc; --soft2:#e8decb; --soft3:#ece2cc; --red-soft:#e5c9bd; --dot:#b3a68c; --toast-bg:#17130e; --warn-ink:#8a6a2a; --warn-bg:#f6efda; --warn-line:#e8dcb8; }
+  body.t-mac button { background:#1c1712; color:#f7f0e0; }
+  body.t-mac button.danger-ghost { background:transparent; color:var(--red); border:1px solid var(--red-soft); }
+  body.t-mac .tab.on { background:#1c1712; color:#f7f0e0; }
+  body.t-mac .dd-mi:hover { background:#e7dcbd; color:#17130e; }
+  body.t-mac .bm-name { font-family:"Segoe Script","Brush Script MT","Comic Sans MS",cursive; font-size:19px; letter-spacing:.02em; color:#17130e; }
+  body.t-mac .bm-sub { font-family:Arial,sans-serif; font-style:normal; font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:#7d715c; }
+  body.t-war { --bg:#1b1f24; --card:#232930; --ink:#e8e6df; --muted:#8b929c; --accent:#f2994a; --accent-soft:#2b241a; --green:#7fb069; --red:#d94f4f; --border:#3a4148; --radius:3px; --font:"Segoe UI",Arial,sans-serif; --soft:#262c33; --soft2:#242a30; --soft3:#262c33; --red-soft:#4a2a26; --dot:#565e68; --toast-bg:#232930; --warn-ink:#d9a24a; --warn-bg:#2e2817; --warn-line:#4a3f22; }
+  body.t-war button { text-transform:uppercase; letter-spacing:.06em; }
+
+  /* лого-полосы тем Fleetwood Mac и War Thunder */
+  .brand { display: none; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: calc(var(--radius) / 1.5); margin-bottom: 12px; }
+  body.t-mac .band-mac, body.t-war .band-war { display: flex; }
+  .vinyl45 { width: 34px; height: 34px; border-radius: 50%; flex: none; position: relative;
+    background: radial-gradient(circle at 50% 50%, #d9a24a 0 6px, #17130e 6px 8px, repeating-radial-gradient(circle at 50% 50%, #0c0906 0 2px, #221a12 2px 3px));
+    border: 1px solid #4a3a2a; animation: spin8 8s linear infinite; }
+  .vinyl45::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #17130e; }
+  @keyframes spin8 { to { transform: rotate(360deg); } }
+  .bm-name { display: block; font-size: 15px; font-weight: bold; letter-spacing: .3em; text-transform: uppercase; color: var(--accent); }
+  .bm-sub { display: block; font-size: 11.5px; font-style: italic; color: var(--muted); margin-top: 2px; }
+  .reticle { width: 34px; height: 34px; border-radius: 50%; flex: none; position: relative; border: 2px solid var(--accent); box-shadow: 0 0 8px rgba(242,153,74,.35); }
+  .reticle::before, .reticle::after { content: ""; position: absolute; background: var(--accent); }
+  .reticle::before { left: 50%; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; }
+  .reticle::after { top: 50%; left: -4px; right: -4px; height: 2px; margin-top: -1px; }
+  .reticle .ctr { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--accent); }
+  .bw-name { display: block; font-size: 15px; font-weight: bold; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); }
+  .bw-sub { display: block; font-size: 11px; letter-spacing: .14em; color: var(--muted); margin-top: 2px; text-transform: uppercase; }
+
+  /* выбор темы */
+  .theme-swatch { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.25); display: inline-block; vertical-align: -2px; margin-right: 2px; }
+  .tm-item .theme-swatch { width: 16px; height: 16px; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); padding: 16px; padding-bottom: 40px; }
+  body { font-family: var(--font); background: var(--bg); color: var(--ink); padding: 16px; padding-bottom: 40px; }
   .wrap { max-width: 1080px; margin: 0 auto; }
   header.app { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
   header.app h1 { font-size: 22px; font-weight: 700; }
@@ -24,23 +71,41 @@
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   input[type="text"], input[type="number"], input[type="date"], select {
     border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 14px;
-    background: #fff; color: var(--ink); outline: none; min-width: 0;
+    background: var(--card); color: var(--ink); outline: none; min-width: 0;
   }
   input:focus, select:focus { border-color: var(--accent); }
   button { border: none; border-radius: 10px; padding: 9px 15px; font-size: 14px; font-weight: 600; cursor: pointer; background: var(--accent); color: #fff; transition: filter .15s ease; }
   button:hover { filter: brightness(1.08); }
-  button.ghost { background: #eef0f4; color: var(--ink); }
-  button.danger-ghost { background: transparent; color: var(--red); border: 1px solid #f1c9c9; }
+  button.ghost { background: var(--soft); color: var(--ink); }
+  button.danger-ghost { background: transparent; color: var(--red); border: 1px solid var(--red-soft); }
   button.small { padding: 5px 10px; font-size: 12px; font-weight: 500; }
   .muted { color: var(--muted); font-size: 13px; }
   .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
   .tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 4px; }
   .tbl th { text-align: left; color: var(--muted); font-weight: 600; padding: 6px 6px; border-bottom: 1px solid var(--border); white-space: normal; vertical-align: bottom; }
-  .tbl td { padding: 7px 6px; border-bottom: 1px solid #f1f2f6; vertical-align: top; }
+  .tbl td { padding: 7px 6px; border-bottom: 1px solid var(--soft2); vertical-align: top; }
   .tbl tr:last-child td { border-bottom: none; }
   .tbl .num { text-align: right; white-space: nowrap; }
   .tbl th.num { white-space: normal; }
   .tbl .total-row td { border-top: 2px solid var(--border); font-weight: 700; }
+  /* Меню «Данные» в шапке */
+  .dd { position: relative; }
+  .dd .dd-caret { font-size: 10px; opacity: .7; display: inline-block; margin-left: 2px; transition: transform .15s ease; }
+  .dd.open .dd-caret { transform: rotate(180deg); }
+  .dd.open > #btnDataMenu { background: var(--accent-soft); color: var(--accent); }
+  .dd-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; min-width: 254px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 30px rgba(31,36,48,.16); padding: 6px; display: none; }
+  .dd.open .dd-menu { display: block; }
+  .dd-mi { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; background: none; border: none; border-radius: 8px; padding: 9px 10px; font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer; min-height: 38px; }
+  .dd-mi:hover { background: var(--accent-soft); color: var(--accent); }
+  .dd-mi .ic { width: 16px; text-align: center; opacity: .75; }
+  .dd-mi .hint { margin-left: auto; font-size: 11px; color: var(--muted); padding-left: 10px; white-space: nowrap; }
+  .dd-mi:hover .hint { color: var(--accent); }
+  .dd-label { font-size: 10.5px; color: var(--muted); padding: 7px 10px 2px; text-transform: uppercase; letter-spacing: .04em; }
+  .dd-sep { border-top: 1px solid var(--border); margin: 5px 8px; }
+  .dd-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dot); display: inline-block; margin-right: 2px; flex: none; }
+  .dd-dot.ok { background: var(--green); }
+  .dd-mi .hint.ok { color: var(--green); }
+  .dd-mi .hint.off { color: var(--muted); }
   .tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .tabs::-webkit-scrollbar { display: none; }
   .tabs button { background: transparent; color: var(--muted); font-weight: 600; white-space: nowrap; flex: none; border-radius: 999px; }
@@ -77,6 +142,8 @@
     .shop-item { padding: 6px 0; }
     .shop-item select { width: min(150px, 38vw); }
     .shop-add select { flex: 0 0 min(150px, 38vw); }
+    .shop-item .shop-price { width: min(90px, 22vw); }
+    .shop-add input.shop-p { flex: 0 0 min(90px, 22vw); }
     .tbl { font-size: 12.5px; }
     #balTable th:nth-child(2), #balTable td:nth-child(2),
     #balTable th:nth-child(3), #balTable td:nth-child(3),
@@ -91,7 +158,7 @@
   .crew-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; }
   .crew-box .head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
   .crew-box .head input { font-weight: 700; }
-  .check-line { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid #f1f2f6; font-size: 14px; }
+  .check-line { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--soft2); font-size: 14px; }
   .check-line:first-child { border-top: none; }
   .ok { color: var(--green); font-weight: 700; }
   .bad { color: var(--red); font-weight: 700; }
@@ -105,9 +172,9 @@
   .dlg-head { padding: 16px 16px 0; font-size: 17px; font-weight: 700; }
   .dlg-body { padding: 12px 16px 16px; display: grid; gap: 10px; }
   .dlg-foot { padding: 0 16px 16px; display: flex; justify-content: flex-end; gap: 8px; }
-  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #2c3040; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 50; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--toast-bg); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 50; }
   .toast.show { opacity: 1; }
-  .warn-box { color: #b7791f; background: #fdf6e3; border: 1px solid #f2e2b5; border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-top: 8px; }
+  .warn-box { color: var(--warn-ink); background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-top: 8px; }
   .pill { font-size: 12px; border-radius: 999px; padding: 2px 9px; background: #f1f2f6; color: var(--muted); }
   .card h2 { cursor: pointer; user-select: none; }
   .card h2::before { content: "▾"; color: var(--muted); font-size: 12px; }
@@ -123,7 +190,7 @@
   .shop-bar i { display: block; height: 100%; background: var(--green); }
   .shop-sec { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
   .shop-sec-h { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; margin-bottom: 4px; }
-  .shop-item { display: flex; gap: 8px; align-items: center; padding: 4px 0; flex-wrap: wrap; border-bottom: 1px solid #f0f1f6; }
+  .shop-item { display: flex; gap: 8px; align-items: center; padding: 4px 0; flex-wrap: wrap; border-bottom: 1px solid var(--soft3); }
   .shop-item:nth-last-of-type(2) { border-bottom: none; }
   .shop-sec-h { padding-bottom: 4px; border-bottom: 1px solid var(--border); }
   .shop-item input[type=checkbox] { width: 15px; height: 15px; flex: none; margin: 0; }
@@ -133,10 +200,12 @@
   .shop-qty { color: var(--muted); font-size: 12px; }
   .shop-done .shop-name { text-decoration: line-through; opacity: .55; }
   .shop-item select { width: clamp(110px, 34vw, 170px); flex: none; }
+  .shop-item .shop-price { flex: none; width: clamp(70px, 17vw, 110px); margin: 0; padding: 6px 8px; font-size: 13px; text-align: right; }
   .shop-add { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; align-items: center; }
   .shop-add input { flex: 0 0 190px; }
   .shop-add input.shop-n { flex: 1 1 140px; min-width: 110px; }
   .shop-add input.shop-q { flex: 0 0 clamp(64px, 16vw, 110px); }
+  .shop-add input.shop-p { flex: 0 0 clamp(70px, 17vw, 110px); text-align: right; }
   .shop-add select { flex: 0 0 clamp(120px, 34vw, 170px); }
   .warn-mini { color: var(--red); font-size: 11px; white-space: nowrap; }
   .shop-newsec { margin-top: 8px; }
@@ -147,6 +216,14 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="brand band-mac">
+    <span class="vinyl45"></span>
+    <div><span class="bm-name">Fleetwood Mac</span><span class="bm-sub">Rumours · 1977 · on tour</span></div>
+  </div>
+  <div class="brand band-war">
+    <span class="reticle"><span class="ctr"></span></span>
+    <div><span class="bw-name">War Thunder</span><span class="bw-sub">ground forces · air forces · fleet</span></div>
+  </div>
   <header class="app">
     <div>
       <h1>Учёт затрат на выезд</h1>
@@ -154,13 +231,50 @@
     </div>
     <div class="row">
       <input id="tripName" type="text" placeholder="Название поездки" style="max-width:220px">
+      <div class="dd" id="ddTheme">
+        <button class="ghost small dd-btn" id="btnThemeMenu" aria-haspopup="true" aria-expanded="false"><span class="theme-swatch" id="themeSwatch"></span><span id="themeName">Стандартная</span> <span class="dd-caret">▾</span></button>
+        <div class="dd-menu" id="themeMenu" role="menu">
+          <div class="dd-label">Основное</div>
+          <button class="dd-mi tm-item" data-theme="" data-name="Стандартная"><span class="theme-swatch" style="background:linear-gradient(135deg,#fff,#4f6ef7)"></span>Стандартная<span class="hint">как было</span></button>
+          <div class="dd-sep"></div>
+          <div class="dd-label">Рок</div>
+          <button class="dd-mi tm-item" data-theme="t-rock" data-name="Рок-н-ролл"><span class="theme-swatch" style="background:linear-gradient(135deg,#141114,#e63946)"></span>Рок-н-ролл<span class="hint">винил и афиши</span></button>
+          <button class="dd-mi tm-item" data-theme="t-punk" data-name="Панк"><span class="theme-swatch" style="background:linear-gradient(135deg,#f1ede4,#d1001e)"></span>Панк<span class="hint">DIY-зин</span></button>
+          <button class="dd-mi tm-item" data-theme="t-rockabilly" data-name="Рокабилли"><span class="theme-swatch" style="background:linear-gradient(135deg,#f7eeda,#c1121f)"></span>Рокабилли<span class="hint">50-е, джукбокс</span></button>
+          <button class="dd-mi tm-item" data-theme="t-metal" data-name="Хеви-метал"><span class="theme-swatch" style="background:linear-gradient(135deg,#0b0709,#ff5a1f)"></span>Хеви-метал<span class="hint">пламя и сталь</span></button>
+          <div class="dd-sep"></div>
+          <div class="dd-label">Другое</div>
+          <button class="dd-mi tm-item" data-theme="t-anime" data-name="Аниме"><span class="theme-swatch" style="background:linear-gradient(135deg,#fdeef4,#6ec6ff)"></span>Аниме<span class="hint">сакура</span></button>
+          <button class="dd-mi tm-item" data-theme="t-cyber" data-name="Киберпанк 2077"><span class="theme-swatch" style="background:linear-gradient(135deg,#0a0a10,#f9f871)"></span>Киберпанк 2077<span class="hint">неон</span></button>
+          <button class="dd-mi tm-item" data-theme="t-min" data-name="Минимализм"><span class="theme-swatch" style="background:linear-gradient(135deg,#fff,#2456f0)"></span>Минимализм<span class="hint">тишина</span></button>
+          <div class="dd-sep"></div>
+          <div class="dd-label">По мотивам</div>
+          <button class="dd-mi tm-item" data-theme="t-mac" data-name="Fleetwood Mac"><span class="theme-swatch" style="background:linear-gradient(135deg,#efe7d5,#17130e)"></span>Fleetwood Mac<span class="hint">Rumours</span></button>
+          <button class="dd-mi tm-item" data-theme="t-war" data-name="War Thunder"><span class="theme-swatch" style="background:linear-gradient(135deg,#1b1f24,#f2994a)"></span>War Thunder<span class="hint">сталь и олива</span></button>
+        </div>
+      </div>
       <button class="ghost small" id="btnArchive">Архив поездок</button>
-      <button class="ghost small" id="btnExport">Экспорт JSON</button>
-      <button class="ghost small" id="btnExportXlsx">Экспорт в Excel</button>
-      <button class="ghost small" id="btnSnapshot" title="Автономная копия с вшитыми данными: откроется в любом браузере как просмотр, ничего не сохраняет">Снапшот для друзей</button>
-      <button class="ghost small" id="btnImport">Импорт</button>
-      <button class="ghost small" id="btnStore" title="Хранить данные и архив в файле trip-expenses-data.json рядом с приложением">Хранить в папке</button>
-      <button class="ghost small" id="btnSupa" title="Онлайн-синхронизация через Supabase: одна база для всех участников">Онлайн</button>
+      <div class="dd" id="ddData">
+        <button class="ghost small" id="btnDataMenu" aria-haspopup="true" aria-expanded="false">Данные <span class="dd-caret">▾</span></button>
+        <div class="dd-menu" id="ddDataMenu" role="menu">
+          <div class="dd-label">Сохранить</div>
+          <button class="dd-mi" id="btnExport"><span class="ic">↓</span>Экспорт JSON<span class="hint">файл-бэкап</span></button>
+          <button class="dd-mi" id="btnExportXlsx"><span class="ic">↓</span>Экспорт в Excel<span class="hint">таблица</span></button>
+          <button class="dd-mi" id="btnSnapshot" title="Автономная копия с вшитыми данными: откроется в любом браузере как просмотр, ничего не сохраняет"><span class="ic">⎘</span>Снапшот для друзей<span class="hint">просмотр</span></button>
+          <div class="dd-sep"></div>
+          <div class="dd-label">Загрузить</div>
+          <button class="dd-mi" id="btnImport"><span class="ic">↑</span>Импорт<span class="hint">JSON</span></button>
+          <button class="dd-mi" id="btnImportX" title="Импорт из Excel: вкладки «Участники», «Проживание», «Закупка»"><span class="ic">↑</span>Импорт Excel<span class="hint">.xlsx</span></button>
+          <button class="dd-mi" id="btnImpXTpl" title="Скачать шаблон Excel для импорта — шаблон вшит в приложение, скачивается офлайн"><span class="ic">▦</span>Шаблон Excel<span class="hint">скачать</span></button>
+        </div>
+      </div>
+      <div class="dd" id="ddSync">
+        <button class="ghost small dd-btn" id="btnSyncMenu" aria-haspopup="true" aria-expanded="false"><span class="dd-dot" id="syncDot"></span>Синхронизация <span class="dd-caret">▾</span></button>
+        <div class="dd-menu" id="ddSyncMenu" role="menu">
+          <button class="dd-mi" id="btnStore" title="Хранить данные и архив в файле trip-expenses-data.json рядом с приложением"><span class="ic">📁</span>Хранить в папке<span class="hint" id="storeHint">не подключена</span></button>
+          <button class="dd-mi" id="btnSupa" title="Онлайн-синхронизация через Supabase: одна база для всех участников"><span class="ic">☁</span>Онлайн<span class="hint" id="supaHint">не подключено</span></button>
+        </div>
+      </div>
       <button class="ghost small" id="btnClear">Очистить</button>
     </div>
   </header>
@@ -463,6 +577,40 @@
   </div>
 </dialog>
 
+<dialog class="dlg" id="dlgImpX">
+  <div class="dlg-head">Импорт из Excel</div>
+  <div class="dlg-body">
+    <label class="muted">Файл .xlsx (вкладки «Участники», «Проживание», «Закупка» — достаточно одной)
+      <input type="file" id="impXFile" accept=".xlsx" style="width:100%">
+    </label>
+    <label class="muted">Название поездки
+      <input type="text" id="impXName" placeholder="Например: Валдай 2026" style="width:100%">
+    </label>
+    <div class="muted" style="margin-top:6px">При конфликте главнее:
+      <label style="margin-left:8px"><input type="radio" name="impXPrio" id="impXPrioApp" value="app" checked> приложение</label>
+      <label style="margin-left:8px"><input type="radio" name="impXPrio" id="impXPrioFile" value="file"> файл</label>
+    </div>
+    <div style="margin-top:10px"><button class="ghost small" id="btnImpXTplDlg">Скачать шаблон Excel</button></div>
+    <div id="impXInfo" class="note" style="margin-top:10px;display:none"></div>
+  </div>
+  <div class="dlg-foot">
+    <button class="ghost" id="btnImpXCancel">Отмена</button>
+    <button id="btnImpXGo" disabled>Импортировать</button>
+  </div>
+</dialog>
+
+<dialog class="dlg" id="dlgImpTrip">
+  <div class="dlg-head">Импорт: поездка с таким названием уже есть</div>
+  <div class="dlg-body">
+    <div class="note" style="margin-top:0" id="impTripMsg"></div>
+  </div>
+  <div class="dlg-foot">
+    <button class="ghost" id="btnImpTripCancel">Отмена</button>
+    <button class="ghost" id="btnImpTripArc">Загрузить из архива и слить</button>
+    <button id="btnImpTripNew">Создать новую</button>
+  </div>
+</dialog>
+
 <dialog class="dlg" id="dlgSupaNew">
   <div class="dlg-head">Поездки с таким кодом нет</div>
   <div class="dlg-body">
@@ -581,6 +729,7 @@ function normShop(s, raw) {
     name: typeof x.name === "string" ? x.name : "",
     qty: typeof x.qty === "string" ? x.qty : "",
     resp: (x.resp && people.has(x.resp)) ? x.resp : null,
+    price: (typeof x.price === "number" && isFinite(x.price) && x.price > 0) ? x.price : null,
     done: !!x.done,
     mark: !!x.mark
   }));
@@ -728,17 +877,17 @@ const MERGE_LISTS = [
 ];
 function save() {
   if (window.__TRIP_RO__) return;
-  if (__snapPrevObj && !supaAdopting) {
-    if (journalNote) {   // замена состояния целиком (архив) — в журнал идёт одна отметка, а не перечисление всех записей
+  const snap = snapOf();
+  const changed = __snapLast !== null && snap !== __snapLast;   // рендер/переключение вкладки не считается изменением
+  if (changed) { state.meta = state.meta || {}; state.meta.updatedAt = Date.now(); }
+  if (__snapPrevObj && !supaAdopting && (changed || __snapLast === null)) {   // журнал пишется только при реальном изменении
+    if (journalNote) {   // замена состояния целиком (архив/импорт) — в журнал идёт одна отметка, а не перечисление всех записей
       state.journal = state.journal || [];
       state.journal.unshift({ id: uid(), ts: Date.now(), user: journalUser(), ev: [journalNote], refs: [] });
       if (state.journal.length > 300) state.journal = state.journal.slice(0, 300);
       journalNote = null;
     } else journalRecord(__snapPrevObj);   // журнал: что изменилось с прошлой записи
   }
-  const snap = snapOf();
-  const changed = __snapLast !== null && snap !== __snapLast;   // рендер/переключение вкладки не считается изменением
-  if (changed) { state.meta = state.meta || {}; state.meta.updatedAt = Date.now(); }
   if (__snapLast === null || changed) { __snapLast = snap; __snapPrevObj = JSON.parse(snap); }
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
   storeQueue();
@@ -1975,7 +2124,7 @@ document.getElementById("btnAddExp").addEventListener("click", () => {
   if (!payerId) { toast("Выберите, кто оплатил"); return; }
   if (ui.editing && ui.editing.type === "expense") {
     const s = state.expenses.find(x => x.id === ui.editing.id);
-    if (s) { s.date = document.getElementById("eDate").value; s.desc = document.getElementById("eDesc").value.trim(); s.amount = amount; s.payerId = payerId; }
+    if (s) { s.date = document.getElementById("eDate").value; s.desc = document.getElementById("eDesc").value.trim(); s.amount = amount; s.payerId = payerId; if (s.shop) delete s.shop.auto; }
     ui.editing = null;
     render(); toast("Изменения сохранены");
     return;
@@ -2448,6 +2597,7 @@ const SUPA_SEEN_KEY = "trip-expenses-supa-seen-v1";   // updated_at сервер
 const SUPA_SYNC_KEY = "trip-expenses-supa-sync-v1";   // снимок состояния на момент последней выгрузки/приёма
 let supaCfg = null, supaDirty = false, supaTimer = null, supaLastSeen = null, supaLastPush = null, supaPullTimer = null;
 let supaAdopting = false;
+let supaPrevCfg = null;   // конфиг, который был до неудачной попытки подключения (для отката)
 try { supaCfg = JSON.parse(localStorage.getItem(SUPA_CFG_KEY) || "null"); } catch (e) {}
 try { supaLastSeen = localStorage.getItem(SUPA_SEEN_KEY) || null; } catch (e) {}
 function supaSeenSave() {
@@ -2568,8 +2718,13 @@ async function storeDisable() {
 }
 
 function updateStoreBtn() {
-  const b = document.getElementById("btnStore");
-  if (b) b.textContent = store.on ? "Папка: подключена ✓" : "Хранить в папке";
+  const h = document.getElementById("storeHint");
+  if (h) {
+    h.textContent = store.on ? "подключена ✓" : "не подключена";
+    h.classList.toggle("ok", !!store.on);
+    h.classList.toggle("off", !store.on);
+  }
+  updateSyncDot();
 }
 
 async function storeInit() {
@@ -2579,8 +2734,8 @@ async function storeInit() {
   try {
     if (await h.queryPermission({ mode: "readwrite" }) === "granted") { await storeEnable(h); return; }
   } catch (e) {}
-  const b = document.getElementById("btnStore");
-  if (b) b.textContent = "Хранить в папке: продолжить";
+  const hst = document.getElementById("storeHint");
+  if (hst) { hst.textContent = "требует подтверждения"; hst.classList.add("off"); }
 }
 document.getElementById("btnStore").addEventListener("click", async () => {
   if (store.on) {
@@ -2855,6 +3010,68 @@ document.getElementById("tripName").addEventListener("change", () => {
   save(); render();
 });
 
+/* Меню шапки («Данные», «Синхронизация»): открытие/закрытие */
+function ddClose(dd, btn) {
+  if (dd && dd.classList.contains("open")) {
+    dd.classList.remove("open");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+}
+function ddBind(ddId, btnId) {
+  const dd = document.getElementById(ddId), btn = document.getElementById(btnId);
+  if (!dd || !btn) return;
+  btn.addEventListener("click", e => {
+    e.stopPropagation();
+    const open = dd.classList.toggle("open");
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    document.querySelectorAll(".dd.open").forEach(x => { if (x !== dd) ddClose(x, x.querySelector(".dd-btn")); });
+  });
+  dd.addEventListener("click", e => { if (e.target.closest(".dd-mi")) ddClose(dd, btn); });
+}
+ddBind("ddData", "btnDataMenu");
+ddBind("ddSync", "btnSyncMenu");
+ddBind("ddTheme", "btnThemeMenu");
+document.addEventListener("click", e => {
+  document.querySelectorAll(".dd.open").forEach(x => { if (!x.contains(e.target)) ddClose(x, x.querySelector(".dd-btn")); });
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".dd.open").forEach(x => ddClose(x, x.querySelector(".dd-btn"))); });
+
+/* ===== Выбор темы оформления ===== */
+const THEME_KEY = "trip-expenses-theme-v1";
+const THEMES = {
+  "": ["Стандартная", "linear-gradient(135deg,#fff,#4f6ef7)"],
+  "t-rock": ["Рок-н-ролл", "linear-gradient(135deg,#141114,#e63946)"],
+  "t-punk": ["Панк", "linear-gradient(135deg,#f1ede4,#d1001e)"],
+  "t-rockabilly": ["Рокабилли", "linear-gradient(135deg,#f7eeda,#c1121f)"],
+  "t-metal": ["Хеви-метал", "linear-gradient(135deg,#0b0709,#ff5a1f)"],
+  "t-anime": ["Аниме", "linear-gradient(135deg,#fdeef4,#6ec6ff)"],
+  "t-cyber": ["Киберпанк 2077", "linear-gradient(135deg,#0a0a10,#f9f871)"],
+  "t-min": ["Минимализм", "linear-gradient(135deg,#fff,#2456f0)"],
+  "t-mac": ["Fleetwood Mac", "linear-gradient(135deg,#efe7d5,#17130e)"],
+  "t-war": ["War Thunder", "linear-gradient(135deg,#1b1f24,#f2994a)"]
+};
+function themeApply(id) {
+  const t = THEMES[id] ? id : "";
+  Array.from(document.body.classList).filter(c => c.startsWith("t-")).forEach(c => document.body.classList.remove(c));
+  if (t) document.body.classList.add(t);
+  const info = THEMES[t];
+  const nm = document.getElementById("themeName");
+  const sw = document.getElementById("themeSwatch");
+  if (nm) nm.textContent = info[0];
+  if (sw) sw.style.background = info[1];
+  document.querySelectorAll(".tm-item").forEach(x => x.classList.toggle("on", x.dataset.theme === t));
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+}
+(function themeBoot() {
+  let saved = "";
+  try { saved = localStorage.getItem(THEME_KEY) || ""; } catch (e) {}
+  themeApply(saved);
+})();
+document.getElementById("themeMenu").addEventListener("click", e => {
+  const it = e.target.closest(".tm-item");
+  if (it) themeApply(it.dataset.theme);
+});
+
 /* Архив поездок */
 document.getElementById("btnArchive").addEventListener("click", () => {
   document.getElementById("arcName").value = (state.meta && state.meta.name) || "";
@@ -2886,6 +3103,10 @@ function shopRespOptions(sel) {
   return `<option value="">— не назначен —</option>` +
     state.participants.map(p => `<option value="${p.id}"${sel === p.id ? " selected" : ""}>${esc(p.name)}</option>`).join("");
 }
+function shPriceStr(it) {
+  if (!(typeof it.price === "number" && isFinite(it.price) && it.price > 0)) return "";
+  return (Math.round(it.price * 100) / 100).toString().replace(".", ",");
+}
 function shopRow(it) {
   const person = it.resp ? personById(it.resp) : null;
   const crossed = it.done || it.mark;
@@ -2893,6 +3114,7 @@ function shopRow(it) {
     <label class="sh-lab bills" title="Зачеркнуть и добавить в затраты"><input type="checkbox" data-shchk="${it.id}"${it.done ? " checked" : ""}><span>в затраты</span></label>
     <label class="sh-lab" title="Просто зачеркнуть в чек-листе — без затрат"><input type="checkbox" data-shmark="${it.id}"${it.mark ? " checked" : ""}><span>Куплено</span></label>
     <div class="shop-name">${esc(it.name)}${it.qty ? ` <span class="muted">· ${esc(it.qty)}</span>` : ""}${it.resp && !person ? ` <span class="warn-mini">⚠ участника больше нет</span>` : ""}</div>
+    <input type="text" class="shop-price" data-shprice="${it.id}" value="${esc(shPriceStr(it))}" placeholder="стоимость" inputmode="decimal" title="Стоимость позиции, ₽ — вся сумма за всё количество; необязательно; при «в затратах» сумма в «Общий закуп» считается сама">
     <select data-shresp="${it.id}">${shopRespOptions(person ? person.id : null)}</select>
     <button class="small ghost" data-shdel="${it.id}" title="Удалить позицию">✕</button>
   </div>`;
@@ -2926,6 +3148,14 @@ function syncShopExpenses() {
       created++;
     }
     e.desc = "Общий закуп: " + sec + " — " + names;
+    const priced = list.filter(i => typeof i.price === "number" && i.price > 0);
+    if (priced.length === list.length && priced.length) {   // цены известны у всех купленных позиций — сумма подтягивается сама
+      const sum = Math.round(priced.reduce((a, i) => a + i.price, 0) * 100) / 100;   // в поле «стоимость» вписана ВСЯ сумма за позицию целиком, количество не умножается
+      const auto = (e.shop && typeof e.shop.auto === "number") ? e.shop.auto : null;
+      if (k(e.amount) === 0) { e.amount = sum; if (e.shop) e.shop.auto = sum; }                 // первое заполнение
+      else if (auto != null && k(e.amount) === k(auto)) { e.amount = sum; e.shop.auto = sum; }   // сумму считала машина, руками не правили — пересчитать
+      // вписанную вручную сумму не трогаем
+    }
   }
   return created;
 }
@@ -2953,6 +3183,7 @@ function renderShop() {
       ${folded ? "" : `<div class="shop-add" id="shopAdd_${idx}">
         <input type="text" placeholder="новая позиция" class="shop-n">
         <input type="text" placeholder="сколько" class="shop-q">
+        <input type="text" placeholder="стоимость" class="shop-p" inputmode="decimal">
         <select class="shop-r">${shopRespOptions(null)}</select>
         <button class="small ghost" data-shadd="${idx}" data-sec="${esc(sec)}">+ добавить</button>
       </div>`}
@@ -2986,6 +3217,17 @@ document.getElementById("shopBox").addEventListener("change", ev => {
   if (mk) {
     const it = state.shop.items.find(i => i.id === mk.dataset.shmark);
     if (it) { it.mark = mk.checked; render(); }
+    return;
+  }
+  const pi = ev.target.closest("[data-shprice]");
+  if (pi) {
+    const it = state.shop.items.find(i => i.id === pi.dataset.shprice);
+    if (it) {
+      const v = impXNum(pi.value);
+      it.price = (typeof v === "number" && isFinite(v) && v > 0) ? v : null;
+      syncShopExpenses();
+      render();
+    }
   }
 });
 document.getElementById("shopBox").addEventListener("click", ev => {
@@ -3068,7 +3310,9 @@ document.getElementById("shopBox").addEventListener("click", ev => {
     if (!nm) { toast("Введите название позиции"); return; }
     const qb = form.querySelector(".shop-q");
     const rb = form.querySelector(".shop-r");
-    state.shop.items.push({ id: uid(), sec: add.dataset.sec || "", name: nm, qty: qb ? qb.value.trim() : "", resp: (rb && rb.value) || null, done: false });
+    const pb = form.querySelector(".shop-p");
+    const pv = pb ? impXNum(pb.value) : null;
+    state.shop.items.push({ id: uid(), sec: add.dataset.sec || "", name: nm, qty: qb ? qb.value.trim() : "", resp: (rb && rb.value) || null, price: (pv && pv > 0) ? pv : null, done: false });
     render();
     toast("Позиция добавлена");
   }
@@ -3112,10 +3356,23 @@ function supaStatusText() {
   if (!supaEnabled()) return "Не подключено — данные только в этом браузере.";
   return "Подключено: " + supaCfg.id + (supaCfg.user ? " · вход: " + supaCfg.user : "") + " · выгрузка: " + (supaLastPush ? supaLastPush.toLocaleTimeString("ru-RU") : "—") + " · последнее изменение на сервере: " + supaFmtTime(supaLastSeen);
 }
+function updateSyncDot() {
+  const d = document.getElementById("syncDot");
+  if (!d) return;
+  let on = false;
+  try { on = !!(store && store.on); } catch (e) {}
+  try { if (typeof supaCfg !== "undefined") on = on || !!supaCfg; } catch (e) {}
+  d.classList.toggle("ok", on);
+}
 function updateSupaUI() {
   const st = document.getElementById("supaStatus"); if (st) st.textContent = supaStatusText();
-  const b = document.getElementById("btnSupa");
-  if (b) b.textContent = supaEnabled() ? "Онлайн ✓" : "Онлайн";
+  const h2 = document.getElementById("supaHint");
+  if (h2) {
+    h2.textContent = supaEnabled() ? "подключено ✓" : "не подключено";
+    h2.classList.toggle("ok", supaEnabled());
+    h2.classList.toggle("off", !supaEnabled());
+  }
+  updateSyncDot();
   if (supaCfg) {
     const u = document.getElementById("supaUrl"), kk = document.getElementById("supaKey"), ii = document.getElementById("supaId");
     if (u && !u.value) u.value = supaCfg.url || "";
@@ -3467,10 +3724,14 @@ async function supaBoot() {
   if (supaCfg.user && supaCfg.hash) {   // сохранённая учётная запись: перепроверяем при каждом старте
     try {
       const rc = await fetch(supaCfg.url.replace(/\/+$/, "") + "/rest/v1/rpc/trip_check_user", { method: "POST", headers: supaAuthHeaders(), body: JSON.stringify({ p_login: supaCfg.user, p_hash: supaCfg.hash }) });
-      if (rc.ok && (await rc.json().catch(() => false)) !== true) {
-        supaDisconnect();
-        toast("Онлайн: авторизация не пройдена — аккаунт удалён или пароль изменён");
-        return;
+      if (rc.ok) {
+        const ok = await rc.json().catch(() => null);
+        if (ok === false) {   // сервер явно ответил «нет» — аккаунт удалён или пароль изменён
+          supaDisconnect();
+          toast("Онлайн: авторизация не пройдена — аккаунт удалён или пароль изменён");
+          return;
+        }
+        // неопределённый ответ (сбой сети/прокси) — конфиг не трогаем, перепроверим при следующем запуске
       }
       // нет сети или функции ещё нет — не блокируем работу, перепроверим при следующем запуске
     } catch (e) {}
@@ -3568,13 +3829,16 @@ async function supaConnect() {
   else if (prev && prev.user && prev.hash && (!typed || typed === prev.user)) { user = prev.user; hash = prev.hash; }
   if (!user || !hash) { toast("Введите логин и пароль"); return; }
   supaCfg = { url, key, id, user, hash };
+  supaPrevCfg = prev;                 // для отката при отмене/сбое
+  clearInterval(supaPullTimer); supaPullTimer = null;   // цикл опроса не должен ходить с неподтверждённым конфигом
   try {   // авторизация: сервер сверяет SHA-256-хеш со своей таблицей пользователей
     const rc = await fetch(url.replace(/\/+$/, "") + "/rest/v1/rpc/trip_check_user", { method: "POST", headers: supaAuthHeaders(), body: JSON.stringify({ p_login: user, p_hash: hash }) });
     if (rc.status === 404) throw new Error("на сервере нет trip_check_user — выполните обновлённый supabase-setup.sql");
     if (!rc.ok) throw new Error("HTTP " + rc.status);
-    const ok = await rc.json().catch(() => false);
-    if (ok !== true) { supaCfg = prev || null; updateSupaUI(); toast("Логин или пароль не приняты"); return; }
-  } catch (e) { supaCfg = prev || null; updateSupaUI(); toast("Проверка входа не удалась: " + e.message); return; }
+    const ok = await rc.json().catch(() => null);
+    if (ok === false) { supaCfg = prev || null; supaPrevCfg = null; updateSupaUI(); toast("Логин или пароль не приняты"); return; }
+    if (ok !== true) { supaCfg = prev || null; supaPrevCfg = null; updateSupaUI(); toast("Сервер не ответил на проверку входа — параметры сохранены, попробуйте ещё раз"); return; }
+  } catch (e) { supaCfg = prev || null; supaPrevCfg = null; updateSupaUI(); toast("Проверка входа не удалась: " + e.message); return; }
   try {
     const r = await fetch(supaApi() + "?id=eq." + encodeURIComponent(id) + "&select=id,updated_at", { headers: supaAuthHeaders() });
     if (r.status === 401 || r.status === 404) throw new Error("проверьте адрес и ключ");
@@ -3587,12 +3851,14 @@ async function supaConnect() {
       return;   // «Создать» продолжит подключение, «Отмена» его откатит
     }
   } catch (e) {
-    supaCfg = null; supaDirty = false;
-    toast("Не удалось подключиться: " + e.message);
+    supaCfg = prev || null; supaPrevCfg = null;   // сбой сети — возвращаем прежний конфиг, ничего не сбрасываем
+    supaStartLoop();
     updateSupaUI();
+    toast("Не удалось подключиться: " + e.message + (prev ? " — синхронизация осталась прежней" : ""));
     return;
   }
   try { localStorage.setItem(SUPA_CFG_KEY, JSON.stringify(supaCfg)); } catch (e) {}
+  supaPrevCfg = null;
   supaStartLoop(); updateSupaUI();
 }
 function supaDisconnect() {
@@ -3634,6 +3900,7 @@ document.getElementById("btnSupaNewYes").addEventListener("click", async () => {
   if (!supaCfg) return;
   try {
     try { localStorage.setItem(SUPA_CFG_KEY, JSON.stringify(supaCfg)); } catch (e) {}
+    supaPrevCfg = null;
     supaStartLoop();
     await supaPush(true);
     toast("Поездка создана на сервере");
@@ -3642,8 +3909,14 @@ document.getElementById("btnSupaNewYes").addEventListener("click", async () => {
 });
 document.getElementById("btnSupaNewNo").addEventListener("click", () => {
   document.getElementById("dlgSupaNew").close();
-  supaDisconnect();
-  toast("Подключение отменено");
+  if (supaPrevCfg) {   // откат к прежнему подключению, а не полное отключение
+    supaCfg = supaPrevCfg; supaPrevCfg = null;
+    supaStartLoop(); updateSupaUI();
+    toast("Подключение отменено — синхронизация осталась прежней");
+  } else {
+    supaDisconnect();
+    toast("Подключение отменено");
+  }
 });
 document.getElementById("dlgSupaNew").addEventListener("cancel", (ev) => { ev.preventDefault(); document.getElementById("btnSupaNewNo").click(); });
 document.getElementById("btnWipePush").addEventListener("click", () => wipeResolve("push"));
@@ -3702,6 +3975,463 @@ storeInit();
     document.head.appendChild(link);
   } catch (e) {}
 })();
+</script>
+
+<script>
+/* ================= Импорт из Excel (плоские таблицы) =================
+   Файл .xlsx, три вкладки: «Участники» (список имён), «Проживание» (название
+   дома + цена за ночь), «Закупка» (раздел, позиция, количество,
+   ответственный, стоимость). Достаточно одной заполненной вкладки. Заголовки
+   распознаются по ключевым словам; если заголовков нет — колонки по порядку
+   (раздел, позиция, количество, ответственный, стоимость; если первая колонка —
+   нумерация, всё сдвигается на одну вправо).
+   Стоимость — это ВСЯ сумма за позицию целиком (например, «Напиток 5л» —
+   сумма за все 5 литров), на количество она не умножается. Когда позицию
+   отмечают «в затраты», эта сумма подтягивается в автозапись
+   «Общий закуп» (если она ещё не вписана).
+   Название поездки задаётся в диалоге: поездка с таким именем в приложении —
+   слияние (приоритет «приложение/файл» выбирается в диалоге), в архиве —
+   загрузить из архива и слить, иначе — создать (текущая поездка при этом
+   сохраняется в архив). */
+let impXData = null, impXPending = null, impXNameSeed = "";
+function impXNorm(s) { return String(s == null ? "" : s).trim().toLowerCase().replace(/\s+/g, " "); }
+function impXCol(ref) {
+  let c = 0;
+  for (const ch of ref) {
+    if (ch >= "A" && ch <= "Z") c = c * 26 + (ch.charCodeAt(0) - 64);
+    else if (ch >= "a" && ch <= "z") c = c * 26 + (ch.charCodeAt(0) - 96);
+    else break;
+  }
+  return c - 1;
+}
+function impXXmlDecode(s) {
+  return String(s == null ? "" : s)
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'").replace(/&#(\d+);/g, (m, d) => String.fromCharCode(+d))
+    .replace(/&amp;/g, "&");
+}
+function impXNum(v) {
+  const s = String(v == null ? "" : v).replace(/[\s\u00a0]/g, "").replace(/₽/g, "").replace(/руб\.?/gi, "");
+  const m = s.replace(",", ".").match(/-?\d+(?:\.\d+)?/);
+  return m ? parseFloat(m[0]) : null;
+}
+function impXQtyNum(q) {
+  const m = String(q || "").replace(",", ".").match(/\d+(?:\.\d+)?/);
+  const n = m ? parseFloat(m[0]) : 1;
+  return n > 0 ? n : 1;
+}
+async function impXInflate(u8) {
+  if (typeof DecompressionStream !== "function") throw new Error("браузер не поддерживает распаковку xlsx — нужен свежий Chrome или Яндекс Браузер");
+  const ds = new DecompressionStream("deflate-raw");
+  const stream = new Blob([u8]).stream().pipeThrough(ds);
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+function impXZip(u8) {
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= 0 && i > u8.length - 66000; i--) {
+    if (u8[i] === 0x50 && u8[i + 1] === 0x4b && u8[i + 2] === 0x05 && u8[i + 3] === 0x06) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("это не xlsx-файл");
+  const n = u8[eocd + 10] | (u8[eocd + 11] << 8);
+  const cdOff = (u8[eocd + 16] | (u8[eocd + 17] << 8) | (u8[eocd + 18] << 16) | (u8[eocd + 19] << 24)) >>> 0;
+  const out = [];
+  let p = cdOff;
+  for (let k2 = 0; k2 < n; k2++) {
+    if (!(u8[p] === 0x50 && u8[p + 1] === 0x4b && u8[p + 2] === 0x01 && u8[p + 3] === 0x02)) break;
+    const method = u8[p + 10] | (u8[p + 11] << 8);
+    const compSize = (u8[p + 20] | (u8[p + 21] << 8) | (u8[p + 22] << 16) | (u8[p + 23] << 24)) >>> 0;
+    const nameLen = u8[p + 28] | (u8[p + 29] << 8);
+    const extraLen = u8[p + 30] | (u8[p + 31] << 8);
+    const cmtLen = u8[p + 32] | (u8[p + 33] << 8);
+    const off = (u8[p + 42] | (u8[p + 43] << 8) | (u8[p + 44] << 16) | (u8[p + 45] << 24)) >>> 0;
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nameLen));
+    const nl = u8[off + 26] | (u8[off + 27] << 8);
+    const el = u8[off + 28] | (u8[off + 29] << 8);
+    const start = off + 30 + nl + el;
+    out.push({ name, method, data: u8.subarray(start, start + compSize) });
+    p += 46 + nameLen + extraLen + cmtLen;
+  }
+  return out;
+}
+async function impXParse(u8) {
+  const ents = impXZip(u8);
+  const byName = nm => ents.find(e => e.name === nm || e.name.replace(/^\//, "") === nm);
+  const raw = e => e && e.method ? impXInflate(e.data) : Promise.resolve(e ? e.data : null);
+  let shared = [];
+  const ss = ents.find(e => e.name === "xl/sharedStrings.xml");
+  if (ss) {
+    const xml = new TextDecoder().decode(await raw(ss));
+    const siRe = /<si(?:\s[^>]*)?>([\s\S]*?)<\/si>/g;
+    let m;
+    while ((m = siRe.exec(xml))) {
+      const parts = [];
+      const tRe = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g;
+      let t;
+      while ((t = tRe.exec(m[1]))) parts.push(impXXmlDecode(t[1]));
+      shared.push(parts.join(""));
+    }
+  }
+  const wb = await raw(byName("xl/workbook.xml"));
+  if (!wb) throw new Error("в файле нет книги Excel");
+  const wbXml = new TextDecoder().decode(wb);
+  const rels = await raw(byName("xl/_rels/workbook.xml.rels"));
+  const relMap = {};
+  if (rels) {
+    const relsXml = new TextDecoder().decode(rels);
+    const relRe = /<Relationship\b[^>]*>/g;
+    let rm;
+    while ((rm = relRe.exec(relsXml))) {
+      const id = (rm[0].match(/Id="([^"]+)"/) || [])[1];
+      const tgt = (rm[0].match(/Target="([^"]+)"/) || [])[1];
+      if (id && tgt) relMap[id] = tgt;
+    }
+  }
+  const sheets = [];
+  const shRe = /<sheet\b[^>]*\/>/g;
+  let sm;
+  while ((sm = shRe.exec(wbXml))) {
+    const nm = impXXmlDecode((sm[0].match(/name="([^"]*)"/) || [])[1] || "");
+    const rid = (sm[0].match(/r:id="([^"]+)"/) || (sm[0].match(/id="([^"]+)"/) || ["", ""]))[1];
+    let tgt = relMap[rid] || "";
+    tgt = tgt.replace(/^\//, "");
+    if (tgt && !tgt.startsWith("xl/")) tgt = "xl/" + tgt;
+    if (tgt) sheets.push({ name: nm, path: tgt });
+  }
+  const res = [];
+  for (const sh of sheets) {
+    const ent = ents.find(e => e.name === sh.path || e.name === "xl/" + sh.path);
+    if (!ent) { res.push({ name: sh.name, grid: [] }); continue; }
+    const xml = new TextDecoder().decode(await raw(ent));
+    const grid = [];
+    const rowRe = /<row\b[^>]*?>([\s\S]*?)<\/row>/g;
+    let row;
+    while ((row = rowRe.exec(xml))) {
+      const cells = [];
+      const cellRe = /<c\b([^>]*?)\/>|<c\b([^>]*?)>([\s\S]*?)<\/c>/g;
+      let cm;
+      while ((cm = cellRe.exec(row[1]))) {
+        const attrs = cm[1] || cm[2] || "";
+        const body = cm[1] ? "" : (cm[3] || "");
+        const ref = (attrs.match(/r="([A-Za-z]+)\d+"/) || [])[1];
+        const col = ref ? impXCol(ref.toUpperCase()) : cells.length;
+        const t = (attrs.match(/t="([^"]+)"/) || [])[1];
+        let val = "";
+        if (t === "inlineStr") {
+          const tm = body.match(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/);
+          val = tm ? impXXmlDecode(tm[1]) : "";
+        } else {
+          const vm = body.match(/<v>([\s\S]*?)<\/v>/);
+          if (vm) val = vm[1];
+          if (t === "s") val = shared[+val] != null ? shared[+val] : "";
+          else if (t === "str") val = impXXmlDecode(val);
+        }
+        cells[col] = val;
+      }
+      const out = [];
+      for (let i = 0; i < cells.length; i++) out.push(cells[i] == null ? "" : cells[i]);
+      grid.push(out);
+    }
+    res.push({ name: sh.name, grid });
+  }
+  return res;
+}
+function impXFindSheet(sheets, keys) {
+  for (const s of sheets) {
+    const low = impXNorm(s.name);
+    if (keys.some(k => low.includes(k))) return s;
+  }
+  return null;
+}
+function impXHeaderRow(grid, keywords) {
+  const kwHit = (low, k) => k.length >= 4 ? low.includes(k) : low === k;   // короткие слова («шт», «кто») — только точное совпадение
+  const allKw = Object.values(keywords).flat();
+  for (let i = 0; i < Math.min(grid.length, 5); i++) {
+    let hit = false;
+    for (const cell of grid[i]) {
+      const low = impXNorm(cell);
+      if (low && allKw.some(k => kwHit(low, k))) { hit = true; break; }
+    }
+    if (hit) {
+      const map = {};
+      for (let c = 0; c < grid[i].length; c++) {
+        const low = impXNorm(grid[i][c]);
+        if (!low) continue;
+        for (const [field, kws] of Object.entries(keywords)) {
+          if (map[field] == null && kws.some(k => kwHit(low, k))) map[field] = c;
+        }
+      }
+      return { at: i, map };
+    }
+  }
+  return null;
+}
+function impXBestCol(counts, except) {
+  let b = -1, bn = -1;
+  for (const c of Object.keys(counts)) {
+    const i = +c;
+    if (i === except) continue;
+    if (counts[c] > bn) { bn = counts[c]; b = i; }
+  }
+  return b;
+}
+function impXPick(sheets, fileName) {
+  const warnings = [];
+  const used = {};
+  /* --- Участники --- */
+  const shP = impXFindSheet(sheets, ["участн", "гост", "имена", "люди"]);
+  const parts = [];
+  if (shP) {
+    used.p = shP.name;
+    const hdr = impXHeaderRow(shP.grid, { name: ["имя", "фио", "участник", "гост", "фамилия", "кто"] });
+    if (hdr && hdr.map.name != null) {
+      for (let i = hdr.at + 1; i < shP.grid.length; i++) { const v = String(shP.grid[i][hdr.map.name] || "").trim(); if (v) parts.push(v); }
+    } else {   // без заголовка — колонка с наибольшим числом текстовых значений (нумерация не попадёт)
+      const counts = {};
+      for (const row of shP.grid) for (let c = 0; c < row.length; c++) if (row[c] && /[а-яёa-z]/i.test(row[c])) counts[c] = (counts[c] || 0) + 1;
+      const best = impXBestCol(counts);
+      if (best >= 0) for (const row of shP.grid) { const v = String(row[best] || "").trim(); if (v) parts.push(v); }
+    }
+  }
+  const seenP = new Set(), uniqP = [];
+  for (const nm of parts) {
+    if (seenP.has(impXNorm(nm))) { warnings.push("участник «" + nm + "» повторяется — дубль пропущен"); continue; }
+    seenP.add(impXNorm(nm)); uniqP.push(nm);
+  }
+  /* --- Проживание --- */
+  const shH = impXFindSheet(sheets, ["прожив", "дом", "жиль"]);
+  const houses = [];
+  if (shH) {
+    used.h = shH.name;
+    const hdrH = impXHeaderRow(shH.grid, { name: ["дом", "название", "жиль", "место", "прожив"], price: ["цена", "стоимость", "за ночь", "руб"] });
+    const hdr = (hdrH && hdrH.map.price != null) ? hdrH : null;   // без колонки цены это, скорее, название дома в первой строке — работаем без заголовка
+    let nCol, pCol, from;
+    if (hdr) { nCol = hdr.map.name != null ? hdr.map.name : 0; pCol = hdr.map.price != null ? hdr.map.price : 1; from = hdr.at + 1; }
+    else {
+      const ca = {}, cn = {};
+      for (const row of shH.grid) for (let c = 0; c < row.length; c++) {
+        if (!row[c]) continue;
+        if (/[а-яёa-z]/i.test(row[c])) ca[c] = (ca[c] || 0) + 1; else if (impXNum(row[c]) != null) cn[c] = (cn[c] || 0) + 1;
+      }
+      nCol = impXBestCol(ca); pCol = impXBestCol(cn, nCol);
+      from = 0;
+    }
+    for (let i = from; i < shH.grid.length; i++) {
+      const row = shH.grid[i];
+      const nm = String(row[nCol] || "").trim();
+      if (!nm) continue;
+      const price = impXNum(row[pCol]);
+      houses.push({ name: nm, price: price != null && price > 0 ? price : null });
+    }
+  }
+  /* --- Закупка --- */
+  const shS = impXFindSheet(sheets, ["закуп", "покупк", "чек"]);
+  const secs = [], items = [];
+  if (shS) {
+    used.s = shS.name;
+    const hdr = impXHeaderRow(shS.grid, {
+      sec: ["раздел", "категория", "группа", "день"],
+      name: ["позиция", "наименование", "название", "товар", "что купить", "ингредиент", "продукт"],
+      qty: ["кол-во", "количеств", "кол-во", "объём", "объем", "шт"],
+      resp: ["ответственный", "исполнитель", "отвечает", "кто"],
+      price: ["цена", "стоимость", "сумма", "руб"]
+    });
+    let m = hdr ? hdr.map : {}, from = hdr ? hdr.at + 1 : 0, off = 0;
+    if (!hdr) {   // без заголовков: если первая колонка — нумерация, сдвиг на одну вправо
+      let numA = 0, txtA = 0, txtB = 0;
+      for (const row of shS.grid) {
+        if (!row[0]) continue;
+        if (impXNum(row[0]) != null && !/[а-яёa-z]/i.test(row[0])) numA++;
+        else if (/[а-яёa-z]/i.test(row[0])) txtA++;
+        if (row[1] && /[а-яёa-z]/i.test(row[1])) txtB++;
+      }
+      if (numA > txtA) off = 1;   // без заголовков: если первая колонка — нумерация, сдвиг на одну вправо
+    }
+    const cols = hdr ? null : { sec: off, name: off + 1, qty: off + 2, resp: off + 3, price: off + 4 };
+    const g = (row, field) => {
+      if (hdr) { const c = m[field]; return c == null ? "" : String(row[c] || "").trim(); }
+      const c = cols[field];
+      return c == null ? "" : String(row[c] || "").trim();
+    };
+    let cur = "";
+    for (let i = from; i < shS.grid.length; i++) {
+      const row = shS.grid[i];
+      const secRaw = g(row, "sec");
+      const nm = g(row, "name");
+      if (secRaw && !nm) { cur = secRaw; if (!secs.includes(cur)) secs.push(cur); continue; }   // строка-указатель начала раздела
+      if (!nm) continue;
+      if (secRaw) cur = secRaw;
+      if (cur && !secs.includes(cur)) secs.push(cur);
+      const price = impXNum(g(row, "price"));
+      items.push({ sec: cur, name: nm, qty: g(row, "qty"), resp: g(row, "resp") || null, price: price != null && price > 0 ? price : null });
+    }
+  }
+  if (!uniqP.length && !houses.length && !items.length) return { ok: false, err: "В файле нет ни одной заполненной вкладки «Участники», «Проживание» или «Закупка»" };
+  return { ok: true, participants: uniqP, houses, shop: { secs, items }, warnings, used, fileName };
+}
+function impMergeInto(nm, prio) {
+  const prioFile = prio === "file";
+  const d = impXData || { participants: [], houses: [], shop: { secs: [], items: [] } };
+  const warns = [];
+  for (const raw of d.participants) {
+    if (!state.participants.some(p => impXNorm(p.name) === impXNorm(raw))) state.participants.push({ id: uid(), name: String(raw), coeff: 1, note: "" });
+  }
+  const byName = n => state.participants.find(p => impXNorm(p.name) === impXNorm(n));
+  for (const h of d.houses) {
+    const hh = state.houses.find(x => impXNorm(x.name) === impXNorm(h.name));
+    if (hh) { if (prioFile && h.price != null) hh.price = h.price; }
+    else state.houses.push({ id: uid(), name: h.name, price: h.price != null ? h.price : 0, share: "residents" });
+  }
+  for (const sec of d.shop.secs) if (!state.shop.secs.includes(sec)) state.shop.secs.push(sec);
+  for (const it of d.shop.items) {
+    const sec = it.sec || "";
+    const ex = state.shop.items.find(x => (x.sec || "") === sec && impXNorm(x.name) === impXNorm(it.name));
+    let respId = null;
+    if (it.resp) {
+      const p = byName(it.resp);
+      if (p) respId = p.id; else { warns.push("ответственный «" + it.resp + "» не найден среди участников"); respId = null; }
+    }
+    if (ex) {
+      if (prioFile) {   // «файл главнее»: количество/ответственный/цена берутся из файла
+        ex.qty = it.qty || ex.qty;
+        ex.resp = respId != null ? respId : ex.resp;
+        if (it.price != null) ex.price = it.price;
+      }
+    } else {
+      state.shop.items.push({ id: uid(), sec, name: it.name, qty: it.qty || "", resp: respId, price: it.price != null ? it.price : null, done: false, mark: false });
+    }
+  }
+  state.meta.name = nm;
+  return warns;
+}
+function impApply(nm, prio, opts) {
+  opts = opts || {};
+  if (opts.fresh) state = normalize({ shop: { secs: [], items: [] } });   // новая поездка без демо-закупки shopSeed
+  state.meta = state.meta || {};
+  const warns = impMergeInto(nm, prio);
+  journalNote = "Импорт Excel: «" + ((impXData && impXData.fileName) || "файл") + "» → поездка «" + nm + "»" + (opts.suffix ? " · " + opts.suffix : "");
+  render();
+  if (warns.length) toast(warns.slice(0, 2).join("; ") + (warns.length > 2 ? " и ещё " + (warns.length - 2) : ""));
+  else toast(opts.msg || "Импорт выполнен");
+}
+function impXArchiveCurrent() {
+  const B = computeBalances();
+  let nm = (state.meta && state.meta.name) || "Без названия";
+  const taken = x => ARCH.list.some(e => impXNorm(e.name) === impXNorm(x));
+  if (taken(nm)) { let i = 2; while (taken(nm + " (дубликат " + i + ")")) i++; nm = nm + " (дубликат " + i + ")"; }
+  archiveWrite(nm, "", B, uid(), null);
+}
+document.getElementById("btnImportX").addEventListener("click", () => {
+  if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра"); return; }
+  impXData = null; impXPending = null;
+  impXNameSeed = (state.meta && state.meta.name) || "";
+  document.getElementById("impXFile").value = "";
+  document.getElementById("impXName").value = impXNameSeed;
+  document.getElementById("impXInfo").innerHTML = "";
+  document.getElementById("impXInfo").style.display = "none";
+  document.getElementById("btnImpXGo").disabled = true;
+  document.getElementById("dlgImpX").showModal();
+});
+document.getElementById("btnImpXCancel").addEventListener("click", () => document.getElementById("dlgImpX").close());
+document.getElementById("impXFile").addEventListener("change", async ev => {
+  const f = ev.target.files[0];
+  if (!f) return;
+  try {
+    const u8 = new Uint8Array(await f.arrayBuffer());
+    const data = impXPick(await impXParse(u8), f.name);
+    if (!data.ok) { toast(data.err); ev.target.value = ""; return; }
+    impXData = data;
+    const fnName = f.name.replace(/\.[^.]+$/, "");
+    const cur = document.getElementById("impXName").value.trim();
+    if (!cur || cur === impXNameSeed) document.getElementById("impXName").value = fnName;   // имя из имени файла, если пользователь его не менял
+    const info = document.getElementById("impXInfo");
+    const lines = [];
+    if (data.participants.length) lines.push("<b>Участники</b> — вкладка «" + esc(data.used.p) + "»: " + data.participants.length + " чел. (" + esc(data.participants.slice(0, 6).join(", ")) + (data.participants.length > 6 ? ", …" : "") + ")");
+    if (data.houses.length) lines.push("<b>Проживание</b> — вкладка «" + esc(data.used.h) + "»: " + data.houses.length + " — " + data.houses.slice(0, 6).map(h => esc(h.name) + (h.price != null ? " · " + esc(fmt(Math.round(h.price * 100))) : "")).join(", ") + (data.houses.length > 6 ? ", …" : ""));
+    if (data.shop.items.length) lines.push("<b>Закупка</b> — вкладка «" + esc(data.used.s) + "»: " + data.shop.items.length + " позиций в " + data.shop.secs.length + " разделах, со стоимостью — " + data.shop.items.filter(i => i.price != null).length);
+    if (data.warnings.length) lines.push("<span class=\"warn-mini\">⚠</span> " + esc(data.warnings.slice(0, 3).join("; ")) + (data.warnings.length > 3 ? " …" : ""));
+    info.innerHTML = lines.join("<br>");
+    info.style.display = "";
+    document.getElementById("btnImpXGo").disabled = false;
+  } catch (e) {
+    impXData = null;
+    document.getElementById("impXInfo").style.display = "none";
+    document.getElementById("btnImpXGo").disabled = true;
+    toast("Не удалось прочитать файл: " + e.message);
+    ev.target.value = "";
+  }
+});
+document.getElementById("btnImpXGo").addEventListener("click", () => {
+  if (!impXData) return;
+  const nm = document.getElementById("impXName").value.trim();
+  if (!nm) { toast("Укажите название поездки"); return; }
+  const prio = document.getElementById("impXPrioFile").checked ? "file" : "app";
+  document.getElementById("dlgImpX").close();
+  const tN = impXNorm(nm);
+  const curName = (state.meta && state.meta.name) || "";
+  if (impXNorm(curName) === tN) { impApply(nm, prio); return; }   // поездка открыта — слияние в текущую
+  const arcEntry = ARCH.list.find(e => impXNorm(e.name) === tN);
+  if (arcEntry) {   // поездка в архиве — спросить, куда
+    impXPending = { name: nm, prio, arcId: arcEntry.id };
+    document.getElementById("btnImpTripArc").style.display = "";
+    document.getElementById("impTripMsg").innerHTML = "В архиве есть поездка «<b>" + esc(arcEntry.name) + "</b>». Загрузить её и слить с данными файла или создать новую?";
+    document.getElementById("dlgImpTrip").showModal();
+    return;
+  }
+  const curEmpty = supaLooksEmpty() && !(state.shop.items || []).length;
+  if (curEmpty) { impApply(nm, prio, { fresh: true, msg: "Поездка «" + nm + "» создана" }); return; }
+  impXArchiveCurrent();
+  impApply(nm, prio, { fresh: true, msg: "Текущая поездка сохранена в архив, поездка «" + nm + "» создана" });
+});
+document.getElementById("btnImpTripCancel").addEventListener("click", () => { document.getElementById("dlgImpTrip").close(); impXPending = null; });
+document.getElementById("dlgImpTrip").addEventListener("cancel", () => { impXPending = null; });
+document.getElementById("btnImpTripArc").addEventListener("click", () => {
+  if (!impXPending) return;
+  const { name, prio, arcId } = impXPending;
+  document.getElementById("dlgImpTrip").close();
+  impXPending = null;
+  const s = loadArchive(arcId);
+  if (!s) { toast("Не удалось загрузить поездку из архива"); return; }
+  state = s;
+  impApply(name, prio, { suffix: "из архива" });
+});
+document.getElementById("btnImpTripNew").addEventListener("click", () => {
+  if (!impXPending) return;
+  const { name, prio } = impXPending;
+  document.getElementById("dlgImpTrip").close();
+  impXPending = null;
+  const curEmpty = supaLooksEmpty() && !(state.shop.items || []).length;
+  if (curEmpty) { impApply(name, prio, { fresh: true, msg: "Поездка «" + name + "» создана" }); return; }
+  impXArchiveCurrent();
+  impApply(name, prio, { fresh: true, msg: "Текущая поездка сохранена в архив, поездка «" + name + "» создана" });
+});
+
+// ---------------------------------------------------------------------------
+// Шаблон Excel вшит в приложение: скачивается без сервера и без интернета.
+const IMPX_TEMPLATE_B64 = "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";
+
+function impXTemplateDownload() {
+  try {
+    const bin = atob(IMPX_TEMPLATE_B64);
+    const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const blob = new Blob([u8], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "trip-import-template.xlsx";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 2000);
+    toast("Шаблон скачан: trip-import-template.xlsx");
+  } catch (e) {
+    toast("Не удалось подготовить шаблон: " + ((e && e.message) || e));
+  }
+}
+
+["btnImpXTpl", "btnImpXTplDlg"].forEach(function (id) {
+  const b = document.getElementById(id);
+  if (b) b.addEventListener("click", impXTemplateDownload);
+});
 </script>
 </body>
 </html>
