@@ -4599,16 +4599,17 @@ themeAssetsLoad();
 /* ==== THEME-ASSETS-END ==== */
 
 storeInit();
-</script>
-<script>
-// Снапшот: плашка режима просмотра поверх приложения.
-(function () {
-  if (!window.__TRIP_RO__) return;
+
+/* Снапшот: плашка режима просмотра и скрытие управляющих элементов шапки.
+   Логика живёт внутри основного скрипт-блока: SNAPSHOT_SRC снимает страницу
+   в момент его запуска, блоки после него в снапшот не попадают. */
+(function roBadge() {
+  if (!window.__TRIP_RO__ || document.querySelector("[data-ro-badge]")) return;
   const d = document.createElement("div");
+  d.dataset.roBadge = "1";
   d.style.cssText = "position:sticky;top:0;z-index:99;background:#fff8e1;border-bottom:1px solid #f0d47a;padding:7px 16px;font:13px/1.5 system-ui,sans-serif;color:#7a5b16";
   d.textContent = "Режим просмотра: снапшот поездки от " + (window.__TRIP_SNAPSHOT_DATE__ || "") + ". Изменения не сохраняются — учётом ведёт оригинальная копия файла.";
   document.body.insertBefore(d, document.body.firstChild);
-  // В снапшоне скрыты все управляющие элементы шапки: работает только просмотр по вкладкам.
   ["ddTheme", "btnArchive", "ddData", "ddSync", "btnClear"].forEach(function (id) {
     const el = document.getElementById(id);
     if (el) el.style.display = "none";
