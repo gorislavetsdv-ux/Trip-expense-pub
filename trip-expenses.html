@@ -768,6 +768,23 @@
   body.snap-ro button[disabled], body.snap-ro input:disabled,
   body.snap-ro select:disabled, body.snap-ro textarea:disabled { opacity: 1; color: inherit; }
   body.snap-ro input[readonly] { color: inherit; background: var(--card); }
+
+  /* Закупка: компактнее по высоте + полупрозрачный фон (макет trip-mockup-shop-themes, утверждён 24.12.2026) */
+  #tab-shop .card { padding: 10px 12px; background: var(--card); background: color-mix(in srgb, var(--card) 70%, transparent); }
+  /* «Вдвое уже» (утверждено 24.12.2026): на широких экранах карточка Закупки в половину ширины, декор темы виден по бокам; на узких экранах карточка остаётся во всю ширину, иначе строки не помещаются */
+  @media (min-width: 901px) {
+    #tab-shop .card { max-width: 50%; margin: 0 auto; }
+  }
+  #tab-shop .card h2 { margin-bottom: 6px; }
+  #tab-shop .shop-prog { margin-bottom: 6px; gap: 8px; }
+  #tab-shop .shop-bar { height: 6px; }
+  #tab-shop .shop-item { padding: 2px 0; gap: 6px; }
+  #tab-shop .sh-lab { min-height: 24px; }
+  #tab-shop .shop-sec { padding: 5px 8px; }
+  #tab-shop .shop-sec-h { margin-bottom: 2px; padding-bottom: 2px; }
+  #tab-shop .shop-add { margin-top: 4px; gap: 4px; }
+  #tab-shop .shop-newsec { margin-top: 4px; }
+  #tab-shop .note { margin-top: 6px; }
 </style>
 </head>
 <body>
