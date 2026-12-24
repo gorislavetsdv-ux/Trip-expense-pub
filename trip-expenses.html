@@ -770,11 +770,9 @@
   body.snap-ro input[readonly] { color: inherit; background: var(--card); }
 
   /* Закупка: компактнее по высоте + полупрозрачный фон (макет trip-mockup-shop-themes, утверждён 24.12.2026) */
-  #tab-shop .card { padding: 10px 12px; background: var(--card); background: color-mix(in srgb, var(--card) 70%, transparent); }
-  /* «Вдвое уже» (утверждено 24.12.2026): на широких экранах карточка Закупки в половину ширины, декор темы виден по бокам; на узких экранах карточка остаётся во всю ширину, иначе строки не помещаются */
-  @media (min-width: 901px) {
-    #tab-shop .card { max-width: 50%; margin: 0 auto; }
-  }
+  #tab-shop .card { padding: 10px 12px; }
+  /* Полупрозрачный фон карточек всех вкладок (24.12.2026); правило в конце стилей — перекрывает базовый .card */
+  .card { background: var(--card); background: color-mix(in srgb, var(--card) 70%, transparent); }
   #tab-shop .card h2 { margin-bottom: 6px; }
   #tab-shop .shop-prog { margin-bottom: 6px; gap: 8px; }
   #tab-shop .shop-bar { height: 6px; }
@@ -1050,7 +1048,6 @@
       <div id="anCompare"></div>
     </div>
   </div>
-</div>
 
   <!-- ================= ИСТОРИЯ ================= -->
   <div id="tab-hist" style="display:none">
@@ -1070,6 +1067,7 @@
       <div class="note">Меню по вкладке «Меню и закуп» из Валдай'26.xlsx. Два чекбокса: «в затраты» — зачёркивает позицию и добавляет её в общие расходы (запись «Общий закуп», сумму впишете позже в карточке расхода), «Куплено» — просто зачёркивает в чек-листе. Ответственного можно менять в любой момент. Разделы создаются, переименовываются (✎) и удаляются (✕) в шапке каждого раздела. Мясо на шашлык, лимоны, лук на маринад и прочие ингредиенты из «Закупона» уже распределены по дням меню — дублей нет.</div>
     </div>
   </div>
+</div>
 
 <div class="toast" id="toast"></div>
 <input type="file" id="fileImport" accept=".json" style="display:none">
