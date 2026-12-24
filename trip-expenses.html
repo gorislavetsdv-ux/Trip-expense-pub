@@ -763,6 +763,11 @@
     background-size: 130px auto;
     background-repeat: no-repeat;
   }
+
+  /* Снапшот (режим просмотра): заблокированные элементы выглядят как обычно */
+  body.snap-ro button[disabled], body.snap-ro input:disabled,
+  body.snap-ro select:disabled, body.snap-ro textarea:disabled { opacity: 1; color: inherit; }
+  body.snap-ro input[readonly] { color: inherit; background: var(--card); }
 </style>
 </head>
 <body>
@@ -814,7 +819,7 @@
           <div class="dd-label">Сохранить</div>
           <button class="dd-mi" id="btnExport"><span class="ic">↓</span>Экспорт JSON<span class="hint">файл-бэкап</span></button>
           <button class="dd-mi" id="btnExportXlsx"><span class="ic">↓</span>Экспорт в Excel<span class="hint">таблица</span></button>
-          <button class="dd-mi" id="btnSnapshot" title="Автономная копия с вшитыми данными: откроется в любом браузере как просмотр, ничего не сохраняет"><span class="ic">⎘</span>Снапшот для друзей<span class="hint">просмотр</span></button>
+          <button class="dd-mi" id="btnSnapshot" title="Автономная копия: стандартная тема, только просмотр по вкладкам, без архива и кнопок управления"><span class="ic">⎘</span>Снапшот для друзей<span class="hint">просмотр</span></button>
           <div class="dd-sep"></div>
           <div class="dd-label">Загрузить</div>
           <button class="dd-mi" id="btnImport"><span class="ic">↑</span>Импорт<span class="hint">JSON</span></button>
@@ -1215,6 +1220,20 @@ const KEY = "trip-expenses-v1";
 let state = load();
 const ui = { tab: "bal", shopFold: (() => { try { return new Set(JSON.parse(localStorage.getItem("trip-expenses-shop-fold-v1") || "[]")); } catch (e) { return new Set(); } })() };
 
+/* Снапшот (режим просмотра): глобальный замок. Все кнопки, селекты и чекбоксы вне
+   вкладок отключаются, текстовые поля становятся readonly — редактировать нечего.
+   Вызывается после каждого render(), поэтому динамически созданные элементы тоже закрыты. */
+function roLock() {
+  if (!window.__TRIP_RO__) return;
+  document.body.classList.add("snap-ro");
+  document.querySelectorAll("button, input, select, textarea").forEach(function (el) {
+    if (el.closest(".tabs")) return;   // вкладки остаются рабочими
+    const ty = (el.tagName === "INPUT") ? (el.type || "text") : "";
+    if (ty === "text" || ty === "number" || ty === "date" || ty === "time" || ty === "search") el.readOnly = true;
+    else el.disabled = true;
+    el.tabIndex = -1;
+  });
+}
 function load() {
   if (window.__TRIP_RO__) {
     // Снапшот всегда показывает свои вшитые данные, не трогая хранилище браузера.
@@ -1733,6 +1752,7 @@ function render() {
   renderPeople(); renderHouses(); renderStays(); renderPays(); renderPayQuick(); renderPayForWhom(); renderExpenses();
   renderCrews(); renderTrips(); renderCrewSummary(); renderSummary(); renderBanner(); renderAnalytics(); renderShop(); renderHist();
   save();
+  roLock();
 }
 function opts(list, sel) {
   return list.map(x => `<option value="${x.id}">${esc(x.label)}</option>`).join("");
@@ -2298,6 +2318,7 @@ function exportSnapshot() {
   // Автономная копия приложения с вшитыми данными текущей поездки.
   // Открывается в любом браузере: load() берёт вшитые данные, save() ничего не пишет.
   const st = load();
+  delete st.archive;   // страховка: архив в снапшот не попадает никогда
   const payload = "<script>window.__TRIP_RO__=true;window.__TRIP_SNAPSHOT__=" + JSON.stringify(JSON.stringify(st)).replace(/</g, "\\u003c") + ";window.__TRIP_SNAPSHOT_DATE__=" + JSON.stringify(dstr(new Date())) + ";<" + "/script>";
   const html = SNAPSHOT_SRC.replace("<script>", payload + "<script>");
   const blob = new Blob([html], { type: "text/html" });
@@ -3186,7 +3207,7 @@ function persistArchive() {   // ARCH менялся синхронизацие�
     localStorage.setItem("trip-expenses-arch-tomb-v1", JSON.stringify(ARCH.tomb || {}));
   } catch (e) { /* переполнение хранилища — архив останется в памяти и на сервере */ }
 }
-archMigrate();
+if (!window.__TRIP_RO__) archMigrate();   // в снапшоте архив не загружается вовсе
 
 function archMerge(src) {
   // Слияние архивов по id: локальные записи не теряются никогда (даже если их нет в пришедшей копии).
@@ -3627,7 +3648,7 @@ function themeApply(id) {
   if (nm) nm.textContent = info[0];
   if (sw) sw.style.background = info[1];
   document.querySelectorAll(".tm-item").forEach(x => x.classList.toggle("on", x.dataset.theme === t));
-  try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+  if (!window.__TRIP_RO__) { try { localStorage.setItem(THEME_KEY, t); } catch (e) {} }
   Array.from(document.documentElement.classList).filter(c => c.startsWith("t-")).forEach(c => document.documentElement.classList.remove(c));
   if (t) document.documentElement.classList.add(t);
   const h1 = document.querySelector("header.app h1");
@@ -3635,7 +3656,8 @@ function themeApply(id) {
 }
 (function themeBoot() {
   let saved = "";
-  try { saved = localStorage.getItem(THEME_KEY) || ""; } catch (e) {}
+  // В снапшоте (режим просмотра) тема всегда стандартная, независимо от настроек браузера.
+  if (!window.__TRIP_RO__) { try { saved = localStorage.getItem(THEME_KEY) || ""; } catch (e) {} }
   themeApply(saved);
 })();
 document.getElementById("themeMenu").addEventListener("click", e => {
@@ -4586,6 +4608,13 @@ storeInit();
   d.style.cssText = "position:sticky;top:0;z-index:99;background:#fff8e1;border-bottom:1px solid #f0d47a;padding:7px 16px;font:13px/1.5 system-ui,sans-serif;color:#7a5b16";
   d.textContent = "Режим просмотра: снапшот поездки от " + (window.__TRIP_SNAPSHOT_DATE__ || "") + ". Изменения не сохраняются — учётом ведёт оригинальная копия файла.";
   document.body.insertBefore(d, document.body.firstChild);
+  // В снапшоне скрыты все управляющие элементы шапки: работает только просмотр по вкладкам.
+  ["ddTheme", "btnArchive", "ddData", "ddSync", "btnClear"].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.style.display = "none";
+  });
+  const tn = document.getElementById("tripName");
+  if (tn) { tn.readOnly = true; tn.tabIndex = -1; }
 })();
 </script>
 <script>
