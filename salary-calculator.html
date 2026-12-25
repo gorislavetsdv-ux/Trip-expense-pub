@@ -1,0 +1,1544 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e01e37">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Зарплата">
+
+<title>Калькулятор годовой зарплаты</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root{--ok:#2f9e44;--ok-soft:#e9f7ec;
+    --bg:#f4f4f6; --surface:#ffffff; --panel:#ffffff; --text:#1d1d1f; --muted:#6e6e73; --warn:#b45309; --warn-soft:#fef3c7;
+    --accent:#e01e37; --accent-soft:#fdeef0; --bar-soft:#f3b7bd;
+    --dark:#2b2b31; --line:#e6e6ea;
+    --radius:16px; --radius-s:12px;
+    --s1:8px; --s2:16px; --s3:24px; --s4:40px;
+    --content:1020px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font:16px/1.5 ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-serif;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    -webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}
+  .wrap{max-width:var(--content);margin:0 auto;padding:var(--s3)}
+  header{padding:var(--s2) 0 var(--s3)}
+  .slogan{color:var(--accent);font-size:.82rem;font-weight:700;letter-spacing:.14em;
+    text-transform:uppercase;margin:0 0 var(--s1)}
+  h1{margin:0 0 var(--s1);font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;font-weight:800;
+    letter-spacing:-.01em}
+  .lead{margin:0;color:var(--muted);max-width:64ch}
+  h2{font-size:1.15rem;margin:0;font-weight:800}
+  .h2row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:var(--s2)}
+  .linkbtn{background:none;border:none;color:var(--accent);font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;padding:0}
+  .linkbtn:hover,.linkbtn:focus{text-decoration:underline}
+  .install-row{margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .install-hint{font-size:.82rem;color:var(--muted);max-width:70ch}
+  section{margin:0 0 var(--s4)}
+  .panel{background:var(--surface);border-radius:var(--radius);padding:var(--s3);
+    box-shadow:0 1px 2px rgba(29,29,31,.05)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--s2)}
+  .field label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+  .field input[type=number],.field select{width:100%;padding:10px 12px;font:inherit;border:1px solid var(--line);
+    border-radius:var(--radius-s);background:var(--surface);color:var(--text)}
+  .field select{cursor:pointer}
+  .field input[type=number]:focus,.field select:focus{outline:2px solid var(--accent);outline-offset:1px;
+    border-color:var(--accent)}
+  .field .hint{display:block;margin-top:5px;font-size:.8rem;color:var(--muted)}
+  .scale-note{margin:var(--s2) 0 0;font-size:.9rem;color:var(--muted)}
+  .scale-note strong{color:var(--text)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--s2)}
+  .stat{border-radius:var(--radius);padding:var(--s2) var(--s2) calc(var(--s2) + 4px)}
+  .stat.white{background:var(--surface);border:1px solid var(--line)}
+  .stat.red{background:var(--accent);color:#fff}
+  .stat.dark{background:var(--dark);color:#fff}
+  .stat .label{font-size:.82rem;font-weight:600}
+  .stat.white .label,.stat .label{color:var(--muted)}
+  .stat.red .label,.stat.dark .label{color:rgba(255,255,255,.75)}
+  .stat .value{font-weight:800;font-size:clamp(1.2rem,2.2vw,1.5rem);line-height:1.25;
+    font-variant-numeric:tabular-nums;margin-top:8px}
+  .stat.red .value,.stat.dark .value{color:#fff}
+  figure{margin:0}
+  figcaption p{font-size:.85rem;color:var(--muted);margin:6px 0 0}
+  svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:var(--s3);margin-bottom:var(--s1);font-size:.85rem;color:var(--muted)}
+  .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;
+    margin-right:6px;vertical-align:-1px;background:var(--c)}
+  .table-wrap{overflow-x:auto}
+  .table-wrap table{min-width:540px}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88rem}
+  th{font-size:.76rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  tr.vac td{background:#eef3fb}
+  tr.bonus td{background:var(--accent-soft)}
+  .tag{display:inline-block;font-size:.68rem;font-weight:700;color:var(--accent);background:#fff;border:1px solid #cfd8e3;border-radius:6px;padding:1px 6px;vertical-align:1px;margin-left:4px}
+  .period .f select{width:100%}
+  tr.cross td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+  tfoot td{font-weight:700;border-top:2px solid var(--text);border-bottom:none}
+  footer{color:var(--muted);font-size:.85rem;max-width:72ch;padding-bottom:var(--s3)}
+  footer strong{color:var(--text)}
+  .refs ul{list-style:none;margin:0;padding:0}
+  .refs li{padding:10px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+  .refs li:last-child{border-bottom:none}
+  .refs a{color:var(--accent);text-decoration:none;font-weight:600}
+  .refs a:hover,.refs a:focus{text-decoration:underline}
+  .refs .what{color:var(--muted)}
+  @media (max-width:640px){
+    .wrap{padding:var(--s2)}
+    .panel{padding:var(--s2)}
+    .grid{grid-template-columns:1fr;gap:12px}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .stat{flex:none;min-width:0}
+    .stat .value{font-size:1.02rem}
+    section{margin-bottom:28px}
+    .tabs{margin-bottom:16px}
+    .tabs [role=tab]{flex:1 1 45%;padding:11px 8px}
+    th,td{padding:8px}
+    td.num{font-size:.8rem}
+    .legend{gap:16px;flex-wrap:wrap}
+    .period .f{min-width:128px;flex:1 1 128px}
+    .period .info{flex:1 1 100%;padding-bottom:2px}
+    .period .rm{padding:12px 14px;min-width:44px;min-height:44px}
+    .h2btn{font-size:1.05rem}
+    footer{padding-bottom:calc(var(--s3) + env(safe-area-inset-bottom))}
+  }
+  @media (max-width:380px){
+    .stats{grid-template-columns:1fr}
+    h1{font-size:1.5rem}
+  }
+  @media (min-width:701px) and (max-width:1099px){
+    /* складные и планшеты: панель не растягивается сверх 1020px, поля в 2–4 колонки */
+    .wrap{padding:var(--s2) var(--s3)}
+  }
+  @media print{body{background:#fff}.wrap{max-width:none;padding:0}
+    .field input,.field select{display:none}}
+
+  /* панель отсутствий */
+  .yearrow{display:flex;gap:14px;align-items:end;flex-wrap:wrap}
+  .stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+  .stat{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .stat b{display:block;font-size:1.25rem}
+  .stat .num{color:var(--accent)}
+  .months{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  .month{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .month h3{margin:0 0 8px;font-size:.95rem;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .month h3 .wd{color:var(--muted);font-weight:600;font-size:.8rem;white-space:nowrap;flex-shrink:0}
+  .month.full{border-left:4px solid var(--accent)}
+  .month .row2{display:grid;gap:8px;margin-bottom:2px}
+  .month input{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--text);width:100%;min-width:0}
+  .month .worked{font-size:.82rem;color:var(--muted);margin-top:8px}
+  .month .worked b{color:var(--text)}
+  .diff{color:var(--accent);font-weight:700}
+  .same{color:var(--ok);font-weight:600}
+  .formula{background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-size:.9rem;margin-top:14px}
+  .formula code{background:#fff;border-radius:6px;padding:2px 7px;font-size:.85em}
+  #pane-abs table{width:100%;border-collapse:collapse;font-size:.92rem}
+  #pane-abs th,#pane-abs td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  #pane-abs th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+  #pane-abs td.num,#pane-abs th.num{text-align:right;font-variant-numeric:tabular-nums}
+  @media (max-width:640px){.stat{flex:1 1 130px}}
+
+  .muted{color:var(--muted)}
+  .tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;margin-bottom:24px;overflow-x:auto}
+  .tabs [role=tab]{flex:1 0 auto;text-align:center;padding:10px 18px;border:none;background:none;border-radius:9px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .tabs [role=tab]:focus{outline:2px solid var(--accent);outline-offset:-2px}
+  .tabs [role=tab]:hover{background:var(--accent-soft);color:var(--accent)}
+  .tabs [role=tab].active{background:var(--accent);color:#fff}
+  .pane{margin-bottom:26px}
+
+
+  .h2btn{background:none;border:none;font:inherit;font-size:1.15rem;font-weight:800;color:var(--text);cursor:pointer;padding:0;display:inline-flex;align-items:center;gap:8px;text-align:left}
+  .h2btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+  .h2btn .ch{display:inline-block;font-size:.8rem;color:var(--accent);transition:transform .15s ease}
+  .h2btn:not(.open) .ch{transform:rotate(-90deg)}
+  .secbody[hidden]{display:none}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer}
+  .btn:hover,.btn:focus{background:#c2142e;outline:none}
+  .btn:active{transform:translateY(1px)}
+  .period{display:flex;gap:10px;align-items:end;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:#fff}
+  .period.warn{border-color:var(--warn);background:var(--warn-soft)}
+  .period .f{min-width:150px}
+  .period .f input{width:100%}
+  .period .info{flex:1 1 220px;font-size:.88rem;padding-bottom:10px}
+  .period .info b{font-weight:700}
+  .period .msg{font-size:.8rem;color:var(--warn);font-weight:600}
+  .period .rm{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:9px;padding:9px 12px;cursor:pointer;font-weight:700}
+  .period .rm:hover,.period .rm:focus{border-color:var(--accent);color:var(--accent);outline:none}
+
+  .chg-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .chg-head h3{font-size:1rem;margin:0;font-weight:800}
+.brow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 14px;border:1px solid #e3e8ef;border-radius:12px;margin:8px 0;background:#fff}
+.brow.on{border-color:#f3b7bd;background:#fdf7f8}
+.bname{font-weight:700;font-size:.92rem;min-width:220px}
+.bname small{display:block;font-weight:400;color:#69707d}
+.bswitch{position:relative;display:inline-block;width:40px;height:24px;flex:none;vertical-align:middle}
+.bswitch input{opacity:0;width:0;height:0;position:absolute;margin:0}
+.bslider{position:absolute;inset:0;background:#d4d9e1;border-radius:999px;transition:background .2s;cursor:pointer}
+.bslider:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}
+.bswitch input:checked+.bslider{background:var(--accent,#e01e37)}
+.bswitch input:checked+.bslider:before{transform:translateX(16px)}
+.blbl{font-size:.8rem;font-weight:600;color:#69707d}
+.binfo{margin-left:auto;font-size:.8rem;color:#69707d;text-align:right;min-width:140px}
+.binput{width:96px;flex:none}
+.srcline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;border:1px dashed #d9dee6;border-radius:12px;margin:8px 0;font-size:13px}
+.srcchip{background:#eef3fb;color:#2456b8;border-radius:8px;padding:2px 9px;font-size:12px;font-weight:700}
+.bsum{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bold{color:#69707d;text-decoration:line-through;font-weight:500;font-size:13px}
+@media(max-width:640px){.binfo{margin-left:0;width:100%;text-align:left}.bsum{width:100%}}
+
+  /* Итоговый подробный расчёт: чипы, нарратив, влияние, календарь */
+  .chiprow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+  .chip{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 10px;font-size:13px;color:var(--muted)}
+  .chip b{color:var(--text);font-variant-numeric:tabular-nums}
+  .nblock{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;font-size:14px}
+  .nblock.boost{border-color:#f3b7bd;background:#fdf7f8}
+  .ntitle{font-weight:700;margin-bottom:4px}
+  .nline{padding:3px 0;border-top:1px dashed var(--line)}
+  .nline:first-of-type{border-top:0}
+  .nformula{background:var(--bg);border-radius:10px;padding:8px 12px;margin:6px 0 8px;font-size:13.5px;color:var(--muted)}
+  .bullet{padding:4px 0 4px 22px;position:relative;font-size:14px;line-height:1.55}
+  .bullet:before{content:"";position:absolute;left:6px;top:12px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  .bullet b{font-variant-numeric:tabular-nums}
+  .cal{font-size:13px;color:var(--muted);line-height:1.7}
+  .cal b{color:var(--text);font-variant-numeric:tabular-nums}
+  .calmonth{background:var(--bg);border-radius:10px;padding:8px 12px;display:inline-block;margin:0 8px 8px 0}
+  .calmonth b{display:block;font-size:14px}
+  .tag.red{background:#fdeef0;color:#a01a2c;border-color:#f0b9c1}
+  .tag.green{background:var(--ok-soft);color:var(--ok);border-color:#bfe3c8}
+.tag.blue{background:#eaf2fd;color:#1d4f9c;border-color:#bcd2ee}
+  </style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="slogan">Каждый рубль имеет значение</p>
+  <h1>Калькулятор годовой зарплаты</h1>
+  <p class="lead">Ежемесячный доход, квартальные и годовая премии, матпомощь в выбранном месяце
+    и НДФЛ по накопительной базе с начала года. Все параметры меняются — расчёт пересчитывается сразу.</p>
+  <div class="install-row">
+    <span class="install-hint" id="installHint" hidden></span>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Разделы">
+  <button type="button" role="tab" id="tab-itog" aria-controls="pane-itog" aria-selected="true" class="active">Итоговый подробный расчёт</button>
+  <button type="button" role="tab" id="tab-base" aria-controls="pane-base" aria-selected="false">База</button>
+  <button type="button" role="tab" id="tab-otx" aria-controls="pane-otx" aria-selected="false">Доп. выплаты</button>
+  <button type="button" role="tab" id="tab-abs" aria-controls="pane-abs" aria-selected="false">Дни отсутствия</button>
+  <button type="button" role="tab" id="tab-boost" aria-controls="pane-boost" aria-selected="false">Премия</button>
+</nav>
+<main>
+<div class="pane" id="pane-itog">
+<section aria-labelledby="h-summary">
+    <h2 id="h-summary">Итоги года</h2>
+    <div class="stats">
+      <div class="stat dark"><div class="label">Доход за год (гросс)</div><div class="value" id="stGross"></div></div>
+      <div class="stat white"><div class="label">Средний доход в месяц</div><div class="value" id="stAvg"></div></div>
+      <div class="stat red"><div class="label">На руки за год</div><div class="value" id="stNet"></div></div>
+      <div class="stat white"><div class="label">НДФЛ за год</div><div class="value" id="stTax"></div></div>
+    </div>
+  </section>
+
+    <section aria-labelledby="h-narr">
+    <h2 id="h-narr">Как считалось</h2>
+    <div class="panel"><div id="narr"></div></div>
+  </section>
+
+  <section aria-labelledby="h-impact">
+    <h2 id="h-impact">Что на что повлияло</h2>
+    <div class="panel"><div id="impact"></div></div>
+  </section>
+
+<section aria-labelledby="h-table">
+    <h2 id="h-table">Помесячный расчёт</h2>
+    <div class="chiprow" id="params"></div>
+    <div class="panel table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Месяц</th>
+            <th scope="col">База месяца</th>
+            <th scope="col" class="num">Доход до налога</th>
+            <th scope="col" class="num">Налоговая база (нараст.)</th>
+            <th scope="col" class="num">НДФЛ за месяц</th>
+            <th scope="col" class="num">На руки</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+        <tfoot>
+          <tr>
+            <td>Итого за год</td>
+            <td></td>
+            <td class="num" id="ftGross"></td>
+            <td></td>
+            <td class="num" id="ftTax"></td>
+            <td class="num" id="ftNet"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-chart">
+    <h2 id="h-chart">Доходы по месяцам</h2>
+    <figure class="panel">
+      <div class="legend">
+        <span style="--c:var(--bar-soft)">доход до налога</span>
+        <span style="--c:var(--accent)">на руки</span>
+      </div>
+      <svg id="chart" viewBox="0 0 760 260" role="img"
+        aria-label="Столбчатая диаграмма дохода и суммы на руки по месяцам"></svg>
+      <figcaption>Розовым — доход до налога, красным — сумма на руки. Серые линии — четверти максимума.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="h-refs" class="refs">
+    <h2 id="h-refs">Нормы закона</h2>
+    <div class="panel">
+      <ul>
+        <li><a href="https://www.consultant.ru/document/cons_doc_LAW_28165/3e4bbd6dd9fb5dd4e9394f447653506e1d6fa3a9/" target="_blank" rel="noopener">Пункт 1 статьи 224 НК РФ</a> —
+          <span class="what">пятиступенчатая шкала ставок НДФЛ 13 / 15 / 18 / 20 / 22% по накопительной базе с начала года</span></li>
+        <li><a href="https://www.consultant.ru/document/cons_doc_LAW_28165/ecfd690acbabfd266e9d5c4ac0275726d4d0a7c1/" target="_blank" rel="noopener">Пункт 3 статьи 226 НК РФ</a> —
+          <span class="what">исчисление налога налоговым агентом нарастающим итогом с начала года с зачётом ранее удержанных сумм — механика помесячного пересчёта в таблице</span></li>
+        <li><a href="http://publication.pravo.gov.ru/document/0001202407120009" target="_blank" rel="noopener">Федеральный закон от 12.07.2024 № 176-ФЗ</a> —
+          <span class="what">введение прогрессивной шкалы ставок НДФЛ с 1 января 2025 года (официальное опубликование)</span></li>
+      </ul>
+    </div>
+  </section>
+</div>
+<div class="pane" id="pane-base" hidden>
+<section aria-labelledby="h-params">
+    <div class="h2row"><h2 id="h-params">База и премии</h2><button type="button" id="fillExample" class="linkbtn">Подставить пример</button></div>
+    <div class="panel">
+      <div class="grid">
+        <div class="field">
+          <label for="base">Совокупный доход, ₽/мес</label>
+          <input type="number" id="base" step="1000" min="0" placeholder="200 000" inputmode="decimal">
+          <span class="hint">база для всех выплат</span>
+        </div>
+        <div class="field">
+          <label for="sharePct">Ежемесячный доход, % от базы</label>
+          <input type="number" id="sharePct" step="1" min="0" max="100" placeholder="80" inputmode="decimal">
+          <span class="hint" id="hintMonthly"></span>
+        </div>
+        <div class="field">
+          <label for="oklad">Оклад за месяц, ₽</label>
+          <input type="number" id="oklad" step="100" min="0" placeholder="160 000" inputmode="decimal">
+          <span class="hint">полный оклад при полной выработке; синхронизирован с базой (база = оклад ÷ доля оклада)</span>
+        </div>
+        <div class="field">
+          <label for="intens">Интенсивность, ₽ за месяц</label>
+          <input type="number" id="intens" step="100" min="0" placeholder="0" inputmode="decimal">
+          <span class="hint">сумма при полной выработке; начисляется пропорционально отработанным дням месяца</span>
+        </div>
+        <div class="field">
+          <label for="bonusQPct">Квартальная премия, % за выплату</label>
+          <input type="number" id="bonusQPct" step="1" min="0" placeholder="10" inputmode="decimal">
+          <span class="hint" id="hintQuarterly"></span>
+        </div>
+        <div class="field">
+          <label for="bonusYPct">Годовая премия, % за выплату</label>
+          <input type="number" id="bonusYPct" step="1" min="0" placeholder="10" inputmode="decimal">
+          <span class="hint" id="hintYearly"></span>
+        </div>        <div class="field">
+          <label for="qMode">Квартальная премия — месяц выплаты</label>
+          <select id="qMode">
+            <option value="0">В первый месяц квартала — январь, апрель, июль</option>
+            <option value="1">Во второй месяц квартала — февраль, май, август</option>
+            <option value="2">В третий месяц квартала — март, июнь, сентябрь</option>
+            <option value="3" selected>В первый месяц после квартала — апрель, июль, октябрь</option>
+            <option value="4">Во второй месяц после квартала — май, август, ноябрь</option>
+            <option value="5">В третий месяц после квартала — июнь, сентябрь, декабрь</option>
+          </select>
+          <span class="hint" id="qHint"></span>
+        </div>
+      </div>
+      <div class="chg-head">
+        <h3>Изменения совокупного дохода</h3>
+        <button type="button" id="addChange" class="linkbtn">Добавить изменение</button>
+      </div>
+      <div id="chgList"></div>
+      <p class="hint" id="chgNote" hidden>Изменений нет — база постоянна весь год.</p>
+      <p class="scale-note"><strong>Ставки НДФЛ — пятиступенчатая шкала,</strong> накопительно с начала года:
+        13% до 2,4 млн ₽, 15% до 5 млн, 18% до 20 млн, 20% до 50 млн, 22% свыше.
+        <span id="hintCross"></span></p>
+    </div>
+  </section>
+
+    <section aria-labelledby="h-cal">
+    <h2 id="h-cal">Производственный календарь 2026</h2>
+    <div class="panel">
+      <div class="field" style="max-width:260px">
+        <label for="calYear">Год календаря</label>
+        <select id="calYear">
+          
+          <option value="2026" selected>2026</option>
+          <option value="2027">2027</option>
+        </select>
+      </div>
+      <div class="cal" id="cal"></div>
+      <p class="hint" id="calNote" style="margin-bottom:0"></p>
+    </div>
+  </section>
+</div>
+<div class="pane" id="pane-abs" hidden>
+<section aria-labelledby="h-abs-year">
+  <div class="h2row">
+    <h2 id="h-abs-year" style="margin:0"><button type="button" class="h2btn" id="absTogYear" data-sec="year" aria-expanded="false" aria-controls="sec-abs-year"><span class="ch">▾</span>Год и календарь</button></h2>
+  </div>
+  <div class="secbody" id="sec-abs-year" hidden>
+    <div class="panel">
+      <div class="yearrow">
+        <div class="field">
+          <label for="absYear">Производственный календарь</label>
+          <select id="absYear">
+            
+            <option value="2026" selected>2026 — утверждён</option>
+            <option value="2027">2027 — утверждён</option>
+          </select>
+        </div>
+        <p class="hint" id="absYearNote" hidden></p>
+        <p class="hint" style="max-width:420px;margin:0 0 2px;flex:1">Отсутствия задаются диапазонами дат — приложение посчитает рабочие дни по календарю выбранного года; период может пересекать месяцы.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="muted">Рабочих дней в году</span><b class="num" id="absYearTotal">247</b></div>
+        <div class="stat"><span class="muted">Отсутствий, календарных</span><b id="absCal">—</b></div>
+        <div class="stat"><span class="muted">Отсутствий, рабочих</span><b id="absWork">—</b></div>
+        <div class="stat"><span class="muted">Отработано</span><b id="absDone">—</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-abs-ranges">
+  <div class="h2row">
+    <h2 id="h-abs-ranges" style="margin:0"><button type="button" class="h2btn" id="absTogRanges" data-sec="ranges" aria-expanded="true" aria-controls="sec-abs-ranges"><span class="ch">▾</span>Диапазоны отсутствия</button></h2>
+    <button type="button" class="btn" id="absAddBtn">Добавить отсутствие</button>
+  </div>
+  <div class="secbody" id="sec-abs-ranges">
+    <div class="panel">
+      <p class="hint" style="margin-top:0">Укажите даты начала и конца — календарные дни считаются включительно. Пересекающиеся периоды объединяются, дни не удваиваются; удаление — крестиком справа.</p>
+      <div id="absRanges"></div>
+      <p class="hint" id="absEmptyNote" hidden>Пока ни одного отсутствия не добавлено — премии считаются в полном объёме.</p>
+      <p class="hint" id="absGuardNote" hidden>Диапазон длиннее ~13,7 года — отсутствия за его пределами учтены частично.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-abs-months">
+  <div class="h2row">
+    <h2 id="h-abs-months" style="margin:0"><button type="button" class="h2btn" id="absTogMonths" data-sec="months" aria-expanded="false" aria-controls="sec-abs-months"><span class="ch">▾</span>Отсутствия по месяцам</button></h2>
+  </div>
+  <div class="secbody" id="sec-abs-months" hidden>
+    <div class="panel table-wrap">
+      <table>
+        <thead>
+          <tr><th>Месяц</th><th class="num">Раб. дней</th><th class="num">Отсутствий, к. д.</th><th class="num">Отсутствий, раб. дн.</th><th class="num">Отработано</th></tr>
+        </thead>
+        <tbody id="absMt"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-abs-impact">
+  <div class="h2row">
+    <h2 id="h-abs-impact" style="margin:0"><button type="button" class="h2btn" id="absTogImpact" data-sec="impact" aria-expanded="true" aria-controls="sec-abs-impact"><span class="ch">▾</span>Влияние на квартальные премии</button></h2>
+    <span class="hint" id="absImpactHint"></span>
+  </div>
+  <div class="secbody" id="sec-abs-impact">
+    <div class="panel table-wrap">
+      <table>
+        <thead>
+          <tr><th>Квартал</th><th class="num">Раб. дней</th><th class="num">Отсутствий, раб. дн.</th><th class="num">Отработано</th><th class="num">Коэффициент</th><th class="num">Премия полная</th><th class="num">Премия с учётом отсутствий</th></tr>
+        </thead>
+        <tbody id="absQt"></tbody>
+      </table>
+      <div class="formula">
+        <strong>Как считаем:</strong> премия за квартал = <code>база × % × 3 × (отработанные дни квартала ÷ рабочие дни квартала)</code>. Диапазоны объединяются, каждый день считается один раз, независимо от количества пересекающихся периодов. Причина отсутствия не различается: отпуск, больничный или отгул одинаково уменьшают базу квартальной премии.
+      </div>
+      <p class="hint" style="margin-bottom:0">Годовая премия и мат.помощь с учётом отсутствий не пересчитываются.</p>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="pane" id="pane-otx" hidden>
+  <section aria-labelledby="h-otx">
+    <div class="h2row">
+      <h2 id="h-otx">Отпускные</h2>
+      <button type="button" class="btn" id="otxAddBtn">Добавить отпускные</button>
+    </div>
+    <div class="panel">
+      <p class="hint" style="margin-top:0">Укажите месяц выплаты и сумму — отпускные добавятся к доходу этого месяца и облагаются НДФЛ по накопительной шкале вместе с зарплатой и премиями. Дни отпуска укажите на вкладке «Дни отсутствия» — квартальная премия пересчитается автоматически.</p>
+      <div id="otxList"></div>
+      <p class="hint" id="otxEmptyNote" hidden>Пока ни одной записи не добавлено — отпускные не влияют на расчёт.</p>
+    </div>
+  </section>
+  <section aria-labelledby="h-mat">
+    <h2 id="h-mat">Мат.помощь</h2>
+    <div class="panel">
+      <div class="grid">
+        <div class="field">
+          <label for="vacPay">Мат.помощь, ₽</label>
+          <input type="number" id="vacPay" step="1000" min="0" placeholder="100 000" inputmode="decimal">
+          <span class="hint" id="hintVacMonth">месяц выплаты — рядом</span>
+          <span class="hint" id="hintVacTax">первые 4 000 ₽ за год не облагаются НДФЛ (п. 28 ст. 217 НК РФ)</span>
+        </div>
+        <div class="field">
+          <label for="vacMonth">Месяц выплаты мат.помощи</label>
+          <select id="vacMonth">
+            <option value="0">январь</option>
+            <option value="1">февраль</option>
+            <option value="2">март</option>
+            <option value="3">апрель</option>
+            <option value="4">май</option>
+            <option value="5">июнь</option>
+            <option value="6" selected>июль</option>
+            <option value="7">август</option>
+            <option value="8">сентябрь</option>
+            <option value="9">октябрь</option>
+            <option value="10">ноябрь</option>
+            <option value="11">декабрь</option>
+          </select>
+          <span class="hint">если сумма 0 — выплаты нет</span>
+        </div>
+      </div>
+      <p class="hint" style="margin-bottom:0">Сумма добавляется к доходу выбранного месяца и облагается НДФЛ по накопительной шкале вместе с зарплатой; на премии не влияет.</p>
+    </div>
+  </section>
+</div>
+
+<div class="pane" id="pane-boost" hidden>
+  <section aria-labelledby="h-boost-src">
+    <div class="h2row"><h2 id="h-boost-src">Откуда берётся база</h2></div>
+    <div class="panel">
+      <p class="hint">База и её изменения берутся с вкладки «База» — дублирующий ввод не нужен: правите там — суммы здесь пересчитываются автоматически.</p>
+      <div class="srcline"><span class="srcchip">вкладка «База»</span> База: <b id="boostSrcBase">—</b></div>
+      <div class="srcline"><span class="srcchip">вкладка «База»</span> Изменения совокупного дохода: <b id="boostSrcChg">—</b></div>
+    </div>
+  </section>
+  <section aria-labelledby="h-boost">
+    <div class="h2row"><h2 id="h-boost">Премия</h2></div>
+    <div class="panel">
+      <p class="hint">Указывается процент, на который увеличивается уже рассчитанная премия: 20 — на 20% больше расчётной (× 1,2). Расчётная премия считается от фактических баз месяцев квартала, годовая — от суммы баз года. Сумму премии за квартал можно ввести вручную в поле «сумма, ₽» — она заменит расчёт, а надбавка считается от введённой суммы. Дни отсутствия масштабируют расчётную премию; введённая вручную сумма не масштабируется.</p>
+      <div class="brow" id="bRowQ0"><span class="bname">I квартал<small>выплата: <span id="bPayQ0">апрель</span></small></span><label class="bswitch"><input type="checkbox" id="boostQ0"><span class="bslider"></span></label><span class="blbl">повышенная</span><input class="binput" type="number" id="boostQV0" min="0" max="999" step="1" placeholder="0" inputmode="decimal" disabled><span class="blbl">сумма, ₽</span><input class="binput" type="number" id="premQ0" min="0" step="100" placeholder="по расчёту" inputmode="decimal"><span class="binfo" id="bInfoQ0"></span><span class="bsum" id="bSumWrapQ0" hidden><span class="bold" id="bOldQ0"></span> <span id="bSumQ0"></span></span></div>
+      <div class="brow" id="bRowQ1"><span class="bname">II квартал<small>выплата: <span id="bPayQ1">июль</span></small></span><label class="bswitch"><input type="checkbox" id="boostQ1"><span class="bslider"></span></label><span class="blbl">повышенная</span><input class="binput" type="number" id="boostQV1" min="0" max="999" step="1" placeholder="0" inputmode="decimal" disabled><span class="blbl">сумма, ₽</span><input class="binput" type="number" id="premQ1" min="0" step="100" placeholder="по расчёту" inputmode="decimal"><span class="binfo" id="bInfoQ1"></span><span class="bsum" id="bSumWrapQ1" hidden><span class="bold" id="bOldQ1"></span> <span id="bSumQ1"></span></span></div>
+      <div class="brow" id="bRowQ2"><span class="bname">III квартал<small>выплата: <span id="bPayQ2">октябрь</span></small></span><label class="bswitch"><input type="checkbox" id="boostQ2"><span class="bslider"></span></label><span class="blbl">повышенная</span><input class="binput" type="number" id="boostQV2" min="0" max="999" step="1" placeholder="0" inputmode="decimal" disabled><span class="blbl">сумма, ₽</span><input class="binput" type="number" id="premQ2" min="0" step="100" placeholder="по расчёту" inputmode="decimal"><span class="binfo" id="bInfoQ2"></span><span class="bsum" id="bSumWrapQ2" hidden><span class="bold" id="bOldQ2"></span> <span id="bSumQ2"></span></span></div>
+      <div class="brow" id="bRowQ3"><span class="bname">IV квартал<small>выплата: <span id="bPayQ3">декабрь</span></small></span><label class="bswitch"><input type="checkbox" id="boostQ3"><span class="bslider"></span></label><span class="blbl">повышенная</span><input class="binput" type="number" id="boostQV3" min="0" max="999" step="1" placeholder="0" inputmode="decimal" disabled><span class="blbl">сумма, ₽</span><input class="binput" type="number" id="premQ3" min="0" step="100" placeholder="по расчёту" inputmode="decimal"><span class="binfo" id="bInfoQ3"></span><span class="bsum" id="bSumWrapQ3" hidden><span class="bold" id="bOldQ3"></span> <span id="bSumQ3"></span></span></div>
+      <div class="brow" id="bRowY"><span class="bname">Годовая премия<small>выплата: декабрь</small></span><label class="bswitch"><input type="checkbox" id="boostY"><span class="bslider"></span></label><span class="blbl">повышенная</span><input class="binput" type="number" id="boostYV" min="0" max="999" step="1" placeholder="0" inputmode="decimal" disabled><span class="binfo" id="bInfoY"></span><span class="bsum" id="bSumWrapY" hidden><span class="bold" id="bOldY"></span> <span id="bSumY"></span></span></div>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer>
+  <p><strong>НДФЛ:</strong> считается по пятиступенчатой шкале накопительно с начала года — 13% до 2,4 млн ₽,
+    15% до 5 млн, 18% до 20 млн, 20% до 50 млн и 22% свыше.</p>
+  <p><strong>Выплаты по месяцам:</strong> квартальная премия за I–III кварталы — в выбранный месяц внутри
+    квартала или в первые месяцы после его окончания (по умолчанию — первый месяц после квартала:
+    апрель, июль, октябрь), за IV квартал — всегда в декабре; мат.помощь — в выбранном месяце,
+    годовая премия — в декабре. Отпускные и мат.помощь задаются на вкладке «Доп. выплаты» — месяц и сумма; сумма добавляется к доходу месяца; первые 4 000 ₽ за год не облагаются НДФЛ (п. 28 ст. 217 НК РФ). Отсутствия задаются диапазонами дат на вкладке «Дни отсутствия»; пересекающиеся периоды объединяются, и квартальные премии уменьшаются пропорционально отработанным дням; годовая премия и мат.помощь не меняются. Расчёт упрощённый: без вычетов, страховых взносов и авансов.</p>
+</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id);};
+  var MONTHS=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+  var SHORT=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+  var GEN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  function yr(){return window.absYearNow?window.absYearNow():2026;}
+  function wdReal(m){var cd=window.CALDATA&&window.CALDATA[yr()];return cd?cd.wd[m]:NORMS[m];}
+  var NF=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+  function fmt(n){return NF.format(n)+' ₽';}
+  var NF0=new Intl.NumberFormat('ru-RU');
+  function fmt0(n){return NF0.format(Math.round(n))+' ₽';}
+  function fmtP(n){n=Math.round(n*10)/10;return String(n).replace('.',',')+'%';}
+  var PP=['в январе','в феврале','в марте','в апреле','в мае','в июне','в июле','в августе','в сентябре','в октябре','в ноябре','в декабре'];
+  var QN=['I','II','III','IV'];
+  var NORMS=[15,19,21,22,19,21,23,21,22,22,20,22];
+  var HOL=[[1,2,5,6,7,8,9],[23],[9],[],[1,11],[12],[],[],[],[4],[31],[]];
+  function chgTxt(){
+    var parts=(window.baseChanges||[]).map(function(c){
+      var p=(c.from||'').split('-');
+      return (p.length===3&&isFinite(+c.amount)&&+c.amount>0)?('с '+p[2]+'.'+p[1]+(+p[0]!==yr()?'.'+p[0]:'')+' — '+fmt0(+c.amount)):null;
+    }).filter(Boolean);
+    return parts.length?parts.join('; '):'';
+  }
+  function groups(B){
+    var g=[],st=0;
+    for(var i=1;i<12;i++){
+      if(Math.abs(B[i]-B[i-1])>0.005){g.push({from:st,to:i-1,val:B[st]});st=i;}
+    }
+    g.push({from:st,to:11,val:B[st]});
+    return g;
+  }
+  function fmtShort(n){
+    if(n>=1e6) return new Intl.NumberFormat('ru-RU',{maximumFractionDigits:1}).format(n/1e6)+' млн';
+    if(n>=1e3) return Math.round(n/1e3)+' тыс.';
+    return String(Math.round(n));
+  }
+  function num(id){var v=parseFloat($(id).value);return isFinite(v)?v:0;}
+  function dim(m){return new Date(yr(),m+1,0).getDate();}
+  function parseD(str){var p=(str||'').split('-');if(p.length!==3||!p[0]||!p[1]||!p[2])return null;return {y:+p[0],m:+p[1]-1,d:+p[2]};}
+  function sOf(p){return p.y*10000+(p.m+1)*100+p.d;}
+
+  window.baseChanges=window.baseChanges||[];
+  var FULL_SCALE=[[2400000,0.13],[5000000,0.15],[20000000,0.18],[50000000,0.20],[Infinity,0.22]];
+
+  function getChanges(){
+    return (window.baseChanges||[]).map(function(c){
+      var p=parseD(c.from);
+      return (p&&isFinite(c.amount)&&c.amount>0)?{s:sOf(p),amount:+c.amount,p:p}:null;
+    }).filter(Boolean).sort(function(a,b){return a.s-b.s;});
+  }
+
+  function compute(){
+    var base=num('base'),
+        sharePct=num('sharePct'),
+        qPct=num('bonusQPct'),
+        yPct=num('bonusYPct'),
+        vac=num('vacPay'),
+        vacMonth=Math.max(0,Math.min(11,parseInt($('vacMonth').value,10)||0));
+    var chg=getChanges();
+    function baseAt(s){var b=base;for(var i=0;i<chg.length;i++){if(s>=chg[i].s)b=chg[i].amount;else break;}return b;}
+    // эффективная база месяца: пропорционально календарным дням, если изменение в середине месяца
+    var B=[];
+    for(var m=0;m<12;m++){
+      var D=dim(m),S=0;
+      for(var d=1;d<=D;d++)S+=baseAt(yr()*10000+(m+1)*100+d);
+      B.push(S/D);
+    }
+    // фактическая база: снижается пропорционально отработанным рабочим дням месяца
+    var MA=(window.absenceMonths?window.absenceMonths():null)||{};
+    var Bf=[],sumAll=0;
+    for(var mb=0;mb<12;mb++){
+      var abf=MA[mb]||0,wgf=wdReal(mb);
+      Bf.push(abf>0?B[mb]*(wgf-abf)/wgf:B[mb]);
+      sumAll+=Bf[mb];
+    }
+    var sumAll0=12*base;
+    function qk(q){
+      var info=(window.absenceInfo?window.absenceInfo():null);
+      if(!info||!info[q]||!info[q].wd)return 1;
+      return (info[q].wd-info[q].ab)/info[q].wd;
+    }
+    var qm=parseInt($('qMode').value,10);
+    var qMode=Math.max(0,Math.min(5,isFinite(qm)?qm:3));
+    var payM=[qMode%12,(qMode+3)%12,(qMode+6)%12,11];
+    // квартальная премия считается от баз месяцев квартала: изменение зарплаты
+    // отражается пропорционально месяцам квартала (полностью — со следующего квартала)
+    var BQ=[0,0,0,0],BY=0;
+    for(var iq=0;iq<4;iq++){var bcq=$('boostQ'+iq),bqv=parseFloat($('boostQV'+iq).value);if(bcq&&bcq.checked&&isFinite(bqv)&&bqv>0)BQ[iq]=Math.min(bqv,999);}
+    var byv=parseFloat($('boostYV').value),bycb=$('boostY');if(bycb&&bycb.checked&&isFinite(byv)&&byv>0)BY=Math.min(byv,999);
+    window.boostInfo=function(){return {q:BQ,y:BY};};
+    var qSum=[],qSum0=[],qManual=[];
+    for(var q=0;q<4;q++){
+      var s=0;for(var j=0;j<3;j++)s+=Bf[q*3+j];
+      var pm=parseFloat($('premQ'+q).value),pmv=(isFinite(pm)&&pm>0)?pm:0;
+      qManual.push(pmv>0);
+      qSum0.push(pmv>0?pmv:(qPct/100*s));
+      qSum.push((pmv>0?pmv:(qPct/100*s))*(1+BQ[q]/100));
+    }
+    var bySum=yPct/100*sumAll*(1+BY/100),bySum0=yPct/100*sumAll;
+    var qkArr=[],qInfo=[],AI=(window.absenceInfo?window.absenceInfo():null)||[];
+    for(var q6=0;q6<4;q6++){qkArr.push(qk(q6));var ifq=AI[q6];qInfo.push(ifq?{wd:ifq.wd,ab:ifq.ab}:{wd:0,ab:0});}
+    var otxBy=[0,0,0,0,0,0,0,0,0,0,0,0];
+    var otx=(window.otxItems?window.otxItems():[]);
+    for(var io=0;io<otx.length;io++){var ot=otx[io];if(ot.m>=0&&ot.m<12)otxBy[ot.m]+=ot.amount;}
+    var gross=[];
+    for(var i2=0;i2<12;i2++)gross.push(Bf[i2]*sharePct/100);
+    for(var q2=0;q2<3;q2++)gross[qMode+q2*3]+=qSum[q2];
+    gross[11]+=qSum[3]+bySum;
+    gross[vacMonth]+=vac;
+    for(var iv=0;iv<12;iv++)gross[iv]+=otxBy[iv];
+    var intens=parseFloat($('intens').value),inBy=[0,0,0,0,0,0,0,0,0,0,0,0];
+    if(isFinite(intens)&&intens>0){
+      var WM=(window.absenceWorkMonths?window.absenceWorkMonths():null)||[];
+      for(var iw=0;iw<12;iw++){var wm=WM[iw]||{wd:0,ab:0};inBy[iw]=wm.wd>0?intens*(wm.wd-wm.ab)/wm.wd:0;}
+    }
+    for(var ie=0;ie<12;ie++)gross[ie]+=inBy[ie];
+    var exM=[0,0,0,0,0,0,0,0,0,0,0,0];
+    if(vac>0.001)exM[vacMonth]=Math.min(vac,4000);
+    var taxB=[];for(var it=0;it<12;it++)taxB.push(gross[it]-exM[it]);
+    var btags=[[],[],[],[],[],[],[],[],[],[],[],[]];
+    for(var qb=0;qb<4;qb++){var pmb=(qb<3)?qMode+qb*3:11;if(BQ[qb]>0.001)btags[pmb].push('&uarr; премия +'+String(BQ[qb]).replace('.',',')+'%');}
+    if(BY>0.001)btags[11].push('&uarr; годовая +'+String(BY).replace('.',',')+'%');
+    for(var itg=0;itg<12;itg++)if(inBy[itg]>0.01)btags[itg].push('интенсивность');
+    var brackets=FULL_SCALE;
+    var cum=0,rows=[],crossed=-1;
+    for(var m2=0;m2<12;m2++){
+      var prev=cum; cum+=taxB[m2];
+      var start=prev,net=0;
+      for(var b=0;b<brackets.length;b++){
+        var lim=brackets[b][0],rate=brackets[b][1];
+        if(start>=lim) continue;
+        var top=Math.min(cum,lim);
+        net+=(top-start)*(1-rate);
+        start=top;
+        if(start>=cum) break;
+      }
+      var monthlyM=Bf[m2]*sharePct/100;
+      net+=exM[m2];
+      rows.push({month:MONTHS[m2],base:Bf[m2],baseN:B[m2],gross:gross[m2],cum:cum,tax:gross[m2]-net,net:net,
+        bonus:gross[m2]>monthlyM+otxBy[m2]+0.01,vac:otxBy[m2]>0.01,intens:inBy[m2]>0.01,btags:btags[m2]});
+      if(crossed<0&&cum>=brackets[0][0]) crossed=m2;
+    }
+    var sumG=0;for(var sg=0;sg<12;sg++)sumG+=gross[sg];
+    var totalNet=0;
+    for(var j3=0;j3<rows.length;j3++) totalNet+=rows[j3].net;
+    var lo=Math.min.apply(null,Bf),hi=Math.max.apply(null,Bf);
+    return {rows:rows,crossed:crossed,baseMonths:Bf,baseNom:B,base:base,hasChg:chg.length>0,
+      monthly:Bf[0]*sharePct/100,lo:lo,hi:hi,bq:qSum[0],qSum:qSum,qSum0:qSum0,by:bySum,by0:bySum0,BQ:BQ,BY:BY,
+      vacMonth:vacMonth,vac:vac,payM:payM,qkArr:qkArr,qInfo:qInfo,sumAll:sumAll,sumAll0:sumAll0,intensBy:inBy,qManual:qManual,
+      totalGross:sumG,avg:sumG/12,totalNet:totalNet,totalTax:sumG-totalNet};
+  }
+
+  var lastRows=null;
+  var compactMQ=(typeof window.matchMedia==='function')?window.matchMedia('(max-width:520px)'):null;
+  function renderChart(rows){
+    if(rows)lastRows=rows;
+    if(!rows&&lastRows)rows=lastRows;
+    if(!rows)return;
+    var max=Math.max(1,Math.max.apply(null,rows.map(function(r){return r.gross;})));
+    var compact=compactMQ&&compactMQ.matches;
+    // узкий экран (в т.ч. Z Fold 7 на внешнем экране): узкая сетка, читаемые подписи 1:1
+    var W=compact?380:760,H=260,padL=compact?54:66,padR=8,padT=14,padB=32;
+    var plotW=W-padL-padR,plotH=H-padT-padB,gw=plotW/12;
+    var barW=Math.min(compact?11:20,gw*0.34),gap=3;
+    var s='';
+    for(var k=0;k<=4;k++){
+      var y=padT+plotH*k/4;
+      s+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="#e6e6ea" stroke-width="1"/>';
+      s+='<text x="'+(padL-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="10" fill="#6e6e73">'+
+         (k<4?fmtShort(max*(4-k)/4):'0')+'</text>';
+    }
+    for(var i=0;i<12;i++){
+      var hg=rows[i].gross/max*plotH,hn=rows[i].net/max*plotH;
+      var xg=padL+gw*i+(gw-2*barW-gap)/2, xn=xg+barW+gap;
+      s+='<rect x="'+xg+'" y="'+(padT+plotH-hg)+'" width="'+barW+'" height="'+hg+'" rx="3" fill="#f3b7bd"/>';
+      s+='<rect x="'+xn+'" y="'+(padT+plotH-hn)+'" width="'+barW+'" height="'+hn+'" rx="3" fill="#e01e37"/>';
+      s+='<text x="'+(padL+gw*i+gw/2)+'" y="'+(H-10)+'" text-anchor="middle" font-size="10" fill="#6e6e73">'+SHORT[i]+'</text>';
+    }
+    $('chart').innerHTML=s;
+  }
+  if(typeof window.addEventListener==='function'){
+    window.addEventListener('resize',function(){renderChart(lastRows);});
+    if(compactMQ&&typeof compactMQ.addEventListener==='function'){
+      compactMQ.addEventListener('change',function(){renderChart(lastRows);});
+    }else if(compactMQ&&typeof compactMQ.addListener==='function'){
+      compactMQ.addListener(function(){renderChart(lastRows);});
+    }
+  }
+
+  function render(){
+    var r=compute();
+    window.baseMonths=function(){return r.baseMonths;};
+    window.baseNom=function(){return r.baseNom;};
+    var okd=$('oklad');
+    if(okd&&document.activeElement!==okd){var b0=num('base'),sh0=num('sharePct');if(!(sh0>0)){var ph0=parseFloat($('sharePct').placeholder);sh0=isFinite(ph0)?ph0:80;}okd.value=(b0>0&&sh0>0)?(b0*sh0/100).toFixed(2):'';}
+    var sharePct=num('sharePct');
+    var bqs=[],bi;for(bi=0;bi<4;bi++)if(r.BQ[bi]>0.001)bqs.push('+'+String(r.BQ[bi]).replace('.',',')+'%');
+    var bqsTxt=bqs.length?' · повышенные квартальные: '+bqs.join(', '):'';
+    var byTxt=r.BY>0.001?', повышение +'+String(r.BY).replace('.',',')+'%':'';
+    if(r.hasChg){
+      $('hintMonthly').textContent='от '+fmt(r.lo*sharePct/100)+' до '+fmt(r.hi*sharePct/100)+' в месяц — по месяцам ниже';
+      $('hintQuarterly').textContent=num('bonusQPct')+'% от базы каждого месяца квартала · кварталы по своим базам'+bqsTxt
+        +((window.absenceInfo&&window.absenceInfo()||[]).some(function(d){return d&&d.ab>0;})?' · премии снижены с учётом дней отсутствия':'');
+      $('qHint').textContent='премии по кварталам различаются';
+    }else{
+      $('hintMonthly').textContent=fmt(r.monthly)+' в месяц';
+      $('hintQuarterly').textContent=fmt(r.bq)+' за квартал ('+num('bonusQPct')+'% × 3)'+bqsTxt
+        +((window.absenceInfo&&window.absenceInfo()||[]).some(function(d){return d&&d.ab>0;})?' · премии снижены с учётом дней отсутствия':'');
+      $('qHint').textContent=fmt(r.bq)+' за каждый квартал';
+    }
+    $('hintYearly').textContent=fmt(r.by)+' за год ('+num('bonusYPct')+'% × 12'+byTxt+')';
+    $('hintVacMonth').textContent=(r.vac>0?('выплачивается в '+MONTHS[r.vacMonth]):'выплаты нет');
+    $('hintCross').textContent=(r.crossed>=0?('Порог 2,4 млн ₽ достигается в '+r.rows[r.crossed].month.toLowerCase()):'За год порог 2,4 млн ₽ не достигается.');
+    var qm2=parseInt($('qMode').value,10);var qmR=Math.max(0,Math.min(5,isFinite(qm2)?qm2:3));
+    for(var ibq=0;ibq<4;ibq++){
+      var bOn=!!$('boostQ'+ibq).checked,bv=parseFloat($('boostQV'+ibq).value);
+      $('boostQV'+ibq).disabled=!bOn;
+      var brw=$('bRowQ'+ibq);if(brw)brw.className='brow'+(bOn?' on':'');
+      var bm=(r.qManual&&r.qManual[ibq])?'введено вручную '+fmt(r.qSum0[ibq]):('расчётная '+fmt(r.qSum0[ibq]));
+      $('bInfoQ'+ibq).textContent=(bOn&&isFinite(bv)&&bv>0)
+        ?(bm+' · надбавка +'+String(bv).replace('.',',')+'%')
+        :(r.qManual&&r.qManual[ibq]?bm:(bm+' · базовые '+num('bonusQPct')+'%'));
+      $('bOldQ'+ibq).textContent=fmt(r.qSum0[ibq]);
+      $('bSumQ'+ibq).textContent=fmt(r.qSum[ibq]);
+      var bsw=$('bSumWrapQ'+ibq);if(bsw)bsw.hidden=!bOn;
+      $('bPayQ'+ibq).textContent=(ibq===3?'декабрь':MONTHS[qmR+ibq*3]);
+    }
+    var yOn=!!$('boostY').checked,yv=parseFloat($('boostYV').value);
+    $('boostYV').disabled=!yOn;
+    var yrw=$('bRowY');if(yrw)yrw.className='brow'+(yOn?' on':'');
+    $('bInfoY').textContent=(yOn&&isFinite(yv)&&yv>0)
+      ?('расчётная '+fmt(r.by0)+' · надбавка +'+String(yv).replace('.',',')+'%')
+      :('расчётная '+fmt(r.by0)+' · базовые '+num('bonusYPct')+'%');
+    $('bOldY').textContent=fmt(r.by0);
+    $('bSumY').textContent=fmt(r.by);
+    var bsy=$('bSumWrapY');if(bsy)bsy.hidden=!yOn;
+    $('stGross').textContent=fmt(r.totalGross);
+    $('stAvg').textContent=fmt(r.avg);
+    $('stNet').textContent=fmt(r.totalNet);
+    $('stTax').textContent=fmt(r.totalTax);
+    $('tbody').innerHTML=r.rows.map(function(row,i){
+      return '<tr class="'+(row.bonus?'bonus ':'')+(row.vac?'vac ':'')+(i===r.crossed?'cross':'')+'">'+
+        '<td>'+row.month+(row.vac?' <span class="tag">отпускные</span>':'')+(i===r.vacMonth&&r.vac>0.001?' <span class="tag blue">матпомощь</span>':'')+(row.baseN-row.base>0.005?' <span class="tag red">&darr; отсутствие '+(function(){var ABm=(window.absenceMonths?window.absenceMonths():null)||[];return ABm[i]||0;})()+' дн.</span>':'')+(function(){var s='';for(var qT=0;qT<4;qT++)if(r.qInfo[qT].ab>0&&r.payM[qT]===i)s+=' <span class="tag red">&darr; премия: отсутствие '+r.qInfo[qT].ab+' дн.</span>';return s;})()+(row.btags&&row.btags.length?' '+row.btags.map(function(t){return '<span class="tag green">'+t+'</span>';}).join(' '):'')+'</td>'+
+        '<td class="num">'+fmt(row.base)+'</td>'+
+        '<td class="num">'+fmt(row.gross)+'</td>'+
+        '<td class="num">'+fmt(row.cum)+'</td>'+
+        '<td class="num">'+fmt(row.tax)+'</td>'+
+        '<td class="num">'+fmt(row.net)+'</td></tr>';
+    }).join('');
+    $('ftGross').textContent=fmt(r.totalGross);
+    $('ftTax').textContent=fmt(r.totalTax);
+    $('ftNet').textContent=fmt(r.totalNet);
+    renderChart(r.rows);
+    renderChips(r);renderNarr(r);renderImpact(r);renderCal();
+  }
+
+  function renderChips(r){
+    var h='<span class="chip">База: <b>'+fmt0(r.base)+'/мес</b> · вкладка «База»</span>';
+    h+='<span class="chip">оклад '+fmtP(num('sharePct'))+' = <b>'+fmt0(r.baseMonths[0]*num('sharePct')/100)+'/мес</b></span>';
+    h+='<span class="chip">квартальная премия '+fmtP(num('bonusQPct'))+' за квартал</span>';
+    h+='<span class="chip">годовая премия '+fmtP(num('bonusYPct'))+' за год</span>';
+    var ct=chgTxt();
+    if(ct)h+='<span class="chip">изменения базы: '+ct+'</span>';
+    var ai=window.absenceInfo?window.absenceInfo():null;
+    if(ai){var abT=0;for(var q=0;q<4;q++)abT+=(ai[q]&&ai[q].ab)||0;
+      if(abT>0)h+='<span class="chip">отсутствия: '+abT+' раб. дн. за год</span>';}
+    var bs=[];
+    for(var q2=0;q2<4;q2++)if(r.BQ[q2]>0.001)bs.push(QN[q2]+' +'+fmtP(r.BQ[q2]));
+    if(r.BY>0.001)bs.push('годовая +'+fmtP(r.BY));
+    if(bs.length)h+='<span class="chip">премии: '+bs.join(', ')+'</span>';
+    if(num('intens')>0.005)h+='<span class="chip">интенсивность: <b>'+fmt0(num('intens'))+'</b> за месяц</span>';
+    if(r.vac>0.001)h+='<span class="chip">мат.помощь: <b>'+fmt0(r.vac)+'</b> '+PP[r.vacMonth]+' — не облагается '+fmt0(Math.min(r.vac,4000))+'</span>';
+    var ot=(window.otxItems?window.otxItems():[]).filter(function(o){return o.amount>0;});
+    if(ot.length)h+='<span class="chip">отпускные: '+ot.map(function(o){return fmt0(o.amount)+' '+PP[o.m];}).join(', ')+'</span>';
+    $('params').innerHTML=h;
+  }
+  function renderCal(){
+    var y=yr(),cd=(window.CALDATA||{})[y];
+    var wd=cd?cd.wd:NORMS, hol=cd?cd.hol:null;
+    var tot=0;for(var m0=0;m0<12;m0++)tot+=wd[m0];
+    var h='';
+    for(var m=0;m<12;m++){
+      var hl=hol?(hol[m+1]||[]):HOL[m];
+      h+='<span class="calmonth"><b>'+MONTHS[m]+'</b> — '+wd[m]+' раб. дн.'+(hl.length?' · '+hl.map(function(d){return d+' '+GEN[m];}).join(', '):'')+'</span>';
+    }
+    h+='<span class="calmonth"><b>Всего</b> — '+tot+' раб. дн.</span>';
+    $('cal').innerHTML=h;
+    var hc=$('h-cal');if(hc)hc.textContent='Производственный календарь '+y;
+    var cn=$('calNote');if(cn)cn.textContent=cd?cd.note:'';
+  }
+  function renderNarr(r){
+    var share=num('sharePct'),qPct=num('bonusQPct'),yPct=num('bonusYPct');
+    var h='';
+    h+='<div class="nblock"><div class="ntitle">1 · Оклад</div>';
+    h+='<div class="nformula">Оклад = база совокупного дохода × '+fmtP(share)+' — выплачивается ежемесячно.</div>';
+    h+='<div class="nline">База: <b>'+fmt0(r.base)+'/мес</b> — вкладка «База» → оклад <b>'+fmt0(r.baseMonths[0]*share/100)+'/мес</b>.</div>';
+    groups(r.baseNom||r.baseMonths).forEach(function(gr){
+      var lab=gr.from===gr.to?MONTHS[gr.from]:MONTHS[gr.from]+'–'+MONTHS[gr.to];
+      h+='<div class="nline">'+lab+': база <b>'+fmt(gr.val)+'</b> → оклад <b>'+fmt(gr.val*share/100)+'</b>.</div>';
+    });
+    var MAB2=(window.absenceMonths?window.absenceMonths():null)||{};
+    var absLines='';
+    for(var mg=0;mg<12;mg++){var abg=MAB2[mg]||0;
+      if(abg>0)absLines+='<div class="nline">'+MONTHS[mg]+': отсутствие '+abg+' раб. дн. из '+wdReal(mg)+' — база <b>'+fmt(r.baseNom[mg])+'</b> &rarr; <b>'+fmt(r.baseMonths[mg])+'</b>, оклад <b>'+fmt(r.baseMonths[mg]*share/100)+'</b>.</div>';}
+    h+=absLines;
+    if(r.intensBy){for(var mi7=0;mi7<12;mi7++)if(r.intensBy[mi7]>0.01){var abg7=MAB2[mi7]||0;h+='<div class="nline">Интенсивность '+MONTHS[mi7]+': <b>'+fmt(r.intensBy[mi7])+'</b> — отработано '+(wdReal(mi7)-abg7)+' из '+wdReal(mi7)+' р. дн.</div>';}}
+    h+='</div>';
+    var boostQ=r.BQ.some(function(x){return x>0.001;}),absQ=r.qInfo.some(function(x){return x.ab>0;});
+    h+='<div class="nblock'+((boostQ||absQ)?' boost':'')+'"><div class="ntitle">2 · Квартальные премии</div>';
+    h+='<div class="nformula">Премия за квартал = '+fmtP(qPct)+' × (сумма фактических баз трёх месяцев квартала). Повышение — надбавка к расчётной; отсутствия снижают базу месяца пропорционально отработанным рабочим дням.</div>';
+    for(var q3=0;q3<4;q3++){
+      var sq=r.baseMonths[q3*3]+r.baseMonths[q3*3+1]+r.baseMonths[q3*3+2];
+      var steps=(r.qManual&&r.qManual[q3])?('сумма введена вручную: <b>'+fmt(r.qSum0[q3])+'</b>'):('база '+fmt(sq)+' → расчётная <b>'+fmt(r.qSum0[q3])+'</b> ('+fmtP(qPct)+')');
+      if(r.BQ[q3]>0.001)steps+=' → повышение +'+fmtP(r.BQ[q3])+' → <b>'+fmt(r.qSum[q3])+'</b>';
+      if(r.qInfo[q3].ab>0)steps+=' (базы квартала снижены отсутствиями — см. блок 1)';
+      h+='<div class="nline">'+QN[q3]+' квартал: '+steps+' → выплата '+PP[r.payM[q3]]+'.</div>';
+    }
+    h+='</div>';
+    h+='<div class="nblock'+(r.BY>0.001?' boost':'')+'"><div class="ntitle">3 · Годовая премия</div>';
+    h+='<div class="nformula">Годовая премия = '+fmtP(yPct)+' × сумма фактических баз всех месяцев года ('+fmt(r.sumAll)+') = '+fmt(r.by0)+'.</div>';
+    if(r.BY>0.001)h+='<div class="nline">Повышение +'+fmtP(r.BY)+': '+fmt(r.by0)+' → <b>'+fmt(r.by)+'</b>.</div>';
+    h+='<div class="nline">Итог: <b>'+fmt(r.by)+'</b> — выплата в декабре.</div></div>';
+    h+='<div class="nblock"><div class="ntitle">4 · Отпускные и матпомощь</div>';
+    var ot=(window.otxItems?window.otxItems():[]).filter(function(o){return o.amount>0;});
+    if(ot.length)h+='<div class="nline">Отпускные: '+ot.map(function(o){return fmt0(o.amount)+' '+PP[o.m];}).join(', ')+' — вкладка «Доп. выплаты».</div>';
+    else h+='<div class="nline">Отпускных нет — вкладка «Доп. выплаты».</div>';
+    if(r.vac>0.001){var vex=Math.min(r.vac,4000);h+='<div class="nline">Мат.помощь: <b>'+fmt0(r.vac)+'</b> '+PP[r.vacMonth]+' — вкладка «Доп. выплаты». Не облагается НДФЛ '+fmt0(vex)+' (п. 28 ст. 217 НК РФ), в налоговую базу входит <b>'+fmt0(r.vac-vex)+'</b>.</div>';}
+    else h+='<div class="nline">Мат.помощь не задана — вкладка «Доп. выплаты».</div>';
+    h+='<div class="nline" style="color:var(--muted)">Обе суммы облагаются НДФЛ и входят в гросс; на премии не влияют.</div></div>';
+    h+='<div class="nblock"><div class="ntitle">5 · НДФЛ — прогрессивная шкала, накопительно с начала года</div>';
+    h+='<div class="nline">Ставки: 13% до 2 400 000 ₽, 15% до 5 000 000 ₽, 18% до 20 000 000 ₽, 20% до 50 000 000 ₽, 22% свыше.</div>';
+    h+='<div class="nline">Годовой доход до налога: <b>'+fmt(r.totalGross)+'</b>.</div>';
+    for(var i7=0;i7<FULL_SCALE.length;i7++){
+      var t=FULL_SCALE[i7][0],rate=FULL_SCALE[i7][1];
+      if(r.rows[11].cum<=t)break;
+      var mx=0;while(mx<12&&r.rows[mx].cum<=t)mx++;
+      var before=(mx>0?r.rows[mx-1].cum:0);
+      h+='<div class="nline">Порог '+fmt0(t)+' пересекается '+PP[mx]+': <b>'+fmt(t-before)+'</b> — по '+fmtP(rate*100)+', далее <b>'+fmt(r.rows[mx].cum-t)+'</b> — по следующей ставке.</div>';
+    }
+    h+='<div class="nline" style="color:var(--muted)">Механика: налог считается нарастающим итогом с зачётом ранее удержанного (п. 3 ст. 226 НК РФ) — в таблице колонка «НДФЛ за месяц».</div></div>';
+    $('narr').innerHTML=h;
+  }
+  function renderImpact(r){
+    var share=num('sharePct'),qPct=num('bonusQPct'),yPct=num('bonusYPct');
+    var h='',any=false;
+    if(r.hasChg){
+      var BN2=r.baseNom||r.baseMonths;
+      var diff=[];for(var m=0;m<12;m++)if(Math.abs(BN2[m]-r.base)>0.005)diff.push(m);
+      var od=0;for(var m2=0;m2<12;m2++)od+=(BN2[m2]-r.base)*share/100;
+      var was=r.base*share/100*12;
+      var pd=[];
+      for(var q=0;q<4;q++){
+        var sq0=r.base*3;
+        var d=r.qSum0[q]-qPct/100*sq0;
+        if(Math.abs(d)>0.005)pd.push(QN[q]+': +'+fmt(d));
+      }
+      var yd=0;for(var mi2=0;mi2<12;mi2++)yd+=(BN2[mi2]-r.base)*yPct/100;
+      if(diff.length){
+        h+='<div class="bullet">Изменение базы ('+chgTxt()+'): оклады '+MONTHS[diff[0]]+'–'+MONTHS[diff[diff.length-1]]+' — было '+fmt(was)+', стало <b>'+fmt(was+od)+'</b> (<b>+'+fmt(od)+'</b> за год)'+(pd.length?'; расчётные премии '+pd.join(', '):'')+'; расчётная годовая <b>+'+fmt(yd)+'</b>.</div>';
+      }else{
+        var anyOutside=false;
+        (window.baseChanges||[]).forEach(function(c2){
+          var p2=(c2.from||'').split('-');
+          if(p2.length===3&&isFinite(+c2.amount)&&+c2.amount>0&&+p2[0]!==yr())anyOutside=true;
+        });
+        h+='<div class="bullet">Изменение базы ('+chgTxt()+'): '+(anyOutside?'на расчёт этого года не влияет — начнёт действовать с указанной даты':'сумма совпадает с текущей базой — на расчёт не влияет')+'.</div>';
+      }
+      any=true;
+    }
+    var ai=window.absenceInfo?window.absenceInfo():null;
+    if(ai){for(var q2=0;q2<4;q2++){
+      var inf=ai[q2];
+      if(!inf||!inf.ab)continue;
+      var MAB=(window.absenceMonths?window.absenceMonths():null)||{};
+      var sal=0,pre=0,monthsTxt=[];
+      for(var mi=q2*3;mi<q2*3+3;mi++){var abm=MAB[mi]||0;
+        if(abm>0){sal+=(r.baseNom[mi]-r.baseMonths[mi])*share/100;pre+=(r.baseNom[mi]-r.baseMonths[mi])*qPct/100;monthsTxt.push(MONTHS[mi]+' −'+abm+' р. д.');}}
+      if(sal>0.005||pre>0.005)h+='<div class="bullet">Отсутствия в '+QN[q2]+' квартале — '+inf.ab+' раб. дн. ('+monthsTxt.join(', ')+'): оклады <b>−'+fmt(sal)+'</b>, премия квартала <b>−'+fmt(pre)+'</b>.</div>';
+      any=true;
+    }}
+    for(var q4=0;q4<4;q4++)if(r.BQ[q4]>0.001){
+      h+='<div class="bullet">Повышение квартальной '+QN[q4]+' на '+fmtP(r.BQ[q4])+': в месяц выплаты '+MONTHS[r.payM[q4]]+' <b>+'+fmt(r.qSum0[q4]*r.BQ[q4]/100)+'</b>.</div>';
+      any=true;
+    }
+    if(r.BY>0.001){h+='<div class="bullet">Повышение годовой +'+fmtP(r.BY)+': <b>+'+fmt(r.by0*r.BY/100)+'</b>.</div>';any=true;}
+    var ot=(window.otxItems?window.otxItems():[]).filter(function(o){return o.amount>0;});
+    var otd=0;for(var io=0;io<ot.length;io++)otd+=ot[io].amount;
+    if(ot.length){h+='<div class="bullet">Отпускные ('+ot.map(function(o){return fmt0(o.amount)+' '+PP[o.m];}).join(', ')+'): <b>+'+fmt(otd)+'</b> к доходу месяцев выплаты.</div>';any=true;}
+    if(r.intensBy){var itot=0;for(var ii2=0;ii2<12;ii2++)itot+=r.intensBy[ii2];
+      if(itot>0.01){h+='<div class="bullet">Интенсивность ('+fmt0(num('intens'))+' ₽ за полную норму месяца): <b>+'+fmt(itot)+'</b> к доходу года; в месяце с отсутствием — пропорционально отработанным дням.</div>';any=true;}}
+    if(r.vac>0.001){var vi=Math.min(r.vac,4000);h+='<div class="bullet">Мат.помощь '+fmt0(r.vac)+' '+PP[r.vacMonth]+': <b>+'+fmt(r.vac)+'</b> к доходу месяца; первые 4 000 ₽ за год не облагаются НДФЛ (п. 28 ст. 217 НК РФ), в налоговую базу входит '+fmt(r.vac-vi)+'.</div>';any=true;}
+    if(!any)h+='<div class="bullet">Дополнительных факторов нет — расчёт по базовым параметрам.</div>';
+    $('impact').innerHTML=h;
+  }
+  function chgInfo(i){
+    var c=window.baseChanges[i],p=parseD(c.from);
+    if(!p)return {msg:'Укажите дату начала.'};
+    if(!(c.amount>0))return {msg:'Укажите новую базу.'};
+    if(p.y>yr())return {msg:'Дата за пределами '+yr()+' года — на расчёт не влияет.'};
+    var chg=getChanges(),me={s:sOf(p),p:p};
+    var from=(p.y<yr()?0:p.m),nextM=12;
+    for(var k=0;k<chg.length;k++)if(chg[k].s>me.s){
+      nextM=(chg[k].p.y<yr()?0:chg[k].p.m);break;
+    }
+    var label;
+    if(nextM<=from){label='частично в '+MONTHS[from];}
+    else if(from===nextM-1){label='в '+MONTHS[from];}
+    else{label='с '+GEN[from]+' по '+MONTHS[nextM-1];}
+    var parts=[];
+    if(p.y<yr())parts.push('весь '+yr()+' год — база '+Number(c.amount||0).toLocaleString('ru-RU')+' ₽/мес');
+    else parts.push(label+' — база '+Number(c.amount||0).toLocaleString('ru-RU')+' ₽/мес');
+    if(p.d>1&&p.y>=yr())parts.push('в месяце начала доход считается пропорционально дням');
+    return {html:'<b>'+parts.join(' · ')+'</b>'};
+  }
+  function refreshChgRows(){
+    window.baseChanges.forEach(function(c,i){
+      var inf=chgInfo(i);
+      $('chgInfo'+i).innerHTML=inf.html||('<div class="msg">'+inf.msg+'</div>');
+      $('chgP'+i).classList.toggle('warn',!!inf.msg);
+    });
+  }
+  function buildChg(){
+    var html='';
+    window.baseChanges.forEach(function(c,i){
+      var inf=chgInfo(i);
+      html+='<div class="period'+(inf.msg?' warn':'')+'" id="chgP'+i+'" data-i="'+i+'">'
+        +'<div class="f"><label for="chgD'+i+'">С даты</label><input type="date" id="chgD'+i+'" value="'+(c.from||'')+'"></div>'
+        +'<div class="f"><label for="chgA'+i+'">Новая база, ₽/мес</label><input type="number" id="chgA'+i+'" step="1000" min="0" inputmode="decimal" value="'+(isFinite(c.amount)&&c.amount>0?c.amount:'')+'" placeholder="250 000"></div>'
+        +'<div class="info" id="chgInfo'+i+'">'+(inf.html||('<div class="msg">'+inf.msg+'</div>'))+'</div>'
+        +'<button type="button" class="rm" aria-label="Удалить изменение '+(i+1)+'" data-rmc="'+i+'">×</button></div>';
+    });
+    $('chgList').innerHTML=html;
+    $('chgNote').hidden=window.baseChanges.length>0;
+    window.baseChanges.forEach(function(c,i){
+      $('chgD'+i).addEventListener('input',onChg);
+      $('chgD'+i).addEventListener('change',onChg);
+      $('chgA'+i).addEventListener('input',onChg);
+      $('chgA'+i).addEventListener('change',onChg);
+    });
+    document.querySelectorAll('[data-rmc]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        window.baseChanges.splice(+btn.dataset.rmc,1);
+        saveState();buildChg();refreshAll();
+      });
+    });
+  }
+  function onChg(e){
+    var m=String(e.target.id||'').match(/^chg([DA])(\d+)$/);if(!m)return;
+    var i=+m[2];
+    if(!window.baseChanges[i])window.baseChanges[i]={from:'',amount:0};
+    if(m[1]==='D'){
+      // дата фиксируется только по change — чтобы не рвать выбор в календаре
+      if(e.type!=='change')return;
+      window.baseChanges[i].from=e.target.value||'';
+      saveState();refreshAll();
+    }else{
+      var v=parseFloat(e.target.value);
+      window.baseChanges[i].amount=isFinite(v)?v:0;
+      saveState();refreshAll();
+    }
+    refreshChgRows();
+  }
+  $('addChange').addEventListener('click',function(){
+    window.baseChanges.push({from:'',amount:0});
+    saveState();buildChg();
+  });
+
+  var STORE_KEY='salcalc-v1';
+  var FIELDS=['base','sharePct','bonusQPct','bonusYPct','vacPay','vacMonth','qMode','intens'];
+  function loadState(){
+    try{
+      var raw=localStorage.getItem(STORE_KEY);
+      if(!raw) return;
+      var st=JSON.parse(raw);
+      FIELDS.forEach(function(id){
+        if(typeof st[id]==='string' && $(id)) $(id).value=st[id];
+      });
+      if(Array.isArray(st.changes))window.baseChanges=st.changes
+        .filter(function(c){return c&&typeof c.from==='string';})
+        .map(function(c){return {from:c.from,amount:isFinite(+c.amount)?+c.amount:0};});
+    }catch(e){}
+  }
+  function saveState(){
+    try{
+      var st={};
+      FIELDS.forEach(function(id){ st[id]=$(id).value; });
+      st.changes=window.baseChanges;
+      localStorage.setItem(STORE_KEY,JSON.stringify(st));
+    }catch(e){}
+  }
+  loadState();
+var inputs=document.querySelectorAll('#pane-base input, #pane-base select');
+  for(var n=0;n<inputs.length;n++){
+    if(/^otx[MA]\d+$|^calYear$/.test(inputs[n].id))continue;
+    inputs[n].addEventListener('input',function(){saveState();refreshAll();});
+    inputs[n].addEventListener('change',function(){saveState();refreshAll();});
+  }
+  (function(){
+    var okd=$('oklad');if(!okd)return;
+    okd.addEventListener('input',function(){
+      var v=parseFloat(okd.value),shp=num('sharePct');
+      if(!isFinite(v)||v<=0)return;
+      if(!(shp>0)){var ph=parseFloat($('sharePct').placeholder);shp=isFinite(ph)?ph:80;var sp=$('sharePct');if(sp){sp.value=String(shp);}}
+      if(isFinite(v)&&v>0&&shp>0){
+        var nb=v/(shp/100);
+        $('base').value=nb.toFixed(2);
+        saveState();
+      }
+      refreshAll();
+    });
+  })();
+  var inputs=document.querySelectorAll('#pane-otx input, #pane-otx select');
+  for(var n=0;n<inputs.length;n++){
+    if(/^otx[MA]\d+$/.test(inputs[n].id))continue;
+    inputs[n].addEventListener('input',function(){saveState();refreshAll();});
+    inputs[n].addEventListener('change',function(){saveState();refreshAll();});
+  }
+  $('fillExample').addEventListener('click',function(){
+    $('base').value='200000';
+    $('sharePct').value='80';
+    $('bonusQPct').value='10';
+    $('bonusYPct').value='10';
+    $('vacPay').value='100000';
+    $('vacMonth').value='6';
+    $('qMode').value='3';
+    ['boostQ0','boostQ1','boostQ2','boostQ3','boostY'].forEach(function(id){var el=$(id);if(el)el.checked=false;});
+    ['boostQV0','boostQV1','boostQV2','boostQV3','boostYV'].forEach(function(id){var el=$(id);if(el)el.value='';});
+    ['premQ0','premQ1','premQ2','premQ3'].forEach(function(id){var el=$(id);if(el)el.value='';});
+    if(window.boostSave)window.boostSave();
+    if(window.absReset)window.absReset();
+    if(window.otxReset)window.otxReset();
+    saveState();
+    refreshAll();
+  });
+  function absenceRefresh(){if(window.absenceRender&&!window._absUpdating)window.absenceRender();}
+  function refreshAll(){if(window.calcRender)window.calcRender();else{render();if(window.absenceRender)absenceRefresh();}}
+  buildChg();
+  render();
+  window.calcRender=function(){
+    if(window.absInfoSync)window.absInfoSync();
+    render();
+    if(window.renderAbsQ)window.renderAbsQ();
+  };
+})();
+</script>
+<script>
+/* Повышенные премии: состояние (salcalc-boost-v1), привязка событий, подсказки источников */
+(function(){
+  "use strict";
+  function $(id){return document.getElementById(id);}
+  var KEY='salcalc-boost-v1';
+  function read(){
+    var q=[],i;
+    for(i=0;i<4;i++){var cb=$('boostQ'+i),v=parseFloat($('boostQV'+i).value);q.push(cb&&cb.checked&&isFinite(v)&&v>0?Math.min(v,999):0);}
+    var yv=parseFloat($('boostYV').value),ycb=$('boostY');
+    var qm2=[];for(i=0;i<4;i++){var pe=$('premQ'+i),pv=pe?parseFloat(pe.value):NaN;qm2.push(isFinite(pv)&&pv>0?pv:0);}
+    return {q:q,y:(ycb&&ycb.checked&&isFinite(yv)&&yv>0?Math.min(yv,999):0),qm:qm2};
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(read()));}catch(e){}}
+  function load(){
+    try{
+      var raw=localStorage.getItem(KEY);if(!raw)return;
+      var s=JSON.parse(raw);if(!s||typeof s!=='object')return;
+      for(var i=0;i<4;i++){
+        var cb=$('boostQ'+i),ev=$('boostQV'+i);if(!cb||!ev)continue;
+        var v=(s.q&&isFinite(+s.q[i]))?+s.q[i]:0;
+        cb.checked=v>0;ev.value=v>0?String(v):'';ev.disabled=v<=0;
+      }
+      var y=(isFinite(+s.y)?+s.y:0),ycb=$('boostY'),yev=$('boostYV');
+      if(ycb&&yev){ycb.checked=y>0;yev.value=y>0?String(y):'';yev.disabled=y<=0;}
+      for(var j=0;j<4;j++){var pe2=$('premQ'+j);if(pe2){var pvv=(s.qm&&isFinite(+s.qm[j]))?+s.qm[j]:0;pe2.value=pvv>0?String(pvv):'';}}
+    }catch(e){}
+  }
+  function bind(id){
+    var el=$(id);if(!el)return;
+    el.addEventListener('input',function(){save();if(window.calcRender)window.calcRender();});
+    el.addEventListener('change',function(){save();if(window.calcRender)window.calcRender();});
+  }
+  for(var i=0;i<4;i++){bind('boostQ'+i);bind('boostQV'+i);bind('premQ'+i);}
+  bind('boostY');bind('boostYV');
+  load();
+  window.boostSave=save;
+  window.boostRender=function(){
+    var bv=parseFloat($('base').value);
+    $('boostSrcBase').textContent=(isFinite(bv)&&bv>0)?bv.toLocaleString('ru-RU')+' ₽/мес':'—';
+    var parts=(window.baseChanges||[]).map(function(c){
+      var p=(c.from||'').split('-');
+      if(p.length!==3)return null;
+      var yr2=window.absYearNow?window.absYearNow():2026;
+      return 'с '+p[2]+'.'+p[1]+(+p[0]!==yr2?'.'+p[0]:'')+' — '+(+c.amount).toLocaleString('ru-RU')+' ₽';
+    }).filter(Boolean);
+    $('boostSrcChg').textContent=parts.length?parts.join(', '):'изменений нет';
+  };
+  if(window.calcRender){
+    var cr=window.calcRender;
+    window.calcRender=function(){cr();if(window.boostRender)window.boostRender();};
+  }
+  window.boostRender();
+})();
+</script>
+
+
+
+<script>(function(){
+  "use strict";
+  var CALDATA={
+    2026:{hol:{1:[1,2,5,6,7,8,9],2:[23],3:[9],5:[1,11],6:[12],11:[4],12:[31]},sat:[],wd:[15,19,21,22,19,21,23,21,22,22,20,22],note:'Постановление Правительства РФ от 24.09.2025 № 1466 «О переносе выходных дней в 2026 году»: выходные с 3 и 4 января перенесены на 9 января и 31 декабря; рабочих дней — 247.'},
+    2027:{hol:{1:[1,4,5,6,7,8],2:[22,23],3:[8],5:[3,10],6:[14],11:[4,5],12:[31]},sat:[20270220],wd:[15,19,22,22,19,21,22,22,22,21,20,22],note:'Постановление Правительства РФ от 17.09.2026 № 1187 «О переносе выходных дней в 2027 году»: выходной с субботы 20 февраля перенесён на 22 февраля (20 февраля — рабочая суббота); рабочих дней — 247.'}
+  };
+  var YEAR=2026;
+  window.CALDATA=CALDATA;
+  window.absYearNow=function(){return YEAR;};
+  var MN=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+  var ranges=[];
+  var SEC={year:false,ranges:true,months:false,impact:true};
+  try{
+    var s=JSON.parse(localStorage.getItem('salcalc-ranges-v1')||'null');
+    if(s&&Array.isArray(s.ranges))ranges=s.ranges.filter(function(r){return r&&r.from&&r.to;});
+
+    if(s&&s.sections&&typeof s.sections==='object'){
+      ['year','ranges','months','impact'].forEach(function(k){if(typeof s.sections[k]==='boolean')SEC[k]=s.sections[k];});
+    if(s&&(s.year===2026||s.year===2027))YEAR=s.year;
+    }
+  }catch(e){}
+  function saveAbs(){try{localStorage.setItem('salcalc-ranges-v1',JSON.stringify({ranges:ranges,sections:SEC,year:YEAR}));}catch(e){}}
+  function $(id){return document.getElementById(id);}
+  function fmt(n){return n.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₽';}
+  function isWork(y,m,d){
+    var cd=CALDATA[y];if(!cd)return true;
+    if(cd.sat.indexOf(y*10000+(m+1)*100+d)>=0)return true;
+    var w=new Date(y,m,d).getDay();
+    if(w===0||w===6)return false;
+    var hl=cd.hol;return !(hl&&hl[m+1]&&hl[m+1].indexOf(d)>=0);
+  }
+  function parseD(str){var p=(str||'').split('-');if(p.length!==3||!p[0]||!p[1]||!p[2])return null;return {y:+p[0],m:+p[1]-1,d:+p[2]};}
+  function serial(p){return p.y*10000+(p.m+1)*100+p.d;}
+  function ordered(r){
+    var a=parseD(r.from),b=parseD(r.to);
+    if(!a||!b)return null;
+    var rev=false;
+    if(serial(b)<serial(a)){var t=a;a=b;b=t;rev=true;}
+    return {a:a,b:b,rev:rev};
+  }
+  function overlapFlags(){
+    var ivs=ranges.map(function(r){var o=ordered(r);return o?{a:serial(o.a),b:serial(o.b)}:null;});
+    var flags=[];
+    for(var i=0;i<ivs.length;i++){
+      flags[i]=false;
+      if(!ivs[i])continue;
+      for(var j=0;j<ivs.length;j++){
+        if(i===j||!ivs[j])continue;
+        if(ivs[i].a<=ivs[j].b&&ivs[j].a<=ivs[i].b){flags[i]=true;break;}
+      }
+    }
+    return flags;
+  }
+  function mergedIntervals(){
+    var ivs=[];
+    ranges.forEach(function(r){
+      var o=ordered(r);if(!o)return;
+      ivs.push([serial(o.a),serial(o.b)]);
+    });
+    ivs.sort(function(x,y){return x[0]-y[0];});
+    var out=[];
+    ivs.forEach(function(iv){
+      if(out.length&&iv[0]<=out[out.length-1][1])out[out.length-1][1]=Math.max(out[out.length-1][1],iv[1]);
+      else out.push(iv);
+    });
+    return out;
+  }
+  function splitAll(){
+    var cal={},work={},trunc=false;
+    mergedIntervals().forEach(function(iv){
+      var y1=Math.floor(iv[0]/10000),m1=Math.floor(iv[0]/100)%100-1,d1=iv[0]%100;
+      var y2=Math.floor(iv[1]/10000),m2=Math.floor(iv[1]/100)%100-1,d2=iv[1]%100;
+      var cur=new Date(y1,m1,d1),end=new Date(y2,m2,d2),guard=0;
+      while(cur<=end&&guard<5000){
+        if(cur.getFullYear()===YEAR){
+          var m=cur.getMonth(),dd=cur.getDate();
+          cal[m]=(cal[m]||0)+1;
+          if(isWork(YEAR,m,dd))work[m]=(work[m]||0)+1;
+        }
+        cur=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+1);guard++;
+      }
+      if(cur<=end)trunc=true;
+    });
+    var gn=$('absGuardNote');if(gn)gn.hidden=!trunc;
+    return {cal:cal,work:work};
+  }
+  function splitOne(r){
+    var o=ordered(r);if(!o)return null;
+    var cal={},work={},cur=new Date(o.a.y,o.a.m,o.a.d),end=new Date(o.b.y,o.b.m,o.b.d),guard=0;
+    while(cur<=end&&guard<5000){
+      if(cur.getFullYear()===YEAR){
+        var m=cur.getMonth(),dd=cur.getDate();
+        cal[m]=(cal[m]||0)+1;
+        if(isWork(YEAR,m,dd))work[m]=(work[m]||0)+1;
+      }
+      cur=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+1);guard++;
+    }
+    return {cal:cal,work:work,rev:o.rev};
+  }
+  function buildRanges(){
+    var ov=overlapFlags(),html='';
+    ranges.forEach(function(r,i){
+      var st=rowState(i);
+      html+='<div class="period'+(st.warn?' warn':'')+'" id="absP'+i+'" data-i="'+i+'">'
+        +'<div class="f"><label for="absF'+i+'">С даты</label><input type="date" id="absF'+i+'" value="'+r.from+'"></div>'
+        +'<div class="f"><label for="absT'+i+'">По дату</label><input type="date" id="absT'+i+'" value="'+r.to+'"></div>'
+        +'<div class="info" id="absInfo'+i+'">'+rowHtml(st,ov[i])+'</div>'
+        +'<button type="button" class="rm" aria-label="Удалить период '+(i+1)+'" data-rm="'+i+'">×</button>'
+        +'</div>';
+    });
+    $('absRanges').innerHTML=html;
+    $('absEmptyNote').hidden=ranges.length>0;
+    ranges.forEach(function(r,i){
+      $('absF'+i).addEventListener('change',onDate);
+      $('absT'+i).addEventListener('change',onDate);
+      $('absF'+i).addEventListener('input',onDate);
+      $('absT'+i).addEventListener('input',onDate);
+    });
+    document.querySelectorAll('[data-rm]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        ranges.splice(+btn.dataset.rm,1);saveAbs();buildRanges();recalc();
+      });
+    });
+  }
+  function rowState(i){
+    var r=ranges[i],sp=splitOne(r),msg='',info='';
+    if(!sp){msg='Укажите обе даты.';}
+    else if(sp.rev){msg='Дата конца раньше начала — период прочитан наоборот.';}
+    if(sp){
+      var cal=0,wrk=0,parts=[];
+      for(var m=0;m<12;m++)if(sp.cal[m]){
+        cal+=sp.cal[m];wrk+=sp.work[m]||0;
+        parts.push(MN[m]+': '+sp.cal[m]+' к. д. → '+(sp.work[m]||0)+' раб.');
+      }
+      info='<b>'+(cal?cal+' к. д. → '+wrk+' раб.':'0')+'</b>'+(parts.length?' ('+parts.join('; ')+')':'');
+    }
+    return {msg:msg,info:info};
+  }
+  function rowHtml(st,ov){
+    var html=st.info;
+    if(ov)html+='<div class="msg">Пересекается с другим периодом — в расчёт войдёт объединение</div>';
+    else if(st.msg)html+='<div class="msg">'+st.msg+'</div>';
+    return html;
+  }
+  // обновление строк на месте — список не пересобирается, чтобы не рвать открытый календарь браузера
+  function refreshRows(){
+    var ov=overlapFlags();
+    for(var i=0;i<ranges.length;i++){
+      var st=rowState(i);
+      $('absInfo'+i).innerHTML=rowHtml(st,ov[i]);
+      $('absP'+i).classList.toggle('warn',!!(ov[i]||st.msg));
+    }
+  }
+  function onDate(e){
+    var m=String(e.target.id||'').match(/^abs[FT](\d+)$/);if(!m)return;
+    var i=+m[1];
+    // input приходит и на неполной дате посреди выбора — не трогаем данные,
+    // пересчёт только по change, когда дата зафиксирована целиком
+    if(e.type!=='change')return;
+    ranges[i].from=$('absF'+i).value||'';
+    ranges[i].to=$('absT'+i).value||'';
+    saveAbs();refreshRows();recalc();
+  }
+  function addRange(){
+    ranges.push({from:YEAR+'-06-01',to:YEAR+'-06-07'});
+    saveAbs();buildRanges();recalc();
+    if(!SEC.ranges){SEC.ranges=true;applySec();saveAbs();}
+  }
+  function applySec(){
+    ['year','ranges','months','impact'].forEach(function(k){
+      var b=$('absTog'+k.charAt(0).toUpperCase()+k.slice(1)),p=$('sec-abs-'+k);
+      p.hidden=!SEC[k];
+      b.setAttribute('aria-expanded',SEC[k]?'true':'false');
+      b.classList.toggle('open',SEC[k]);
+    });
+  }
+  function syncInfo(){
+    var t=splitAll();
+    var WDY=CALDATA[YEAR].wd;
+    var totCal=0,totWork=0,rows='';
+    for(var m=0;m<12;m++){
+      var c=t.cal[m]||0,w=t.work[m]||0;
+      totCal+=c;totWork+=w;
+      rows+='<tr><td>'+MN[m]+'</td>'
+        +'<td class="num">'+WDY[m]+'</td><td class="num">'+(c||'—')+'</td>'
+        +'<td class="num">'+(w||'—')+'</td><td class="num">'+(WDY[m]-(c?w:0))+'</td></tr>';
+    }
+    $('absMt').innerHTML=rows;
+    var wdTot=0;for(var mT=0;mT<12;mT++)wdTot+=WDY[mT];
+    var at=$('absYearTotal');if(at)at.textContent=wdTot;
+    $('absCal').textContent=totCal;
+    $('absWork').textContent=totWork;
+    $('absDone').textContent=wdTot-totWork;
+    var QINFO=[];
+    for(var q=0;q<4;q++){
+      var wd0=0,ab0=0;
+      for(var j=0;j<3;j++){wd0+=WDY[q*3+j];ab0+=t.work[q*3+j]||0;}
+      QINFO.push({wd:wd0,ab:ab0});
+    }
+    window.absenceInfo=function(){return QINFO;};
+    window.absenceMonths=function(){return t.work;};
+    window.absenceWorkMonths=function(){var r2=[],rm;for(rm=0;rm<12;rm++)r2.push({wd:WDY[rm],ab:t.work[rm]||0});return r2;};
+    window.renderAbsQ=function(){
+      var baseNow=parseFloat($('base').value)||0;
+      var qPct=parseFloat($('bonusQPct').value)||0;
+      var BMh=window.baseMonths?window.baseMonths():null;
+      var lo=baseNow,hi=baseNow;
+      if(BMh&&BMh.length===12){lo=Math.min.apply(null,BMh);hi=Math.max.apply(null,BMh);}
+      var btxt=(lo>0?('база '+(lo===hi?lo.toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2}):lo.toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2})+'–'+hi.toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2}))+' ₽, '):'');
+      var BIimp=window.boostInfo?window.boostInfo():null;
+      var bAdd=(BIimp&&BIimp.q&&BIimp.q.some(function(v){return v>0.001;})?' · часть кварталов — с повышением':'')+(BIimp&&BIimp.y>0.001?' · годовая — с повышением':'');
+      $('absImpactHint').textContent=btxt+'премия '+qPct+'% от фактической базы каждого месяца квартала'+bAdd;
+      var qrows='';
+      for(var q2=0;q2<4;q2++){
+        var wd=QINFO[q2].wd,ab=QINFO[q2].ab;
+        var wk=wd-ab,k=wk/wd,
+            BN=window.baseNom?window.baseNom():null,
+            full=0;
+        if(BN&&BN.length===12){for(var j2=0;j2<3;j2++)full+=BN[q2*3+j2]*qPct/100;}
+        else full=baseNow*qPct/100*3;
+        if(BIimp&&BIimp.q&&BIimp.q[q2]>0.001)full*=(1+BIimp.q[q2]/100);
+        var BM2=window.baseMonths?window.baseMonths():null,pr=0;
+        if(BM2&&BM2.length===12){for(var j3=0;j3<3;j3++)pr+=BM2[q2*3+j3]*qPct/100;}
+        else pr=full;
+        if(BIimp&&BIimp.q&&BIimp.q[q2]>0.001)pr*=(1+BIimp.q[q2]/100);
+        qrows+='<tr><td>'+(q2+1)+'-й</td>'
+          +'<td class="num">'+wd+'</td><td class="num">'+ab+'</td><td class="num">'+wk+'</td>'
+          +'<td class="num">'+(k*100).toFixed(1)+'%</td>'
+          +'<td class="num">'+fmt(full)+'</td>'
+          +'<td class="num '+(ab>0?'diff':'same')+'">'+fmt(pr)+(ab>0?' &darr;':'')+'</td></tr>';
+      }
+      $('absQt').innerHTML=qrows;
+    };
+  }
+  function update(){syncInfo();if(window.calcRender)window.calcRender();else if(window.renderAbsQ)window.renderAbsQ();}
+  function recalc(){if(window.calcRender)window.calcRender();else update();}
+  window.absenceRender=update;
+  window.absInfoSync=syncInfo;
+  window.absReset=function(){ranges.length=0;saveAbs();buildRanges();};
+  $('absAddBtn').addEventListener('click',addRange);
+  document.querySelectorAll('.h2btn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var k=btn.dataset.sec;
+      SEC[k]=!SEC[k];
+      applySec();saveAbs();
+    });
+  });
+  function setCalYear(y,fromAbs){
+    var cy=$('calYear');if(cy)cy.value=String(y);
+    var ay=$('absYear');if(ay)ay.value=String(y);
+    if(!fromAbs){var n=$('absYearNote');if(n)n.hidden=true;}
+  }
+  window.setCalYear=setCalYear;
+  $('absYear').addEventListener('change',function(){
+    var y=parseInt($('absYear').value,10);
+    if(!CALDATA[y])return;
+    YEAR=y;setCalYear(y,true);
+    saveAbs();buildRanges();
+    if(window.otxRebuild)window.otxRebuild();else recalc();
+  });
+  $('calYear').addEventListener('change',function(){
+    var y=parseInt($('calYear').value,10);
+    if(!CALDATA[y])return;
+    YEAR=y;setCalYear(y,true);
+    saveAbs();buildRanges();
+    if(window.otxRebuild)window.otxRebuild();else recalc();
+  });
+  setCalYear(YEAR,true);
+  buildRanges();
+  update();
+  applySec();
+})();</script>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id);};
+  var MONTHS=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+  var NF=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2});
+  function yOf(){return window.absYearNow?window.absYearNow():2026;}
+  function fmt(n){return NF.format(n)+' ₽';}
+  var items=[];
+  try{
+    var s=JSON.parse(localStorage.getItem('salcalc-otx-v1')||'null');
+    if(s&&Array.isArray(s.items))items=s.items.filter(function(r){return r&&r.m>=0&&r.m<=11;});
+  }catch(e){}
+  function saveOtx(){try{localStorage.setItem('salcalc-otx-v1',JSON.stringify({items:items}));}catch(e){}}
+  window.otxItems=function(){
+    return items.filter(function(r){return r.m>=0&&r.m<=11&&isFinite(+r.amount)&&+r.amount>0;})
+      .map(function(r){return {m:r.m,amount:+r.amount};});
+  };
+  function rowInfo(r){
+    if(!(r.m>=0))return {msg:'Выберите месяц выплаты.'};
+    if(!(+r.amount>0))return {msg:'Укажите сумму отпускных.'};
+    return {info:'<b>'+MONTHS[r.m]+' '+yOf()+'</b> — '+fmt(+r.amount)+' до налога, облагается НДФЛ в месяце выплаты'};
+  }
+  function build(){
+    var html='';
+    items.forEach(function(r,i){
+      var st=rowInfo(r);
+      html+='<div class="period'+(st.msg?' warn':'')+'" id="otxP'+i+'" data-i="'+i+'">'
+        +'<div class="f"><label for="otxM'+i+'">Месяц выплаты</label><select id="otxM'+i+'">'
+        +'<option value="-1"'+(r.m<0?' selected':'')+'>— выберите месяц —</option>'
+        +MONTHS.map(function(mm,j){return '<option value="'+j+'"'+(r.m===j?' selected':'')+'>'+mm+' '+yOf()+'</option>';}).join('')
+        +'</select></div>'
+        +'<div class="f"><label for="otxA'+i+'">Сумма отпускных, ₽</label><input type="number" id="otxA'+i+'" step="1000" min="0" placeholder="100 000" inputmode="decimal" value="'+(isFinite(+r.amount)&&+r.amount>0?r.amount:'')+'"></div>'
+        +'<div class="info" id="otxInfo'+i+'">'+(st.info||'')+(st.msg?'<div class="msg">'+st.msg+'</div>':'')+'</div>'
+        +'<button type="button" class="rm" aria-label="Удалить запись '+(i+1)+'" data-otxrm="'+i+'">×</button>'
+        +'</div>';
+    });
+    $('otxList').innerHTML=html;
+    $('otxEmptyNote').hidden=items.length>0;
+    items.forEach(function(r,i){
+      $('otxM'+i).addEventListener('change',onRow);
+      $('otxA'+i).addEventListener('change',onRow);
+      $('otxA'+i).addEventListener('input',onRow);
+    });
+    document.querySelectorAll('[data-otxrm]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        items.splice(+btn.dataset.otxrm,1);saveOtx();build();update();
+      });
+    });
+  }
+  function refreshRows(){
+    for(var i=0;i<items.length;i++){
+      var st=rowInfo(items[i]);
+      $('otxInfo'+i).innerHTML=(st.info||'')+(st.msg?'<div class="msg">'+st.msg+'</div>':'');
+      $('otxP'+i).classList.toggle('warn',!!st.msg);
+    }
+  }
+  function onRow(e){
+    var m=String(e.target.id||'').match(/^otxM(\d+)$/);
+    if(m){
+      items[+m[1]].m=parseInt($('otxM'+m[1]).value,10);
+    }else{
+      m=String(e.target.id||'').match(/^otxA(\d+)$/);if(!m)return;
+      var v=parseFloat($('otxA'+m[1]).value);
+      items[+m[1]].amount=(isFinite(v)&&v>0)?v:0;
+    }
+    saveOtx();refreshRows();update();
+  }
+  function addOtx(){
+    items.push({m:-1,amount:0});
+    saveOtx();build();update();
+  }
+  function update(){
+    if(window.calcRender)window.calcRender();
+  }
+  window.otxRebuild=function(){build();update();};
+  window.otxReset=function(){items.length=0;saveOtx();build();};
+  $('otxAddBtn').addEventListener('click',addOtx);
+  build();
+  update();
+})();</script>
+
+<script>(function(){
+  "use strict";
+  var tabs=[].slice.call(document.querySelectorAll('.tabs [role=tab]'));
+  var panes=tabs.map(function(t){return document.getElementById(t.getAttribute('aria-controls'));});
+  function show(i){
+    tabs.forEach(function(t,j){
+      var sel=j===i;
+      t.setAttribute('aria-selected',sel?'true':'false');
+      t.classList.toggle('active',sel);
+      if(panes[j])panes[j].hidden=!sel;
+    });
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){show(i);});
+    t.addEventListener('keydown',function(e){
+      var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+      if(!d)return;e.preventDefault();
+      var n=(i+d+tabs.length)%tabs.length;tabs[n].focus();show(n);
+    });
+  });
+  show(0);
+})();</script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}
+(function(){
+  var hint=document.getElementById('installHint');if(!hint)return;
+  var deferred=null;
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;hint.hidden=false;hint.textContent='Установить калькулятор на главный экран — нажмите здесь.';hint.style.cursor='pointer';});
+  hint.addEventListener('click',function(){if(deferred){deferred.prompt();deferred=null;}});
+  addEventListener('appinstalled',function(){deferred=null;hint.hidden=true;});
+})();</script>
+</body>
+</html>
