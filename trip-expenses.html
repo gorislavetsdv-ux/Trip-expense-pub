@@ -1154,7 +1154,7 @@
 <dialog class="dlg" id="dlgImpX">
   <div class="dlg-head">Импорт из Excel</div>
   <div class="dlg-body">
-    <label class="muted">Файл .xlsx (вкладки «Участники», «Проживание», «Заселение», «Закупка» — достаточно одной)
+    <label class="muted">Файл .xlsx (вкладки «Участники», «Проживание», «Заселение», «Закупка», «Экипажи», «Участки пути» — достаточно любой одной)
       <input type="file" id="impXFile" accept=".xlsx" style="width:100%">
     </label>
     <label class="muted">Название поездки
@@ -4722,15 +4722,21 @@ storeInit();
 
 <script>
 /* ================= Импорт из Excel (плоские таблицы) =================
-   Файл .xlsx, четыре вкладки: «Участники» (список имён), «Проживание» (название
+   Файл .xlsx, шесть вкладок: «Участники» (список имён), «Проживание» (название
    дома + цена за ночь), «Заселение» (участник, дом, заезд, выезд, комментарий —
    даты вида 2026-12-30 или 30.12.2026; год можно опустить — подставится из даты
    заезда), «Закупка» (раздел, позиция, количество,
-   ответственный, стоимость). Достаточно одной заполненной вкладки. Заголовки
+   ответственный, стоимость), «Экипажи» (машина, состав туда, состав обратно —
+   имена через запятую, сверяются с «Участниками»; составы туда/обратно могут
+   различаться), «Участки пути» (поездка, дата, направление, экипаж, маршрут,
+   топливо, проезд, прочее, платил). Достаточно одной заполненной вкладки.
+   В «Участках пути» «экипаж» сверяется с «Экипажами» — иначе строка пропускается
+   с предупреждением; «Платил» берётся из «Участников», пусто — никому не
+   зачисляется; суммы — платёж целиком за участок, пропуск или «—» — без расхода. Заголовки
    распознаются по ключевым словам; если заголовков нет — колонки по порядку
    (участник, дом, заезд, выезд; раздел, позиция, количество, ответственный,
-   стоимость; если первая колонка —
-   нумерация, всё сдвигается на одну вправо).
+   стоимость — если первая колонка нумерация, сдвиг на одну вправо; в «Экипажах»
+   и «Участках пути» колонки всегда по порядку без сдвига).
    Стоимость — это ВСЯ сумма за позицию целиком (например, «Напиток 5л» —
    сумма за все 5 литров), на количество она не умножается. Когда позицию
    отмечают «в затраты», эта сумма подтягивается в автозапись
@@ -4940,6 +4946,23 @@ function impXHeaderRow(grid, keywords) {
   }
   return null;
 }
+function impXHeaderRow2(grid, keywords, need, have) {
+  // как impXHeaderRow, но заголовок должен быть «сильным»: все поля из need и
+  // хотя бы одно из have — титульная строка с одиночным словом-ключом не пройдёт
+  const kwHit = (low, k) => k.length >= 4 ? low.includes(k) : low === k;
+  for (let i = 0; i < Math.min(grid.length, 5); i++) {
+    const map = {};
+    for (let c = 0; c < grid[i].length; c++) {
+      const low = impXNorm(grid[i][c]);
+      if (!low) continue;
+      for (const [field, kws] of Object.entries(keywords)) {
+        if (map[field] == null && kws.some(k => kwHit(low, k))) map[field] = c;
+      }
+    }
+    if (need.every(f => map[f] != null) && have.some(f => map[f] != null)) return { at: i, map };
+  }
+  return null;
+}
 function impXBestCol(counts, except) {
   let b = -1, bn = -1;
   for (const c of Object.keys(counts)) {
@@ -5067,8 +5090,68 @@ function impXPick(sheets, fileName) {
       stays.push({ person, house, from: fd, to: td, note: cell(row, "note") });
     }
   }
-  if (!uniqP.length && !houses.length && !items.length && !stays.length) return { ok: false, err: "В файле нет ни одной заполненной вкладки «Участники», «Проживание», «Заселение» или «Закупка»" };
-  return { ok: true, participants: uniqP, houses, stays, shop: { secs, items }, warnings, used, fileName };
+  /* --- Экипажи --- */
+  const shC = impXFindSheet(sheets, ["экипаж", "машина", "авто"]);
+  const crews = [];
+  if (shC) {
+    used.c = shC.name;
+    const hdr = impXHeaderRow2(shC.grid, {
+      name: ["машина", "экипаж", "авто", "автомобиль", "название", "тс"],
+      there: ["туда"],
+      back: ["обратно", "обратн"]
+    }, ["name"], ["there", "back"]);
+    const map = hdr ? hdr.map : { name: 0, there: 1, back: 2 };
+    const cell = (row, f) => map[f] != null ? String(row[map[f]] || "").trim() : "";
+    const splitNames = s => { const seenN = new Set(), out = []; for (const raw of String(s || "").split(/[;,\n]+/)) { const t = raw.trim(); if (!t || /^[-\u2013\u2014-]+$/.test(t)) continue; if (!seenN.has(impXNorm(t))) { seenN.add(impXNorm(t)); out.push(t); } } return out; };
+    const from = hdr ? hdr.at + 1 : 0;
+    for (let i = from; i < shC.grid.length; i++) {
+      const row = shC.grid[i];
+      const nm = cell(row, "name");
+      if (!nm) continue;
+      crews.push({ name: nm, there: splitNames(cell(row, "there")), back: splitNames(cell(row, "back")) });
+    }
+  }
+  /* --- Участки пути --- */
+  const shR = impXFindSheet(sheets, ["участк", "пути", "дорога", "поездки"]);
+  const trips = [];
+  if (shR) {
+    used.r = shR.name;
+    const hdr = impXHeaderRow2(shR.grid, {
+      trip: ["поездка", "поход"],
+      date: ["дата"],
+      dir: ["направление"],
+      crew: ["экипаж", "машина", "авто"],
+      route: ["маршрут", "путь", "пункт", "куда", "откуда"],
+      fuel: ["топливо", "бензин", "дизель", "гсм", "соляр"],
+      toll: ["проезд", "платн", "тоннель", "паром", "парков"],
+      other: ["прочее", "прочи", "другое"],
+      payer: ["платил", "оплатил", "плательщик"]
+    }, ["crew"], ["date", "dir", "fuel", "toll", "other"]);
+    const map = hdr ? hdr.map : { trip: 0, date: 1, dir: 2, crew: 3, route: 4, fuel: 5, toll: 6, other: 7, payer: 8 };
+    const cell = (row, f) => map[f] != null ? String(row[map[f]] || "").trim() : "";
+    const dirOf = v => { const s = impXNorm(v); return !s ? null : /обрат|назад|back/.test(s) ? "back" : /туда|there/.test(s) ? "there" : null; };
+    const num0 = v => { const n = impXNum(v); return n == null ? null : Math.max(0, n); };
+    let noTripWarned = false;
+    const from = hdr ? hdr.at + 1 : 0;
+    for (let i = from; i < shR.grid.length; i++) {
+      const row = shR.grid[i];
+      const crewName = cell(row, "crew");
+      const fuel = num0(cell(row, "fuel")), toll = num0(cell(row, "toll")), other = num0(cell(row, "other"));
+      const route = cell(row, "route");
+      if (!crewName && !fuel && !toll && !other && !route) continue;   // пустая строка
+      if (!crewName) { warnings.push("«Участки пути»: строка без экипажа пропущена"); continue; }
+      const dir = dirOf(cell(row, "dir"));
+      const date = impXDate(cell(row, "date"), null);
+      if (!dir && !date) continue;   // посторонняя строка (заголовок, свод) — тихо пропускаем
+      if (!dir) { warnings.push("«Участки пути»: не распознано направление «" + cell(row, "dir") + "» (экипаж «" + crewName + "»)"); continue; }
+      if (!date) { warnings.push("«Участки пути»: не распознана дата (экипаж «" + crewName + "»)"); continue; }
+      let tripName = cell(row, "trip");
+      if (!tripName) { tripName = "Поездка"; if (!noTripWarned) { warnings.push("«Участки пути»: поездка не указана — использовано «Поездка»"); noTripWarned = true; } }
+      trips.push({ trip: tripName, date, dir, crew: crewName, route, fuel, toll, other, payer: cell(row, "payer") || null });
+    }
+  }
+  if (!uniqP.length && !houses.length && !items.length && !stays.length && !crews.length && !trips.length) return { ok: false, err: "В файле нет ни одной заполненной вкладки «Участники», «Проживание», «Заселение», «Закупка», «Экипажи» или «Участки пути»" };
+  return { ok: true, participants: uniqP, houses, stays, shop: { secs, items }, crews, trips, warnings, used, fileName };
 }
 function impMergeInto(nm, prio) {
   const prioFile = prio === "file";
@@ -5078,6 +5161,33 @@ function impMergeInto(nm, prio) {
     if (!state.participants.some(p => impXNorm(p.name) === impXNorm(raw))) state.participants.push({ id: uid(), name: String(raw), coeff: 1, note: "" });
   }
   const byName = n => state.participants.find(p => impXNorm(p.name) === impXNorm(n));
+  for (const cr of d.crews || []) {
+    const mapIds = list => { const out = []; for (const n of list) { const p = byName(n); if (p) { if (!out.includes(p.id)) out.push(p.id); } else warns.push("экипаж «" + cr.name + "»: участник «" + n + "» не найден"); } return out; };
+    const there = mapIds(cr.there || []), back = mapIds(cr.back || []);
+    if (!there.length && !back.length) { warns.push("экипаж «" + cr.name + "»: состав не распознан — пропущен"); continue; }
+    const ex = state.crews.find(x => impXNorm(x.name) === impXNorm(cr.name));
+    if (ex) {
+      if (prioFile) { if (there.length) ex.there = there; if (back.length) ex.back = back; }
+    } else state.crews.push({ id: uid(), name: String(cr.name), there, back });
+  }
+  for (const t of d.trips || []) {
+    const crew = state.crews.find(x => impXNorm(x.name) === impXNorm(t.crew));
+    if (!crew) { warns.push("дорога: экипаж «" + t.crew + "» не найден — строка пропущена"); continue; }
+    let payerId = null;
+    if (t.payer) { const p = byName(t.payer); if (p) payerId = p.id; else warns.push("дорога: участник «" + t.payer + "» не найден — платёж не зачислен никому"); }
+    const ex = state.trips.find(x => x.trip === t.trip && x.date === t.date && x.dir === t.dir && x.crewId === crew.id && impXNorm(x.route || "") === impXNorm(t.route || ""));
+    if (ex) {
+      if (prioFile) {
+        if (t.fuel != null) ex.fuel = t.fuel;
+        if (t.toll != null) ex.toll = t.toll;
+        if (t.other != null) ex.other = t.other;
+        if (t.route) ex.route = t.route;
+        if (payerId != null) ex.payerId = payerId;
+      }
+      continue;
+    }
+    state.trips.push({ id: uid(), trip: t.trip, date: t.date, dir: t.dir, crewId: crew.id, route: t.route || "", fuel: t.fuel || 0, toll: t.toll || 0, other: t.other || 0, payerId });
+  }
   for (const h of d.houses) {
     const hh = state.houses.find(x => impXNorm(x.name) === impXNorm(h.name));
     if (hh) { if (prioFile && h.price != null) hh.price = h.price; }
@@ -5160,6 +5270,8 @@ document.getElementById("impXFile").addEventListener("change", async ev => {
     if (data.houses.length) lines.push("<b>Проживание</b> — вкладка «" + esc(data.used.h) + "»: " + data.houses.length + " — " + data.houses.slice(0, 6).map(h => esc(h.name) + (h.price != null ? " · " + esc(fmt(Math.round(h.price * 100))) : "")).join(", ") + (data.houses.length > 6 ? ", …" : ""));
     if ((data.stays || []).length) lines.push("<b>Заселение</b> — вкладка «" + esc(data.used.st) + "»: " + data.stays.length + " строк (" + esc(data.stays.slice(0, 6).map(s => s.person + " → " + s.house + " " + ddisp(s.from) + "–" + ddisp(s.to)).join(", ")) + (data.stays.length > 6 ? ", …" : "") + ")");
     if (data.shop.items.length) lines.push("<b>Закупка</b> — вкладка «" + esc(data.used.s) + "»: " + data.shop.items.length + " позиций в " + data.shop.secs.length + " разделах, со стоимостью — " + data.shop.items.filter(i => i.price != null).length);
+    if ((data.crews || []).length) lines.push("<b>Экипажи</b> — вкладка «" + esc(data.used.c) + "»: " + data.crews.length + " (" + data.crews.slice(0, 4).map(c => esc(c.name) + " · туда: " + c.there.length + " · обратно: " + c.back.length).join(", ") + (data.crews.length > 4 ? ", …" : "") + ")");
+    if ((data.trips || []).length) lines.push("<b>Участки пути</b> — вкладка «" + esc(data.used.r) + "»: " + data.trips.length + " записей, с суммами — " + data.trips.filter(t => (t.fuel || 0) + (t.toll || 0) + (t.other || 0) > 0).length);
     if (data.warnings.length) lines.push("<span class=\"warn-mini\">⚠</span> " + esc(data.warnings.slice(0, 3).join("; ")) + (data.warnings.length > 3 ? " …" : ""));
     info.innerHTML = lines.join("<br>");
     info.style.display = "";
