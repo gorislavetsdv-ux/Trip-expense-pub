@@ -4697,6 +4697,15 @@ storeInit();
     document.head.appendChild(link);
   } catch (e) {}
 })();
+(function installSW() {
+  try {
+    if (window.__TRIP_RO__) return;
+    if (!("serviceWorker" in navigator) || (location.protocol !== "https:" && location.hostname !== "localhost")) return;
+    addEventListener("load", function () {
+      navigator.serviceWorker.register("./trip-expenses-sw.js").catch(function () {});
+    });
+  } catch (e) {}
+})();
 </script>
 
 <script>
