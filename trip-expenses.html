@@ -1233,7 +1233,7 @@
 const SNAPSHOT_SRC = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
 const KEY = "trip-expenses-v1";
 let state = load();
-const ui = { tab: "bal", shopFold: (() => { try { return new Set(JSON.parse(localStorage.getItem("trip-expenses-shop-fold-v1") || "[]")); } catch (e) { return new Set(); } })() };
+const ui = { tab: "bal", shopFold: (() => { try { return new Set(JSON.parse(localStorage.getItem("trip-expenses-shop-fold-v1") || "[]")); } catch (e) { return new Set(); } })(), cashier: (() => { try { return localStorage.getItem("trip-expenses-cashier-v1") || ""; } catch (e) { return ""; } })() };
 
 /* Снапшот (режим просмотра): глобальный замок. Все кнопки, селекты и чекбоксы вне
    вкладок отключаются, текстовые поля становятся readonly — редактировать нечего.
@@ -1734,7 +1734,8 @@ function computeBalances() {
         if (a <= 0) return;
       }
     }
-    r.byType.housing += isPayer ? a : -a;
+    // Излишек передачи, не поместившийся в долги/переплаты по типам, в счёт
+    // жилья не записываем: «Осталось внести» отражает только жильё.
   };
   for (const tr of state.transfers) {
     if (res[tr.from]) allocSide(res[tr.from], k(tr.amount), true, tr.kind);
@@ -1858,7 +1859,7 @@ const SETTLE_TYPES = [
   { key: "road", title: "Дорога" },
   { key: "common", title: "Общие расходы" }
 ];
-function typeSettle(res) {
+function typeSettle(res, cashierId) {
   const out = [];
   for (const t of SETTLE_TYPES) {
     const debt = [], cred = [];
@@ -1869,6 +1870,16 @@ function typeSettle(res) {
     }
     debt.sort((a, b) => b.v - a.v); cred.sort((a, b) => b.v - a.v);
     const moves = [];
+    if (t.key === "common" && cashierId && res[cashierId]) {
+      // Режим «через кассира»: все должники переводят кассиру свою долю за общие
+      // расходы, а кассир выплачивает переплату тем, кто понёс затраты.
+      // Кассир сам себе не переводит: его дефицит закрывается кассой, его переплата
+      // остаётся возмещением ему же. Итог балансов не меняется.
+      for (const d of debt) if (d.id !== cashierId) moves.push({ from: d.id, to: cashierId, v: d.v });
+      for (const c of cred) if (c.id !== cashierId) moves.push({ from: cashierId, to: c.id, v: c.v });
+      out.push({ key: t.key, title: t.title, moves, rest: [] });
+      continue;
+    }
     let i = 0, j = 0;
     while (i < debt.length && j < cred.length) {
       const x = Math.min(debt[i].v, cred[j].v);
@@ -3422,14 +3433,20 @@ function renderSummary() {
     </tbody></table>`;
 
   // Кто кому должен (жадное сведение)
-  const sections = typeSettle(res);
+  const sections = typeSettle(res, ui.cashier);
   const movesTotal = sections.reduce((a, s) => a + s.moves.length + s.rest.length, 0);
   const settledSum = sections.reduce((a, s) => a + s.moves.reduce((x, m) => x + m.v, 0) + s.rest.reduce((x, m) => x + m.v, 0), 0);
   const warn = document.getElementById("settleWarn");
   warn.innerHTML = roadNoPayer > 0
     ? `<div class="warn-box">Не распределено ${fmt(roadNoPayer)} расходов по дороге: у участков без плательщика доли вычтены, но никому не зачислены. Укажите, кто платил, — тогда долги перераспределятся.</div>`
     : (settledSum > 0 ? "" : "");
+  const cashierOptions = () => `<option value="">— нет, напрямую между участниками —</option>` +
+    state.participants.map(p => `<option value="${esc(p.id)}"${p.id === ui.cashier ? " selected" : ""}>${esc(p.name)}</option>`).join("");
   const moveHtml = sections.map(s => {
+    const cashierRow = s.key === "common" ? `<div class="row" style="gap:8px;align-items:center;margin:4px 0 8px">
+        <span class="muted" style="white-space:nowrap">Через кассира:</span>
+        <select id="cashierSel" style="flex:1;min-width:180px">${cashierOptions()}</select>
+      </div>` : "";
     const body =
       (s.moves.length
         ? s.moves.map(m => `<div class="transfer"><span>${esc(pname(m.from))} → ${esc(pname(m.to))}</span><span class="row" style="gap:6px"><b>${fmt(m.v)}</b><button class="small ghost" data-settle="${m.from}|${m.to}|${m.v}|${s.key}">Отметил</button></span></div>`).join("")
@@ -3439,6 +3456,7 @@ function renderSummary() {
           s.rest.map(m => `<div class="transfer"><span>Касса → ${esc(pname(m.to))}</span><span class="row" style="gap:6px"><b>${fmt(m.v)}</b><button class="small ghost" data-payout="${m.to}|${m.v}|${s.key}">Отметил</button></span></div>`).join("")
         : "");
     return `<div class="muted" style="margin:12px 0 2px;font-weight:600">${s.title}</div>` +
+      cashierRow +
       (body || `<div class="empty" style="padding:2px 0">долгов нет</div>`);
   }).join("");
   document.getElementById("settleList").innerHTML = movesTotal
@@ -3540,14 +3558,23 @@ document.getElementById("settleList").addEventListener("click", ev => {
     render(); toast("Передача отмечена — балансы обновлены");
   }
 });
+/* Выбор кассира для сведения общих расходов */
+document.getElementById("settleList").addEventListener("change", ev => {
+  if (ev.target && ev.target.id === "cashierSel") {
+    ui.cashier = ev.target.value;
+    try { localStorage.setItem("trip-expenses-cashier-v1", ui.cashier); } catch (e) {}
+    render();
+  }
+});
+
 document.getElementById("transfersList").addEventListener("click", ev => {
   const del = ev.target.closest("[data-tdel]");
-  if (del && confirm("Убрать отметку о передаче? Баланс вернётся к прежнему.")) {
+  if (del) {
     state.transfers = state.transfers.filter(t => t.id !== del.dataset.tdel);
     render(); toast("Отметка убрана");
   }
   const pdel = ev.target.closest("[data-pdel]");
-  if (pdel && confirm("Убрать отметку о возврате из кассы? Баланс вернётся к прежнему.")) {
+  if (pdel) {
     state.payouts = state.payouts.filter(p => p.id !== pdel.dataset.pdel);
     render(); toast("Отметка убрана");
   }
