@@ -708,11 +708,11 @@
     background: var(--ta-img-punk-bg-wall, none) center / cover no-repeat;
   }
   body.t-punk::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background: var(--ta-img-punk-f-blackflag, none) no-repeat, var(--ta-img-punk-f-ignition, none) no-repeat, var(--ta-img-punk-f-bigblack, none) no-repeat, var(--ta-img-punk-strip, none) no-repeat;
-    background-size: 247px 331px, 264px 217px, 213px 215px, 527px 158px;
-    background-position: -15px -10px, right -10px top -8px, right -5px bottom -5px, -30px bottom -4px;
+    background: var(--ta-img-punk-f-ignition, none) no-repeat, var(--ta-img-punk-f-bigblack, none) no-repeat, var(--ta-img-punk-strip, none) no-repeat;
+    background-size: 264px 217px, 213px 215px, 527px 158px;
+    background-position: calc(100% + 10px) -8px, calc(100% + 5px) calc(100% + 5px), -30px calc(100% + 4px);
   }
-  @media (max-width: 900px) { body.t-punk::after { background-size: 150px 201px, 170px 140px, 140px 141px, 320px 96px; background-position: -40px -20px, right -25px top -15px, right -15px bottom -10px, -40px bottom -6px; } }
+  @media (max-width: 900px) { body.t-punk::after { background-size: 170px 140px, 140px 141px, 320px 96px; background-position: calc(100% + 25px) -15px, calc(100% + 15px) calc(100% + 10px), -40px calc(100% + 6px); } }
 
   body.t-rockabilly::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2256%22%20fill%3D%22%232a2020%22%2F%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.10%22%20stroke-width%3D%221.4%22%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2251%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2246%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2241%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2236%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2231%22%2F%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M20%2C28%20A54%2C54%200%200%201%20100%2C28%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.14%22%20stroke-width%3D%226%22%2F%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2219%22%20fill%3D%22%23c1121f%22%2F%3E%0A%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%223%22%20fill%3D%22%232a2020%22%2F%3E%0A%3C%2Fsvg%3E"),
@@ -4669,14 +4669,26 @@ storeInit();
       const cv = document.createElement("canvas");
       cv.width = size; cv.height = size;
       const ctx = cv.getContext("2d");
-      ctx.fillStyle = "#4f6ef7";
+      ctx.fillStyle = "#ffffff";
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(0, 0, size, size, size / 5); else ctx.rect(0, 0, size, size);
       ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold " + Math.round(size * 0.52) + "px sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("₽", size / 2, size / 2 + size * 0.02);
+      /* рука «коза» (rock on) — контур по Lucide hand-metal, ISC */
+      const paths = [
+        "M18 12.5V10a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1.4",
+        "M14 11V9a2 2 0 1 0-4 0v2",
+        "M10 10.5V5a2 2 0 1 0-4 0v9",
+        "m7 15-1.76-1.76a2 2 0 0 0-2.83 2.82l3.6 3.6C7.5 21.14 9.2 22 12 22h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v5"
+      ];
+      const k = size * 0.62 / 24;
+      ctx.save();
+      ctx.translate(size / 2 - 12 * k, size / 2 - 12 * k);
+      ctx.scale(k, k);
+      ctx.strokeStyle = "#141414";
+      ctx.lineWidth = 2;
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      paths.forEach(function (d) { ctx.stroke(new Path2D(d)); });
+      ctx.restore();
       return cv.toDataURL("image/png");
     };
     const man = {
