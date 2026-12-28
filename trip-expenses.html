@@ -4541,7 +4541,7 @@ async function supaConnect() {
   const url = (document.getElementById("supaUrl").value || "").trim().replace(/\/+$/, "");
   const key = (document.getElementById("supaKey").value || "").trim();
   const id = (document.getElementById("supaId").value || "").trim().replace(/\s+/g, "-");
-  if (!/^https:\/\/.+/.test(url) || !key || !id) { toast("Нужны адрес проекта, ключ и код поездки"); return; }
+  if (!/^https?:\/\/.+/.test(url) || !key || !id) { toast("Нужны адрес проекта, ключ и код поездки"); return; }
   const prev = supaEnabled() ? supaCfg : null;
   const uEl = document.getElementById("supaUser"), pEl = document.getElementById("supaPass");
   const typed = ((uEl && uEl.value) || "").trim().toLowerCase();
