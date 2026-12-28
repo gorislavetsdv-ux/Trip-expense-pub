@@ -70,3 +70,5 @@ docs/supabase-setup.sql       подготовка базы Supabase
 атрибуция в комментарии к CSS). Арты фан-тем (World of Warcraft, My Little Pony,
 Winx Club, War Thunder) — только для личного использования: при публичной
 выкладке репозитория эти ассеты нужно удалить из базы и не распространять.
+
+TEST PULL
