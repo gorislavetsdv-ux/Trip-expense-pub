@@ -1145,7 +1145,10 @@
       <input type="text" id="arcCat" style="width:100%" list="arcCatList" placeholder="Например: Путешествие">
       <datalist id="arcCatList"></datalist>
     </label>
-    <div class="row" style="justify-content:flex-end"><button id="btnArcSave">Сохранить текущую поездку в архив</button></div>
+    <div class="row" style="justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap">
+      <label class="muted" style="display:flex;align-items:center;gap:6px;white-space:nowrap" title="После сохранения в архив текущая поездка станет пустой (как «новая поездка»), данные уедут на сервер при следующей синхронизации"><input type="checkbox" id="arcClear"> и очистить текущую поездку</label>
+      <button id="btnArcSave">Сохранить текущую поездку в архив</button>
+    </div>
     <div id="arcList"></div>
   </div>
   <div class="dlg-foot">
@@ -3186,7 +3189,7 @@ function loadArchive(id) {
 }
 // Запись в архив: если передана существующая запись (exist) — обновляем её под тем же id
 // (чтобы тумбстоуны и синхронизация/бэкап не порождали дублей), иначе создаём новую
-function archiveWrite(nm, cat, B, id, exist) {
+function archiveWrite(nm, cat, B, id, exist, clear) {
   let entry;
   if (exist) {
     exist.savedAt = new Date().toISOString().slice(0, 10);
@@ -3213,15 +3216,21 @@ function archiveWrite(nm, cat, B, id, exist) {
       return;
     }
   } else storeQueue();
+  if (clear) {   // копия уже записана в ARCH.records — текущую поездку можно обнулять
+    state = normalize({ shop: { secs: [], items: [] } });   // как «новая поездка», без демо-закупки
+    journalNote = "Поездка перенесена в архив: «" + entry.name + "»";
+    ui.editing = null;
+  }
   renderArchiveList();
   save();
   supaQueue();   // запись архива доезжает до сервера, даже если стейт поездки не менялся
   render();
-  toast(exist ? "Архив обновлён: «" + entry.name + "»" : "Поездка сохранена в архив");
+  toast((exist ? "Архив обновлён: «" + entry.name + "»" : "Поездка сохранена в архив") + (clear ? " — текущая поездка очищена" : ""));
 }
 let arcDupPending = null;   // отложенное сохранение на время диалога «уже есть в архиве»
-function archiveSaveTo(name, catArg) {
+function archiveSaveTo(name, catArg, clear) {
   if (window.__TRIP_RO__) { toast("В снапшоте (режим просмотра) в архив сохранить нельзя"); return; }
+  clear = !!clear;
   const nm = (name || (state.meta && state.meta.name) || "").trim();
   if (!nm) { toast("Задайте название поездки"); return; }
   state.meta = state.meta || {};
@@ -3232,19 +3241,19 @@ function archiveSaveTo(name, catArg) {
   const eq = (t) => (e) => (e.name || "").trim().toLowerCase() === t.toLowerCase();
   const exist = ARCH.list.find(eq(nm)) || ARCH.list.find(eq(nm + " (дубликат)"));
   if (exist) {
-    arcDupPending = { name: nm, cat, B, exist };
+    arcDupPending = { name: nm, cat, B, exist, clear };
     document.getElementById("arcDupMsg").innerHTML = "Поездка <b>" + esc(exist.name) + "</b> уже есть в архиве" + (exist.savedAt ? " (сохранена " + esc(exist.savedAt) + ")" : "") + ". Что сделать?";
     document.getElementById("dlgArcDup").showModal();
     return;
   }
-  archiveWrite(nm, cat, B, uid(), null);
+  archiveWrite(nm, cat, B, uid(), null, clear);
 }
 /* Диалог дубликата архива: не сохранять / перезаписать / новой записью с пометкой «дубликат» */
 document.getElementById("btnArcDupCancel").addEventListener("click", () => { arcDupPending = null; document.getElementById("dlgArcDup").close(); });
 document.getElementById("btnArcDupOver").addEventListener("click", () => {
   const p = arcDupPending; arcDupPending = null;
   document.getElementById("dlgArcDup").close();
-  if (p) archiveWrite(p.name, p.cat, p.B, p.exist.id, p.exist);
+  if (p) archiveWrite(p.name, p.cat, p.B, p.exist.id, p.exist, p.clear);
 });
 document.getElementById("btnArcDupNew").addEventListener("click", () => {
   const p = arcDupPending; arcDupPending = null;
@@ -3254,7 +3263,7 @@ document.getElementById("btnArcDupNew").addEventListener("click", () => {
   let n = 2;
   const taken = (t) => ARCH.list.some(e => (e.name || "").trim().toLowerCase() === t.toLowerCase());
   while (taken(nm2)) { nm2 = p.name + " (дубликат " + n + ")"; n++; }   // «дубликат», «дубликат 2», …
-  archiveWrite(nm2, p.cat, p.B, uid(), null);
+  archiveWrite(nm2, p.cat, p.B, uid(), null, p.clear);
 });
 document.getElementById("dlgArcDup").addEventListener("cancel", () => { arcDupPending = null; });   // Esc = «не сохранять»
 function archiveLoad(id) {
@@ -3827,12 +3836,16 @@ document.getElementById("themeMenu").addEventListener("click", e => {
 document.getElementById("btnArchive").addEventListener("click", () => {
   document.getElementById("arcName").value = (state.meta && state.meta.name) || "";
   document.getElementById("arcCat").value = "";
+  document.getElementById("arcClear").checked = false;
   renderArchiveList();
   document.getElementById("dlgArchive").showModal();
 });
 document.getElementById("arcClose").onclick = () => document.getElementById("dlgArchive").close();
 document.getElementById("btnArcSave").addEventListener("click", () => {
-  archiveSaveTo(document.getElementById("arcName").value, document.getElementById("arcCat").value);
+  const doClear = document.getElementById("arcClear").checked;
+  if (doClear && !confirm("Сохранить поездку в архив и очистить текущую? Текущие данные будут стёрты (копия останется в архиве).")) return;
+  archiveSaveTo(document.getElementById("arcName").value, document.getElementById("arcCat").value, doClear);
+  document.getElementById("arcClear").checked = false;
   document.getElementById("dlgArchive").close();
 });
 document.getElementById("arcList").addEventListener("click", ev => {
