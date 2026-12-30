@@ -64,6 +64,7 @@
 ```
 trip-expenses.html        приложение (одна страница)
 trip-expenses-sw.js       service worker
+trip-icon-180.png         иконка для «Добавить на главный экран» (iOS)
 docs/trip-expenses-guide.md   подробная инструкция пользователя
 docs/supabase-setup.sql       подготовка базы Supabase
 ```
