@@ -807,6 +807,47 @@
 .rem-list-item .when { font-weight:700; white-space:nowrap; }
 .rem-list-item .rname { flex:1; min-width:0; overflow-wrap:anywhere; }
 
+/* ---------- Сайдбар вкладок (десктоп) ---------- */
+@media (min-width: 901px) {
+  .wrap { max-width: 1280px; }
+  .layout { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px; }
+  .layout .tabs {
+    position: sticky; top: 14px; z-index: 20;
+    flex: 0 0 205px; width: 205px;
+    display: flex; flex-direction: column; gap: 6px;
+    overflow: visible; margin: 0; padding: 10px;
+    background: var(--card); border-radius: 14px;
+  }
+  .layout .tabs button { width: 100%; text-align: left; padding: 10px 13px; font-size: 13.5px; min-height: 38px; }
+  .layout > div:not(.tabs) { flex: 1; min-width: 0; }
+}
+
+
+/* Мобильный drawer: лента вкладок превращается в выезжающую панель */
+#navOverlay { display: none; position: fixed; inset: 0; z-index: 55; background: rgba(10,10,15,.45); opacity: 0; pointer-events: none; transition: opacity .25s; }
+#navOverlay.open { opacity: 1; pointer-events: auto; }
+.burger { display: none; flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--card); padding: 0; flex-direction: column; gap: 4px; align-items: center; justify-content: center; }
+.burger span { display: block; width: 18px; height: 2px; border-radius: 2px; background: var(--ink); transition: transform .22s, opacity .22s; }
+.burger.on span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.burger.on span:nth-child(2) { opacity: 0; }
+.burger.on span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+.nav-close { display: none; align-self: flex-end; width: 34px; height: 34px; border-radius: 10px; background: transparent; color: var(--ink); font-size: 17px; line-height: 1; padding: 0; }
+@media (max-width: 900px) {
+  .burger { display: inline-flex; }
+  .tabs {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 250px; max-width: 78vw;
+    z-index: 60; margin: 0; padding: 14px 10px 16px;
+    transform: translateX(-115%); transition: transform .25s ease;
+    flex-direction: column; gap: 6px; overflow-y: auto; overscroll-behavior: contain;
+    background: var(--card); border-radius: 0 14px 14px 0;
+    box-shadow: 0 0 40px rgba(0,0,0,.35);
+  }
+  .tabs.open { transform: none; }
+  .tabs button { width: 100%; text-align: left; padding: 11px 13px; font-size: 13.5px; min-height: 40px; }
+  .nav-close { display: flex; align-items: center; justify-content: center; }
+  #navOverlay { display: block; }
+}
+
 /* ---------- Мессенджер ---------- */
 .msg-list { display:flex; flex-direction:column; gap:8px; max-height:58vh; overflow-y:auto; padding-right:2px; }
 .msg-item { max-width:78%; align-self:flex-start; background:var(--soft); border-radius:12px; padding:8px 12px; }
@@ -832,6 +873,7 @@
     <div><span class="bw-name">War Thunder</span><span class="bw-sub">ground forces · air forces · fleet</span></div>
   </div>
   <header class="app">
+    <button class="burger" id="navBurger" aria-label="Меню вкладок" title="Меню вкладок"><span></span><span></span><span></span></button>
     <div>
       <h1 data-t="Учёт затрат на выезд">Учёт затрат на выезд</h1>
       <div class="sub">Проживание, общий котёл и дорога — в одном месте</div>
@@ -897,7 +939,11 @@
     </div>
   </header>
 
+  <div id="navOverlay" aria-hidden="true"></div>
+
+  <div class="layout">
   <div class="tabs">
+    <button class="nav-close" id="navClose" aria-label="Закрыть меню">✕</button>
     <button data-tab="bal" class="on">Сводка</button>
     <button data-tab="stay">Проживание</button>
     <button data-tab="shop">Закупка</button>
@@ -1143,6 +1189,7 @@
       <button class="ghost small" id="msgSend">Отправить</button>
     </div>
   </div></div>
+</div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -6052,5 +6099,40 @@ function helpDocDownload() {
 })();
 </script>
 
+<script>
+/* ---------- Выезжающее меню вкладок (мобильные) ---------- */
+(function () {
+  const tabs = document.querySelector(".tabs");
+  const ov = document.getElementById("navOverlay");
+  const btn = document.getElementById("navBurger");
+  const closeBtn = document.getElementById("navClose");
+  if (!tabs || !ov || !btn || !closeBtn) { window.__navMissing = true; return; }
+  window.__navReady = true;
+  const isMobile = () => window.matchMedia("(max-width: 900px)").matches;
+  function close() {
+    tabs.classList.remove("open");
+    ov.classList.remove("open");
+    btn.classList.remove("on");
+  }
+  function open() {
+    tabs.classList.add("open");
+    ov.classList.add("open");
+    btn.classList.add("on");
+  }
+  btn.addEventListener("click", () => {
+    if (!isMobile()) return;
+    tabs.classList.contains("open") ? close() : open();
+  });
+  closeBtn.addEventListener("click", close);
+  ov.addEventListener("click", close);
+  // выбор вкладки закрывает меню (не реагируем на саму кнопку закрытия)
+  document.addEventListener("click", ev => {
+    const b = ev.target.closest(".tabs button");
+    if (b && !b.id) close();
+  }, true);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  window.addEventListener("resize", () => { if (!isMobile()) close(); });
+})();
+</script>
 </body>
 </html>
