@@ -6133,6 +6133,38 @@ function helpDocDownload() {
   document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
   window.addEventListener("resize", () => { if (!isMobile()) close(); });
 })();
+
+</script>
+
+<script>
+/* ---------- Выпадающие меню: не выходить за края экрана ---------- */
+(function () {
+  function clampMenus() {
+    document.querySelectorAll(".dd.open .dd-menu").forEach(function (m) {
+      m.style.transform = "";
+      m.style.maxHeight = "";
+      m.style.overflowY = "";
+      const r = m.getBoundingClientRect();
+      if (!r.width) return;
+      let dx = 0, dy = 0;
+      if (r.left < 8) dx = 8 - r.left;
+      else if (r.right > window.innerWidth - 8) dx = window.innerWidth - 8 - r.right;
+      if (r.bottom > window.innerHeight - 8) {
+        const avail = window.innerHeight - 8 - Math.max(r.top, 8);
+        if (r.height > avail) {
+          m.style.maxHeight = Math.max(200, avail) + "px";
+          m.style.overflowY = "auto";
+        } else {
+          dy = window.innerHeight - 8 - r.bottom;
+        }
+      }
+      if (dx || dy) m.style.transform = "translateX(" + Math.round(dx) + "px) translateY(" + Math.round(dy) + "px)";
+    });
+  }
+  document.addEventListener("click", function () { requestAnimationFrame(clampMenus); }, true);
+  window.addEventListener("resize", clampMenus);
+  window.addEventListener("scroll", clampMenus, { passive: true });
+})();
 </script>
 </body>
 </html>
