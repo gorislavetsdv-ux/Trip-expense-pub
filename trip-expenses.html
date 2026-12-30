@@ -794,6 +794,19 @@
   #tab-shop .shop-newsec { margin-top: 4px; }
   #tab-shop .note { margin-top: 6px; }
 
+/* ---------- Напоминание (макет) ---------- */
+.rem-row { display:flex; align-items:center; gap:8px; padding:3px 2px; }
+.rem-row .sh-lab { white-space:nowrap; }
+.rem-row .rname { flex:1; min-width:0; overflow-wrap:anywhere; }
+.rem-bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+.rem-bar input[type="datetime-local"] { min-width:190px; }
+.rem-sec-h { margin-top:10px; font-weight:700; }
+.rem-sec-h:first-child { margin-top:4px; }
+.rem-list-item { display:flex; align-items:center; gap:8px; padding:7px 10px; border:1px solid var(--border); border-radius:10px; margin-top:6px; background:var(--soft); }
+.rem-list-item.fired { opacity:.55; }
+.rem-list-item .when { font-weight:700; white-space:nowrap; }
+.rem-list-item .rname { flex:1; min-width:0; overflow-wrap:anywhere; }
+
 /* ---------- Мессенджер ---------- */
 .msg-list { display:flex; flex-direction:column; gap:8px; max-height:58vh; overflow-y:auto; padding-right:2px; }
 .msg-item { max-width:78%; align-self:flex-start; background:var(--soft); border-radius:12px; padding:8px 12px; }
@@ -891,6 +904,7 @@
     <button data-tab="spend">Общие расходы</button>
     <button data-tab="road">Автопоездки</button>
     <button data-tab="people">Участники</button>
+    <button data-tab="remind">Напоминание</button>
     <button data-tab="stats">Аналитика</button>
     <button data-tab="hist">История</button>
     <button data-tab="msg">Мессенджер</button>
@@ -1055,6 +1069,22 @@
       </div>
       <div id="peopleTable"></div>
       <div class="note">Коэффициент — произвольный вес (как «коэф. угара» в ваших таблицах: 2, 3, 5, 8…). Доля общих расходов = сумма × вес ÷ сумма весов всех; 0 — не участвует. В дороге и проживании участвуют по факту — через состав экипажа и заселение.</div>
+    </div>
+  </div>
+
+  <!-- ================= НАПОМИНАНИЕ (макет) ================= -->
+  <div id="tab-remind" style="display:none">
+    <div class="card">
+      <h2>Напоминание <span class="badge" id="remCount">0</span></h2>
+      <div class="note">Пункты из «Закупки». Отметь галочкой «в напоминание», выбери дату и время — напоминание уйдёт сообщением в чат поездки в указанный момент.</div>
+      <div id="remPickBox"></div>
+      <div class="rem-bar">
+        <span class="muted">Когда напомнить:</span>
+        <input type="datetime-local" id="remWhen">
+        <button class="ghost small" id="remSet">Поставить напоминание</button>
+      </div>
+      <div id="remList"></div>
+      <div class="note" id="remModeNote"></div>
     </div>
   </div>
 
@@ -1822,7 +1852,7 @@ function render() {
   const tn = document.getElementById("tripName");
   if (tn && document.activeElement !== tn) tn.value = (state.meta && state.meta.name) || "";
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === ui.tab));
-  ["bal", "stay", "spend", "road", "people", "stats", "shop", "hist", "msg"].forEach(t => {
+  ["bal", "stay", "spend", "road", "people", "remind", "stats", "shop", "hist", "msg"].forEach(t => {
     document.getElementById("tab-" + t).style.display = t === ui.tab ? "" : "none";
   });
   fillPersonSelects();
@@ -3739,6 +3769,7 @@ document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click
   ui.tab = b.dataset.tab;
   render();
   if (ui.tab === "msg") msgOnShow();
+  if (ui.tab === "remind" && typeof window.renderReminders === "function") window.renderReminders();
   const strip = document.querySelector(".tabs");
   const on = document.querySelector(".tabs button.on");
   if (strip && on) {
@@ -5810,5 +5841,216 @@ function helpDocDownload() {
   if (b) b.addEventListener("click", helpDocDownload);
 });
 </script>
+<script>
+/* ---------- Напоминание: пункты закупки -> напоминания (сервер/локально) ---------- */
+(function () {
+  const REM_KEY = "trip-expenses-remind-v1";        // локальные напоминания (офлайн)
+  const REM_CACHE = "trip-expenses-remind-cache-v1"; // кеш серверного списка
+  const REM_TABLE = "trip_reminders";
+  const picked = {};
+  let remServer = [];
+
+  function remSupa() { return supaEnabled() && !window.__TRIP_RO__; }
+  function remApi() { return supaCfg.url.replace(/\/+$/, "") + "/rest/v1/" + REM_TABLE; }
+  function remParse(key) { try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) { return []; } }
+  function remStoreSave(key, list) { try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {} }
+  function remLoad() { return remSupa() ? remParse(REM_CACHE) : remParse(REM_KEY); }
+  function remSave(list) { if (!remSupa()) remStoreSave(REM_KEY, list); }
+  function remShopItems() { return (state.shop && state.shop.items) || []; }
+  function remShopSecs() { return (state.shop && state.shop.secs) || []; }
+  function remActive(itemId) { return remLoad().find(r => r.item === (itemId) && !r.fired) || null; }
+  function remFmtWhen(iso) {
+    const d = new Date(iso);
+    return isNaN(d) ? "?" : d.toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
+  }
+  function remGroups() {
+    const items = remShopItems(), secs = remShopSecs();
+    const known = new Set(secs);
+    const groups = secs.map(sec => ({ name: sec, list: items.filter(i => i.sec === sec) })).filter(g => g.list.length);
+    const orphans = items.filter(i => !known.has(i.sec));
+    if (orphans.length) groups.push({ name: "(без раздела)", list: orphans });
+    return groups;
+  }
+  function remModeNote() {
+    const el = document.getElementById("remModeNote");
+    if (el) el.textContent = remSupa()
+      ? "Напоминания хранятся на сервере поездки и видны всем участникам. В назначенный момент планировщик на VPS опубликует сообщение в чате поездки."
+      : "Синхронизация выключена — напоминание живёт только в этом браузере и сработает, пока приложение открыто. Включите «Онлайн», чтобы напоминания приходили в чат всем участникам.";
+  }
+  async function remRefresh() {
+    remModeNote();
+    if (!remSupa()) { renderReminders(); return; }
+    try {
+      const r = await fetch(remApi() + "?trip_id=eq." + encodeURIComponent(supaCfg.id) + "&select=id,trip_id,item_id,name,qty,when_ts,author,fired,created_at", { headers: supaAuthHeaders() });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      remServer = await r.json();
+      remStoreSave(REM_CACHE, remServer);
+    } catch (e) {
+      if (!remServerLoaded) toast("Напоминания: не удалось загрузить с сервера (" + (e.message || "сеть") + ")");
+    }
+    remServerLoaded = true;
+    renderReminders();
+  }
+  function renderReminders() {
+    const box = document.getElementById("remPickBox");
+    const list = document.getElementById("remList");
+    const cnt = document.getElementById("remCount");
+    if (!box) return;
+    const ro = !!window.__TRIP_RO__;
+    remModeNote();
+    const groups = remGroups();
+    const all = remLoad();
+    let html = "";
+    if (!groups.length) {
+      html = '<div class="note" style="text-align:center;margin-top:16px">В закупке пока нет позиций — добавь их на вкладке «Закупка».</div>';
+    } else {
+      html = groups.map(g =>
+        '<div class="rem-sec-h">' + esc(g.name) + '</div>' +
+        g.list.map(it => {
+          const act = all.find(r => r.item === it.id && !r.fired);
+          const on = act || picked[it.id];
+          return '<div class="rem-row">' +
+            '<label class="sh-lab" title="Поставить напоминание на эту позицию"><input type="checkbox" data-remitem="' + esc(it.id) + '"' + (on ? " checked" : "") + (ro ? " disabled" : "") + '><span>в напоминание</span></label>' +
+            '<span class="rname">' + esc(it.name) + (it.qty ? ' <span class="muted">· ' + esc(it.qty) + '</span>' : "") + (it.done ? ' <span class="muted">(куплено)</span>' : "") + '</span>' +
+            (act ? '<span class="muted">⏰ ' + remFmtWhen(act.when_ts) + '</span>' : "") +
+            '</div>';
+        }).join("")
+      ).join("");
+    }
+    box.innerHTML = html;
+    const act = all.filter(r => !r.fired);
+    const done = all.filter(r => r.fired);
+    if (cnt) cnt.textContent = String(act.length);
+    let lh = "";
+    if (act.length || done.length) {
+      const row = r =>
+        '<div class="rem-list-item' + (r.fired ? " fired" : "") + '"><span class="when">' + (r.fired ? "✓ " : "⏰ ") + remFmtWhen(r.when_ts) + '</span><span class="rname">' + esc(r.name) + (r.qty ? " ×" + esc(r.qty) : "") + '</span><button class="ghost small" data-remdel="' + esc(r.id) + '" title="Убрать из списка"' + (ro ? " disabled" : "") + '>✕</button></div>';
+      lh = act.map(row).join("") + done.map(row).join("");
+    } else {
+      lh = '<div class="note" style="text-align:center;margin-top:12px">Активных напоминаний нет.</div>';
+    }
+    list.innerHTML = lh;
+  }
+  document.getElementById("tab-remind").addEventListener("change", ev => {
+    if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра — напоминания не меняются"); return; }
+    const cb = ev.target.closest("[data-remitem]");
+    if (!cb) return;
+    const id = cb.dataset.remitem;
+    if (cb.checked) {
+      picked[id] = true;
+    } else {
+      delete picked[id];
+      if (remSupa()) {
+        fetch(remApi() + "?trip_id=eq." + encodeURIComponent(supaCfg.id) + "&item_id=eq." + encodeURIComponent(id) + "&fired=eq.false", { method: "DELETE", headers: supaAuthHeaders() })
+          .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return remRefresh(); })
+          .catch(() => toast("Не удалось снять напоминание"));
+      } else {
+        remSave(remLoad().filter(r => r.item !== id || r.fired));
+        renderReminders();
+      }
+    }
+  });
+  document.getElementById("remSet").addEventListener("click", async () => {
+    if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра"); return; }
+    const ids = Object.keys(picked);
+    if (!ids.length) { toast("Отметь пункты закупки галочкой «в напоминание»"); return; }
+    const whenStr = document.getElementById("remWhen").value;
+    if (!whenStr) { toast("Выбери дату и время напоминания"); return; }
+    const whenTs = new Date(whenStr);
+    if (isNaN(whenTs)) { toast("Не понял дату и время"); return; }
+    const items = remShopItems();
+    if (remSupa()) {
+      const payload = [];
+      let skip = 0;
+      ids.forEach(id => {
+        if (remLoad().some(r => r.item === id && !r.fired)) { skip++; return; }
+        const it = items.find(i => i.id === id);
+        payload.push({
+          id: "rem_" + uid() + "-" + Date.now().toString(36),
+          trip_id: supaCfg.id,
+          item_id: id,
+          name: it ? (it.name || id) : id,
+          qty: it ? (it.qty || "") : "",
+          when_ts: whenTs.toISOString(),
+          author: supaCfg.user || null
+        });
+      });
+      if (!payload.length) { toast(skip ? "На отмеченные пункты напоминания уже поставлены" : "Отметь пункты закупки"); return; }
+      try {
+        const r = await fetch(remApi(), { method: "POST", headers: supaAuthHeaders({ Prefer: "return=minimal" }), body: JSON.stringify(payload) });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        Object.keys(picked).forEach(k => delete picked[k]);
+        await remRefresh();
+        toast(payload.length === 1 ? "Напоминание поставлено — в назначенный момент уйдёт в чат поездки" : "Напоминания поставлены: " + payload.length);
+      } catch (e) {
+        toast("Не удалось поставить напоминание (" + (e.message || "сеть") + ")");
+      }
+    } else {
+      const list = remLoad();
+      let added = 0;
+      ids.forEach(id => {
+        if (list.some(r => r.item === id && !r.fired)) return;
+        const it = items.find(i => i.id === id);
+        list.push({ id: "rem_" + uid() + "-" + Date.now().toString(36), item: id, name: it ? (it.name || id) : id, qty: it ? (it.qty || "") : "", when_ts: whenTs.toISOString(), fired: false });
+        added++;
+      });
+      remSave(list);
+      Object.keys(picked).forEach(k => delete picked[k]);
+      renderReminders();
+      toast(added === 1 ? "Напоминание поставлено" : "Напоминания поставлены: " + added);
+    }
+  });
+  document.getElementById("remList").addEventListener("click", async ev => {
+    if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра"); return; }
+    const b = ev.target.closest("[data-remdel]");
+    if (!b) return;
+    const id = b.dataset.remdel;
+    const r = remLoad().find(x => x.id === id);
+    if (remSupa()) {
+      try {
+        const resp = await fetch(remApi() + "?id=eq." + encodeURIComponent(id), { method: "DELETE", headers: supaAuthHeaders() });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        await remRefresh();
+      } catch (e) { toast("Не удалось удалить напоминание (" + (e.message || "сеть") + ")"); }
+    } else {
+      remSave(remLoad().filter(x => x.id !== id));
+      if (r) delete picked[r.item];
+      renderReminders();
+    }
+  });
+  function remFireCheck() {
+    const now = Date.now();
+    const list = remLoad();
+    let changed = false;
+    list.forEach(r => {
+      if (r.fired) return;
+      const t = new Date(r.when_ts).getTime();
+      if (isNaN(t) || t > now) return;
+      r.fired = true; changed = true;
+      const label = "⏰ Напоминание: " + r.name + (r.qty ? " ×" + r.qty : "");
+      toast(label);
+      try {
+        if (window.Notification && Notification.permission === "granted") {
+          const n = new Notification("Напоминание — закупка", { body: r.name + (r.qty ? " ×" + r.qty : ""), tag: "trip-remind-" + r.id });
+          n.onclick = function () { window.focus(); };
+        }
+      } catch (e) {}
+    });
+    if (changed) { if (!remSupa()) remSave(list); else remStoreSave(REM_CACHE, list); renderReminders(); }
+  }
+  setInterval(remFireCheck, 20000);
+  setTimeout(remFireCheck, 3000);
+  document.addEventListener("click", ev => {
+    const b = ev.target.closest('.tabs button[data-tab="remind"]');
+    if (b) remRefresh();
+  }, true);
+  if (window.__TRIP_RO__) {
+    const rb = document.querySelector('.tabs button[data-tab="remind"]');
+    if (rb) rb.style.display = "none";
+  }
+  window.renderReminders = renderReminders;
+})();
+</script>
+
 </body>
 </html>
