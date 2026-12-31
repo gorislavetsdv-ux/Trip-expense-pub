@@ -3000,7 +3000,7 @@ document.getElementById("crewList").addEventListener("change", ev => {
     } else {
       c[cb.dataset.dir] = c[cb.dataset.dir].filter(x => x !== cb.dataset.pid);
     }
-    render();
+    render(); refreshTripPreview();
   }
 });
 document.getElementById("crewList").addEventListener("click", ev => {
@@ -3015,7 +3015,7 @@ document.getElementById("btnAddCrew").addEventListener("click", () => {
   if (!name) { toast("Введите название экипажа"); return; }
   state.crews.push({ id: uid(), name, there: [], back: [] });
   document.getElementById("cName").value = "";
-  render(); toast("Экипаж добавлен");
+  render(); refreshTripPreview(); toast("Экипаж добавлен");
 });
 
 /* Участки пути */
@@ -3026,11 +3026,16 @@ function tripMembersPreview() {
   const c = crewById(crewId);
   if (!c) return "";
   const ids = (c[dir] || []).filter(id => personById(id));
-  return `Состав участка: ${ids.map(pname).join(", ") || "пусто"} — расходы поделятся поровну на ${ids.length || 0}.`;
+  if (!ids.length) return `⚠ У экипажа «${c.name}» не задан состав (${dir === "there" ? "туда" : "обратно"}) — отметьте участников в списке экипажей, иначе расходы не распределятся.`;
+  return `Состав участка: ${ids.map(pname).join(", ")} — расходы поделятся поровну на ${ids.length}.`;
 }
-["tCrew", "tDir"].forEach(id => document.getElementById(id).addEventListener("change", () => {
-  document.getElementById("tripPreview").textContent = tripMembersPreview();
-}));
+function refreshTripPreview() {
+  const p = document.getElementById("tripPreview");
+  if (!p) return;
+  p.textContent = tripMembersPreview();
+  p.className = p.textContent.startsWith("⚠") ? "neg" : "muted";
+}
+["tCrew", "tDir"].forEach(id => document.getElementById(id).addEventListener("change", refreshTripPreview));
 function renderTrips() {
   document.getElementById("tripCount").textContent = state.trips.length;
   const box = document.getElementById("tripsTable");
@@ -3111,6 +3116,9 @@ document.getElementById("btnAddTrip").addEventListener("click", () => {
   const toll = parseFloat(document.getElementById("tToll").value) || 0;
   const other = parseFloat(document.getElementById("tOther").value) || 0;
   if (fuel + toll + other <= 0) { toast("Введите хотя бы одну сумму"); return; }
+  const c = crewById(crewId);
+  const dirV = document.getElementById("tDir").value;
+  const crewEmpty = !c || !((c[dirV] || []).some(id => personById(id)));
   if (ui.editing && ui.editing.type === "trip") {
     const s = state.trips.find(x => x.id === ui.editing.id);
     if (s) {
@@ -3120,7 +3128,7 @@ document.getElementById("btnAddTrip").addEventListener("click", () => {
       s.fuel = fuel; s.toll = toll; s.other = other; s.payerId = document.getElementById("tPayer").value;
     }
     ui.editing = null;
-    render(); toast("Изменения сохранены");
+    render(); toast(crewEmpty ? `Изменения сохранены, но у экипажа «${c.name}» не задан состав — отметьте участников в списке экипажей` : "Изменения сохранены");
     return;
   }
   state.trips.push({
@@ -3130,7 +3138,8 @@ document.getElementById("btnAddTrip").addEventListener("click", () => {
     fuel, toll, other, payerId: document.getElementById("tPayer").value
   });
   ["tRoute", "tFuel", "tToll", "tOther"].forEach(id => document.getElementById(id).value = "");
-  render(); toast("Участок добавлен");
+  render();
+  toast(crewEmpty ? `Участок добавлен, но у экипажа «${c.name}» не задан состав — отметьте участников в списке экипажей, иначе расходы не распределятся` : "Участок добавлен");
 });
 
 /* ---------- аналитика ---------- */
