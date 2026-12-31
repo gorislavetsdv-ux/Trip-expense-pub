@@ -5,3 +5,4 @@ trip-expenses-data*.bak.json
 *.tmp
 Thumbs.db
 .DS_Store
+trip-config.js
