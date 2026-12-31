@@ -622,6 +622,35 @@
   body.t-mac header.app h1 { font-family: "Cormorant Garamond", Georgia, serif; letter-spacing: .14em; text-transform: uppercase; }
 
 
+
+  /* ===== Том и Джери (по мотивам классической мультяшной погони) ===== */
+  body.t-tj { --bg:#f6ead2; --card:#fff8e8; --ink:#3a2a1e; --muted:#8a7357; --accent:#e8930c; --accent-soft:#ffedc4; --green:#5c9e4a; --red:#d9534f; --border:#caa868; --radius:14px; --font:"NunitoTJ","Trebuchet MS",Arial,sans-serif; --soft:#f3e3c2; --soft2:#efe0bf; --soft3:#f3e3c2; --red-soft:#f4d0c4; --dot:#cdb787; --toast-bg:#3a2a1e; --warn-ink:#8a6a10; --warn-bg:#fdf3d8; --warn-line:#e8d8a8; }
+  body.t-tj header.app h1 { font-family:"PacificoTJ","Segoe Script",cursive; font-weight:400; font-size:27px; letter-spacing:.01em; color:#3a2a1e; text-shadow:2px 2px 0 rgba(255,255,255,.55); }
+  body.t-tj .card h2, body.t-tj .rem-sec-h { font-family:"PacificoTJ","Segoe Script",cursive; font-weight:400; letter-spacing:.01em; }
+  body.t-tj button { border:2px solid #3a2a1e; background:linear-gradient(180deg,#ffd34d,#f2a71b); color:#3a2a1e; font-weight:700; box-shadow:3px 3px 0 rgba(58,42,30,.28); }
+  body.t-tj button:hover { box-shadow:4px 4px 0 rgba(58,42,30,.34); }
+  body.t-tj .tabs button { background:#fff8e8; box-shadow:none; }
+  body.t-tj .tabs button.on { background:linear-gradient(180deg,#ffd34d,#f2a71b); color:#3a2a1e; box-shadow:2px 2px 0 rgba(58,42,30,.25); }
+  body.t-tj button.ghost, body.t-tj button.danger-ghost { background:#fff8e8; }
+  body.t-tj button.danger-ghost { color:#d9534f; border-color:#d9534f; }
+  body.t-tj .card, body.t-tj .stat, body.t-tj dialog { border:2px solid #caa868; box-shadow:4px 4px 0 rgba(58,42,30,.14); }
+  body.t-tj .dd-mi:hover { background:#ffedc4; }
+  body.t-tj .tbl th { color:#8a5a10; }
+  body.t-tj .warn-box { border:2px dashed #d9534f; background:#fdf0e4; }
+  body.t-tj::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background-image: var(--ta-tj-chase, none), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20170%20130%22%3E%3Cpath%20d%3D%22M10%2C112%20L158%2C112%20L158%2C34%20Q158%2C24%20149%2C29%20L18%2C90%20Q6%2C96%2010%2C112%20Z%22%20fill%3D%22%23f6c445%22%20stroke%3D%22%233a2a1e%22%20stroke-width%3D%226%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%2264%22%20r%3D%2211%22%20fill%3D%22%23d9a532%22%20stroke%3D%22%233a2a1e%22%20stroke-width%3D%223.4%22%2F%3E%3Ccircle%20cx%3D%22126%22%20cy%3D%2288%22%20r%3D%227.5%22%20fill%3D%22%23d9a532%22%20stroke%3D%22%233a2a1e%22%20stroke-width%3D%223.2%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2288%22%20r%3D%226%22%20fill%3D%22%23d9a532%22%20stroke%3D%22%233a2a1e%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22136%22%20cy%3D%2256%22%20r%3D%224.5%22%20fill%3D%22%23d9a532%22%20stroke%3D%22%233a2a1e%22%20stroke-width%3D%222.6%22%2F%3E%3C%2Fsvg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20150%20110%22%3E%3Crect%20x%3D%222%22%20y%3D%226%22%20width%3D%22146%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22%233a2a1e%22%20opacity%3D%22.25%22%2F%3E%3Cpath%20d%3D%22M22%2C104%20A54%2C54%200%200%201%20128%2C104%20Z%22%20fill%3D%22%234a3626%22%20stroke%3D%22%233a2a1e%22%20stroke-width%3D%225.5%22%2F%3E%3Ccircle%20cx%3D%2275%22%20cy%3D%2286%22%20r%3D%227%22%20fill%3D%22%23f6c445%22%20stroke%3D%22%233a2a1e%22%20stroke-width%3D%224%22%2F%3E%3C%2Fsvg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2096%2064%22%3E%3Cg%20fill%3D%22%233a2a1e%22%20fill-opacity%3D%22.38%22%3E%3Cellipse%20cx%3D%2220%22%20cy%3D%2244%22%20rx%3D%228.5%22%20ry%3D%226.5%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2230%22%20r%3D%223.4%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2225%22%20r%3D%223.4%22%2F%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2225%22%20r%3D%223.4%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2230%22%20r%3D%223.4%22%2F%3E%3Cellipse%20cx%3D%2256%22%20cy%3D%2250%22%20rx%3D%227%22%20ry%3D%225.4%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2238%22%20r%3D%222.9%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2234%22%20r%3D%222.9%22%2F%3E%3Ccircle%20cx%3D%2261%22%20cy%3D%2234%22%20r%3D%222.9%22%2F%3E%3Ccircle%20cx%3D%2267%22%20cy%3D%2238%22%20r%3D%222.9%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2096%2064%22%3E%3Cg%20fill%3D%22%233a2a1e%22%20fill-opacity%3D%22.38%22%3E%3Cellipse%20cx%3D%2220%22%20cy%3D%2244%22%20rx%3D%228.5%22%20ry%3D%226.5%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2230%22%20r%3D%223.4%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2225%22%20r%3D%223.4%22%2F%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2225%22%20r%3D%223.4%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2230%22%20r%3D%223.4%22%2F%3E%3Cellipse%20cx%3D%2256%22%20cy%3D%2250%22%20rx%3D%227%22%20ry%3D%225.4%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2238%22%20r%3D%222.9%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2234%22%20r%3D%222.9%22%2F%3E%3Ccircle%20cx%3D%2261%22%20cy%3D%2234%22%20r%3D%222.9%22%2F%3E%3Ccircle%20cx%3D%2267%22%20cy%3D%2238%22%20r%3D%222.9%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+    background-position: 2% 6%, 89% 4%, 2% 97%, 13% 80%, 24% 94%;
+    background-size: 400px auto, 240px auto, 200px auto, 120px auto, 95px auto;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+    opacity:.55; }
+  body.t-tj::after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background-image: var(--ta-tj-tom, none), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20130%2070%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%233a2a1e%22%20stroke-opacity%3D%22.34%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M8%2C62%20Q46%2C10%20122%2C26%22%2F%3E%3Cpath%20d%3D%22M16%2C66%20Q54%2C18%20126%2C38%22%2F%3E%3Cpath%20d%3D%22M26%2C68%20Q62%2C28%20128%2C52%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20170%20130%22%3E%3Cpath%20d%3D%22M10%2C112%20L158%2C112%20L158%2C34%20Q158%2C24%20149%2C29%20L18%2C90%20Q6%2C96%2010%2C112%20Z%22%20fill%3D%22%23f6c445%22%20stroke%3D%22%233a2a1e%22%20stroke-width%3D%226%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%2264%22%20r%3D%2211%22%20fill%3D%22%23d9a532%22%20stroke%3D%22%233a2a1e%22%20stroke-width%3D%223.4%22%2F%3E%3Ccircle%20cx%3D%22126%22%20cy%3D%2288%22%20r%3D%227.5%22%20fill%3D%22%23d9a532%22%20stroke%3D%22%233a2a1e%22%20stroke-width%3D%223.2%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2288%22%20r%3D%226%22%20fill%3D%22%23d9a532%22%20stroke%3D%22%233a2a1e%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22136%22%20cy%3D%2256%22%20r%3D%224.5%22%20fill%3D%22%23d9a532%22%20stroke%3D%22%233a2a1e%22%20stroke-width%3D%222.6%22%2F%3E%3C%2Fsvg%3E");
+    background-position: 93% 93%, 52% 5%, 88% 52%;
+    background-size: 250px auto, 180px auto, 105px auto;
+    background-repeat: no-repeat, no-repeat, no-repeat;
+    opacity:.5; }
+  @media (max-width:900px) { body.t-tj::before { background-size:270px auto,170px auto,150px auto,90px auto,75px auto; } body.t-tj::after { background-size:190px auto,140px auto,85px auto; } }
+
   /* ===== Тематические картинки тем ===== */
 
 
@@ -898,6 +927,7 @@
           <button class="dd-mi tm-item" data-theme="t-min" data-name="Минимализм"><span class="theme-swatch" style="background:linear-gradient(135deg,#fff,#2456f0)"></span>Минимализм<span class="hint">тишина</span></button>
           <div class="dd-sep"></div>
           <div class="dd-label">По мотивам</div>
+          <button class="dd-mi tm-item" data-theme="t-tj" data-name="Том и Джери"><span class="theme-swatch" style="background:linear-gradient(135deg,#fff8e8,#f2a71b)"></span>Том и Джери<span class="hint">сыр, нора, погоня</span></button>
           <button class="dd-mi tm-item" data-theme="t-mac" data-name="Fleetwood Mac"><span class="theme-swatch" style="background:linear-gradient(135deg,#efe7d5,#17130e)"></span>Fleetwood Mac<span class="hint">Rumours</span></button>
           <button class="dd-mi tm-item" data-theme="t-war" data-name="War Thunder"><span class="theme-swatch" style="background:linear-gradient(135deg,#1b1f24,#f2994a)"></span>War Thunder<span class="hint">сталь и олива</span></button>
           <button class="dd-mi tm-item" data-theme="t-wow" data-name="World of Warcraft"><span class="theme-swatch" style="background:linear-gradient(135deg,#0b0d10,#e0a63a)"></span>World of Warcraft<span class="hint">Азерот</span></button>
@@ -3884,7 +3914,8 @@ const THEMES = {
 ,
   "t-wow": ["World of Warcraft", "linear-gradient(135deg,#0b0d10,#e0a63a)"],
   "t-mlp": ["My Little Pony", "linear-gradient(135deg,#f6effb,#ff5ca8,#5fd06f)"],
-  "t-winx": ["Феи Винкс", "linear-gradient(135deg,#2a1145,#ff6fb5)"]
+  "t-winx": ["Феи Винкс", "linear-gradient(135deg,#2a1145,#ff6fb5)"],
+  "t-tj": ["Том и Джери", "linear-gradient(135deg,#fff8e8,#f2a71b)"]
 };
 function themeApply(id) {
   const t = THEMES[id] ? id : "";
@@ -4791,7 +4822,10 @@ const THEME_FONT_META = {
   "font-metal": ["Metal Lord", "woff2"],
   "font-rockabilly": ["Pacifico", "woff2"],
   "font-war": ["AmarilloUSAF", "woff2"],
-  "font-cormorant": ["Cormorant Garamond", "woff2"]
+  "font-cormorant": ["Cormorant Garamond", "woff2"],
+  "font-tj-head": ["PacificoTJ", "woff2"],
+  "font-tj-body": ["NunitoTJ", "woff2"],
+  "font-tj-body-b": ["NunitoTJ", "woff2", "700"]
 };
 let themeAssetsStyleEl = null;
 function themeAssetsLoad() {
@@ -4816,7 +4850,7 @@ function themeAssetsInject(map) {
     if (!a || typeof a.b64 !== "string" || !a.b64) continue;
     if (a.kind === "font" && THEME_FONT_META[id]) {
       const meta = THEME_FONT_META[id];
-      css += '@font-face { font-family: "' + meta[0] + '"; src: url("data:' + (a.mime || "font/woff2") + ';base64,' + a.b64 + '") format("' + meta[1] + '"); font-display: swap; }\n';
+      css += '@font-face { font-family: "' + meta[0] + '";' + (meta[2] ? ' font-weight: ' + meta[2] + ';' : '') + ' src: url("data:' + (a.mime || "font/woff2") + ';base64,' + a.b64 + '") format("' + meta[1] + '"); font-display: swap; }\n';
     } else if (a.kind === "img") {
       vars.push("--ta-" + id.replace(/_/g, "-") + ': url("data:' + (a.mime || "image/webp") + ';base64,' + a.b64 + '")');
     }
