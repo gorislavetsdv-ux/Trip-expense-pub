@@ -1270,10 +1270,11 @@
   <div class="dlg-head">Онлайн-синхронизация (Supabase)</div>
   <div class="dlg-body">
     <div id="supaStatus" class="note" style="margin-top:0"></div>
-    <div class="row" style="margin-top:10px">
+    <div class="row" id="supaManualRow" style="margin-top:10px">
       <input id="supaUrl" type="text" placeholder="https://xxxx.supabase.co" style="flex:2 1 240px">
       <input id="supaKey" type="text" placeholder="anon public-ключ проекта" style="flex:2 1 240px">
     </div>
+    <div class="note" id="supaBakedNote" style="margin-top:10px;display:none">Адрес сервера и ключ вшиты в приложение (файл trip-config.js рядом с приложением) — заполнять ничего не нужно.</div>
     <div class="row" style="margin-top:8px">
       <input id="supaId" type="text" placeholder="код поездки, например valday-2026-x7k2" style="flex:1 1 240px">
     </div>
@@ -1287,7 +1288,7 @@
       <button class="small ghost" id="btnSupaPull">Загрузить с сервера</button>
       <button class="small ghost" id="btnSupaOff">Отключить</button>
     </div>
-    <div class="note" style="margin-top:12px">Как настроить: создайте проект на supabase.com и выполните SQL из файла supabase-setup.sql (SQL Editor). «Код поездки» придумайте сами — он же адрес вашей записи в таблице; кто введёт те же три значения, увидит ту же базу. Вход: пользователей добавляет владелец проекта (без регистрации) — в SQL Editor: <span style="white-space:nowrap">select trip_add_user('имя', 'пароль');</span> Пароль не хранится и не передаётся в открытом виде: на устройстве считается его SHA-256-хеш, серверу передаётся только хеш. Автосинхронизация: правки уходят на сервер с задержкой ~1 с, сервер подгружается каждые 30 с и при возврате на вкладку. «Загрузить с сервера» заменяет локальную версию серверной: если есть несохранённые правки, спросит подтверждение. Если интернет пропал — приложение работает офлайн, синхронизация догонит при появлении сети.</div>
+    <div class="note" style="margin-top:12px">Адрес сервера и ключ берутся из файла trip-config.js рядом с приложением; если файла нет — заполните поля выше. «Код поездки» придумает тот, кто создаёт поездку — он же адрес записи на сервере; кто введёт тот же код, увидит ту же базу. Вход: пользователей добавляет владелец проекта (без регистрации) — в SQL Editor: <span style="white-space:nowrap">select trip_add_user('имя', 'пароль');</span> Пароль не хранится и не передаётся в открытом виде: на устройстве считается его SHA-256-хеш, серверу передаётся только хеш. Автосинхронизация: правки уходят на сервер с задержкой ~1 с, сервер подгружается каждые 30 с и при возврате на вкладку. «Загрузить с сервера» заменяет локальную версию серверной: если есть несохранённые правки, спросит подтверждение. Если интернет пропал — приложение работает офлайн, синхронизация догонит при появлении сети.</div>
   </div>
   <div class="dlg-foot"><button class="ghost" id="supaClose">Закрыть</button></div>
 </dialog>
@@ -1396,6 +1397,7 @@
   </div>
 </dialog>
 
+<script src="trip-config.js"></script>
 <script>
 "use strict";
 
@@ -3425,6 +3427,8 @@ let ARCH = { list: [], records: {}, tomb: {} };
 
 /* Онлайн-синхронизация (Supabase): переменные объявлены здесь, потому что save()
    ссылается на них уже при первом рендере. Остальная логика — в модуле ниже. */
+const SUPA_DEFAULT_URL = ((window.TRIP_SUPA_DEFAULTS || {}).url || "").trim();
+const SUPA_DEFAULT_KEY = ((window.TRIP_SUPA_DEFAULTS || {}).key || "").trim();
 const SUPA_CFG_KEY = "trip-expenses-supa-v1";
 const SUPA_SEEN_KEY = "trip-expenses-supa-seen-v1";   // updated_at сервера на момент последней синхронизации этого устройства
 const SUPA_SYNC_KEY = "trip-expenses-supa-sync-v1";   // снимок состояния на момент последней выгрузки/приёма
@@ -4214,10 +4218,10 @@ render();
 /* ---------- Онлайн-синхронизация (Supabase): логика ---------- */
 const SUPA_TABLE = "trip_expenses";
 const SUPA_ARCH_TABLE = "trip_expenses_archive";   // отдельная таблица-бэкап: каждая запись архива — отдельная строка
-function supaEnabled() { return !!(supaCfg && supaCfg.url && supaCfg.key && supaCfg.id); }
+function supaEnabled() { return !!(supaCfg && supaCfg.url && supaCfg.id); }
 function supaApi() { return supaCfg.url.replace(/\/+$/, "") + "/rest/v1/" + SUPA_TABLE; }
 function supaArchApi() { return supaCfg.url.replace(/\/+$/, "") + "/rest/v1/" + SUPA_ARCH_TABLE; }
-function supaAuthHeaders(extra) { return Object.assign({ apikey: supaCfg.key, Authorization: "Bearer " + supaCfg.key, "Content-Type": "application/json" }, extra || {}); }
+function supaAuthHeaders(extra) { const h = { "Content-Type": "application/json" }; if (supaCfg && supaCfg.key) { h.apikey = supaCfg.key; h.Authorization = "Bearer " + supaCfg.key; } return Object.assign(h, extra || {}); }
 // время сервера приходит в UTC — для показа переводим в местную зону
 function supaFmtTime(iso) {
   if (!iso) return "—";
@@ -4249,6 +4253,15 @@ function updateSupaUI() {
     h2.classList.toggle("off", !supaEnabled());
   }
   updateSyncDot();
+  const supaBaked = !!(SUPA_DEFAULT_URL || SUPA_DEFAULT_KEY);
+  const mrow = document.getElementById("supaManualRow"), bnote = document.getElementById("supaBakedNote");
+  if (mrow) mrow.style.display = supaBaked ? "none" : "";
+  if (bnote) bnote.style.display = supaBaked ? "" : "none";
+  if (!supaCfg && supaBaked) {
+    const u0 = document.getElementById("supaUrl"), k0 = document.getElementById("supaKey");
+    if (u0 && !u0.value) u0.value = SUPA_DEFAULT_URL;
+    if (k0 && !k0.value) k0.value = SUPA_DEFAULT_KEY;
+  }
   if (supaCfg) {
     const u = document.getElementById("supaUrl"), kk = document.getElementById("supaKey"), ii = document.getElementById("supaId");
     if (u && !u.value) u.value = supaCfg.url || "";
@@ -4693,10 +4706,10 @@ function tripSha256Hex(str) {
 }
 async function supaConnect() {
   if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра"); return; }
-  const url = (document.getElementById("supaUrl").value || "").trim().replace(/\/+$/, "");
-  const key = (document.getElementById("supaKey").value || "").trim();
+  const url = ((document.getElementById("supaUrl").value || "") || SUPA_DEFAULT_URL).trim().replace(/\/+$/, "");
+  const key = ((document.getElementById("supaKey").value || "") || SUPA_DEFAULT_KEY).trim();
   const id = (document.getElementById("supaId").value || "").trim().replace(/\s+/g, "-");
-  if (!/^https?:\/\/.+/.test(url) || !key || !id) { toast("Нужны адрес проекта, ключ и код поездки"); return; }
+  if (!/^https?:\/\/.+/.test(url) || !id) { toast((SUPA_DEFAULT_URL || SUPA_DEFAULT_KEY) ? "Нужен код поездки (адрес сервера вшит)" : "Нужны адрес сервера и код поездки"); return; }
   const prev = supaEnabled() ? supaCfg : null;
   const uEl = document.getElementById("supaUser"), pEl = document.getElementById("supaPass");
   const typed = ((uEl && uEl.value) || "").trim().toLowerCase();
