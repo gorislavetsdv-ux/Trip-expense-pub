@@ -1146,6 +1146,11 @@
       <div id="peopleTable"></div>
       <div class="note">Коэффициент — произвольный вес (как «коэф. угара» в ваших таблицах: 2, 3, 5, 8…). Доля общих расходов = сумма × вес ÷ сумма весов всех; 0 — не участвует. В дороге и проживании участвуют по факту — через состав экипажа и заселение.</div>
     </div>
+    <div class="card" id="adminReqCard" style="display:none">
+      <h2>Заявки на доступ <span class="badge" id="reqCount">0</span> <button class="small ghost" id="btnReqRefresh" style="vertical-align:middle">Обновить</button></h2>
+      <div id="reqList"></div>
+      <div class="note">Заявки на регистрацию. Одобрить/отклонить можно здесь или в Telegram-боте — состояние синхронное. Панель видна только владельцу поездки.</div>
+    </div>
   </div>
 
   <!-- ================= НАПОМИНАНИЕ (макет) ================= -->
@@ -1288,7 +1293,22 @@
       <button class="small ghost" id="btnSupaPull">Загрузить с сервера</button>
       <button class="small ghost" id="btnSupaOff">Отключить</button>
     </div>
-    <div class="note" style="margin-top:12px">Адрес сервера и ключ берутся из файла trip-config.js рядом с приложением; если файла нет — заполните поля выше. «Код поездки» придумает тот, кто создаёт поездку — он же адрес записи на сервере; кто введёт тот же код, увидит ту же базу. Вход: пользователей добавляет владелец проекта (без регистрации) — в SQL Editor: <span style="white-space:nowrap">select trip_add_user('имя', 'пароль');</span> Пароль не хранится и не передаётся в открытом виде: на устройстве считается его SHA-256-хеш, серверу передаётся только хеш. Автосинхронизация: правки уходят на сервер с задержкой ~1 с, сервер подгружается каждые 30 с и при возврате на вкладку. «Загрузить с сервера» заменяет локальную версию серверной: если есть несохранённые правки, спросит подтверждение. Если интернет пропал — приложение работает офлайн, синхронизация догонит при появлении сети.</div>
+    <div class="row" style="margin-top:6px">
+      <button class="small ghost" id="btnRegOpen">Запросить доступ…</button>
+      <button class="small ghost" id="btnActOpen">У меня одобрили заявку…</button>
+    </div>
+    <div id="regReqBox" style="display:none;margin-top:8px">
+      <div class="row"><input id="regLogin" type="text" placeholder="желаемый логин (3–20 символов: латиница, цифры, _)" autocomplete="off"></div>
+      <div class="row"><input id="regPass" type="password" placeholder="пароль (минимум 8 символов)" autocomplete="new-password"><input id="regPass2" type="password" placeholder="повторите пароль" autocomplete="new-password"></div>
+      <div class="row"><input id="regTg" type="text" placeholder="Telegram @ник (необязательно)"></div>
+      <div class="row"><button class="small" id="btnRegSend">Отправить заявку</button><span id="regMsg" class="note" style="margin:0"></span></div>
+    </div>
+    <div id="regActBox" style="display:none;margin-top:8px">
+      <div class="row"><input id="actLogin" type="text" placeholder="логин" autocomplete="off"><input id="actCode" type="text" placeholder="код активации XXXX-XXXX" style="flex:1 1 180px"></div>
+      <div class="row"><input id="actPass" type="password" placeholder="новый пароль (минимум 8 символов)" autocomplete="new-password"><input id="actPass2" type="password" placeholder="повторите пароль" autocomplete="new-password"></div>
+      <div class="row"><button class="small" id="btnActSend">Активировать и подключиться</button><span id="actMsg" class="note" style="margin:0"></span></div>
+    </div>
+    <div class="note" style="margin-top:12px">Адрес сервера и ключ берутся из файла trip-config.js рядом с приложением; если файла нет — заполните поля выше. «Код поездки» придумает тот, кто создаёт поездку — он же адрес записи на сервере; кто введёт тот же код, увидит ту же базу. Вход: без учётной записи приложение не подключается. Новые участники отправляют заявку (кнопка «Запросить доступ» выше) — владелец одобряет её в приложении (вкладка «Участники») или в Telegram-боте. Прямое добавление в SQL Editor тоже работает: <span style="white-space:nowrap">select trip_add_user('имя', 'пароль');</span> Пароль не хранится и не передаётся в открытом виде: на устройстве считается его SHA-256-хеш, серверу передаётся только хеш. Автосинхронизация: правки уходят на сервер с задержкой ~1 с, сервер подгружается каждые 30 с и при возврате на вкладку. «Загрузить с сервера» заменяет локальную версию серверной: если есть несохранённые правки, спросит подтверждение. Если интернет пропал — приложение работает офлайн, синхронизация догонит при появлении сети.</div>
   </div>
   <div class="dlg-foot"><button class="ghost" id="supaClose">Закрыть</button></div>
 </dialog>
@@ -4634,6 +4654,7 @@ async function supaBoot() {
       // нет сети или функции ещё нет — не блокируем работу, перепроверим при следующем запуске
     } catch (e) {}
   }
+  supaCheckAdmin();
   supaAssetsSync().catch(() => {});
   const seenBefore = supaLastSeen;
   const r = await fetch(supaApi() + "?id=eq." + encodeURIComponent(supaCfg.id) + "&select=data,updated_at", { headers: supaAuthHeaders() });
@@ -4713,6 +4734,120 @@ function tripSha256Hex(str) {
   }
   return result;
 }
+/* ---------- Регистрация с подтверждением владельца (сценарии A и C) ---------- */
+function regBase() {
+  const def = (window.TRIP_SUPA_DEFAULTS && (window.TRIP_SUPA_DEFAULTS.url || window.TRIP_SUPA_DEFAULTS.key)) ? window.TRIP_SUPA_DEFAULTS : null;
+  const url = ((def && def.url) || (supaCfg && supaCfg.url) || document.getElementById("supaUrl").value || "").trim().replace(/\/+$/, "");
+  const key = ((def && def.key) || (supaCfg && supaCfg.key) || document.getElementById("supaKey").value || "").trim();
+  const id = (document.getElementById("supaId").value || "").trim().replace(/\s+/g, "-");
+  return { url, key, id };
+}
+async function regCall(rpc, body) {
+  const b = regBase();
+  if (!b.url || !b.key) throw new Error("нет адреса сервера/ключа");
+  const rc = await fetch(b.url + "/rest/v1/rpc/" + rpc, { method: "POST", headers: { "Content-Type": "application/json", apikey: b.key, Authorization: "Bearer " + b.key }, body: JSON.stringify(body) });
+  const r = await rc.json().catch(() => null);
+  if (!rc.ok) throw new Error((r && r.message) ? r.message : "HTTP " + rc.status);
+  return r || { ok: true };
+}
+["btnRegOpen", "btnActOpen"].forEach(id => document.getElementById(id).addEventListener("click", () => {
+  const box = document.getElementById("regReqBox"), box2 = document.getElementById("regActBox");
+  const tgt = id === "btnRegOpen" ? box : box2, other = id === "btnRegOpen" ? box2 : box;
+  const show = tgt.style.display === "none";
+  tgt.style.display = show ? "" : "none"; other.style.display = "none";
+  if (show) {
+    const u = document.getElementById(id === "btnRegOpen" ? "regLogin" : "actLogin");
+    if (!u.value) u.value = (document.getElementById("supaUser").value || "").trim().toLowerCase();
+    (id === "btnRegOpen" ? document.getElementById("regMsg") : document.getElementById("actMsg")).textContent = "";
+  }
+}));
+document.getElementById("btnRegSend").addEventListener("click", async () => {
+  const b = regBase();
+  if (!b.id) { toast("Сначала укажите код поездки"); return; }
+  const login = document.getElementById("regLogin").value.trim().toLowerCase();
+  const pass = document.getElementById("regPass").value, pass2 = document.getElementById("regPass2").value;
+  const tg = document.getElementById("regTg").value.trim();
+  if (!/^[a-z0-9_]{3,20}$/.test(login)) { toast("Логин: латиница/цифры/подчёркивание, 3–20 символов"); return; }
+  if (pass.length < 8) { toast("Пароль — минимум 8 символов"); return; }
+  if (pass !== pass2) { toast("Пароли не совпадают"); return; }
+  if (tg && !/^@[A-Za-z0-9_]{3,32}$/.test(tg)) { toast("Telegram указывайте как @ник"); return; }
+  const msg = document.getElementById("regMsg"); msg.textContent = "Отправка…";
+  try {
+    const r = await regCall("trip_request_access", { p_trip: b.id, p_login: login, p_hash: tripSha256Hex(login + ":" + pass), p_tg: tg || null });
+    msg.textContent = r.ok ? "" : (r.msg || "");
+    toast(r.ok ? (r.msg || "Заявка отправлена — ждите одобрения владельца") : (r.msg || "Заявка не принята"));
+  } catch (e) { msg.textContent = ""; toast("Не удалось отправить заявку: " + e.message); }
+});
+document.getElementById("btnActSend").addEventListener("click", async () => {
+  const b = regBase();
+  if (!b.id) { toast("Сначала укажите код поездки"); return; }
+  const login = document.getElementById("actLogin").value.trim().toLowerCase();
+  const code = document.getElementById("actCode").value.trim().toUpperCase();
+  const pass = document.getElementById("actPass").value, pass2 = document.getElementById("actPass2").value;
+  if (!/^[a-z0-9_]{3,20}$/.test(login)) { toast("Логин: латиница/цифры/подчёркивание, 3–20 символов"); return; }
+  if (!/^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code)) { toast("Код активации вида XXXX-XXXX"); return; }
+  if (pass.length < 8) { toast("Пароль — минимум 8 символов"); return; }
+  if (pass !== pass2) { toast("Пароли не совпадают"); return; }
+  const msg = document.getElementById("actMsg"); msg.textContent = "Активация…";
+  try {
+    const r = await regCall("trip_first_password", { p_trip: b.id, p_login: login, p_code: code, p_hash: tripSha256Hex(login + ":" + pass) });
+    if (!r.ok) { msg.textContent = r.msg || ""; toast(r.msg || "Активация не прошла"); return; }
+    msg.textContent = "";
+    document.getElementById("regActBox").style.display = "none";
+    document.getElementById("regReqBox").style.display = "none";
+    document.getElementById("supaUser").value = login;
+    document.getElementById("supaPass").value = pass;
+    toast("Пароль задан — подключаюсь…");
+    supaConnect();
+  } catch (e) { msg.textContent = ""; toast("Активация не удалась: " + e.message); }
+});
+async function supaCheckAdmin() {
+  if (!supaEnabled() || window.__TRIP_RO__) return;
+  if (!supaCfg || !supaCfg.user || !supaCfg.hash) { hideAdminRequests(); return; }
+  try {
+    const rc = await fetch(supaCfg.url.replace(/\/+$/, "") + "/rest/v1/rpc/trip_admin_list", { method: "POST", headers: supaAuthHeaders(), body: JSON.stringify({ p_login: supaCfg.user, p_hash: supaCfg.hash }) });
+    if (!rc.ok) return;
+    const r = await rc.json().catch(() => null);
+    supaCfg.admin = !!(r && r.ok);
+    try { localStorage.setItem(SUPA_CFG_KEY, JSON.stringify(supaCfg)); } catch (e) {}
+    if (supaCfg.admin) renderAdminRequests((r && r.requests) || []);
+    else hideAdminRequests();
+  } catch (e) {}
+}
+function hideAdminRequests() { const c = document.getElementById("adminReqCard"); if (c) c.style.display = "none"; }
+function renderAdminRequests(reqs) {
+  const card = document.getElementById("adminReqCard");
+  if (!card) return;
+  card.style.display = "";
+  const pend = reqs.filter(r => r.status === "pending");
+  document.getElementById("reqCount").textContent = pend.length;
+  const box = document.getElementById("reqList");
+  if (!reqs.length) { box.innerHTML = `<div class="note" style="margin-top:6px">Заявок нет.</div>`; return; }
+  box.innerHTML = reqs.map(r => `
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid #e5e7eb;border-radius:10px;padding:9px 12px;margin-top:8px">
+      <div style="flex:1;min-width:190px">
+        <b>${esc(r.login)}</b>${r.tg_handle ? ` <span style="color:#6b7280">· ${esc(r.tg_handle)}</span>` : ""}
+        <div style="font-size:12.5px;color:#6b7280">${r.source === "bot" ? "через Telegram-бота" : "из приложения"} · ${esc(r.trip_id)} · ${r.has_password ? "пароль задан" : "нужен код активации"} · ${supaFmtTime(r.created_at)}${r.status !== "pending" ? ` · <b style="color:${r.status === "declined" ? "#dc2626" : "#16a34a"}">${{approved: "одобрена", used: "активирована", declined: "отклонена"}[r.status] || r.status}</b>` : ""}</div>
+      </div>
+      ${r.status === "pending" ? `
+      <button class="small" data-reqdec="${r.id}" data-ok="1">Разрешить</button>
+      <button class="small danger-ghost" data-reqdec="${r.id}" data-ok="0">Отклонить</button>` : ""}
+    </div>`).join("");
+}
+document.getElementById("btnReqRefresh").addEventListener("click", () => supaCheckAdmin());
+document.getElementById("reqList").addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-reqdec]");
+  if (!b) return;
+  const ok = b.dataset.ok === "1";
+  try {
+    const rc = await fetch(supaCfg.url.replace(/\/+$/, "") + "/rest/v1/rpc/trip_decide_request", { method: "POST", headers: supaAuthHeaders(), body: JSON.stringify({ p_login: supaCfg.user, p_hash: supaCfg.hash, p_req: b.dataset.reqdec, p_approve: ok }) });
+    const r = await rc.json().catch(() => null);
+    if (ok && r && r.ok && r.need_code && r.code) toast(`Доступ открыт: ${r.login}. Код активации: ${r.code} (15 минут) — бот отправил его участнику`);
+    else toast((r && r.msg) ? r.msg : (ok ? "Доступ открыт" : "Заявка отклонена"));
+    supaCheckAdmin();
+  } catch (e) { toast("Не удалось: " + e.message); }
+});
+
 async function supaConnect() {
   if (window.__TRIP_RO__) { toast("В снапшоте режим просмотра"); return; }
   const url = ((document.getElementById("supaUrl").value || "") || SUPA_DEFAULT_URL).trim().replace(/\/+$/, "");
@@ -4759,6 +4894,7 @@ async function supaConnect() {
   try { localStorage.setItem(SUPA_CFG_KEY, JSON.stringify(supaCfg)); } catch (e) {}
   supaPrevCfg = null;
   supaStartLoop(); updateSupaUI();
+  supaCheckAdmin();
   supaAssetsSync().catch(() => {});
 }
 function supaDisconnect() {
